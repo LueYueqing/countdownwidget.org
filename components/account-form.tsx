@@ -31,7 +31,7 @@ export function AccountForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto grid max-w-md gap-4">
+    <form onSubmit={submit} className="mx-auto grid w-full max-w-md gap-4 px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">{mode === "signup" ? "Sign up" : "Log in"}</h1>
       <p className="text-sm leading-6 text-muted-foreground">
         This account stays in this browser. There is no password, and saving a counter does not send it to a server.

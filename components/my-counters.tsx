@@ -22,7 +22,7 @@ export function MyCounters() {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto w-full max-w-xl px-6 py-8">
         <h1 className="text-2xl font-semibold tracking-tight">My counters</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">Log in on this browser to see counters you saved here.</p>
         <Button className="mt-4 rounded-full" render={<Link href="/accounts/login?next=/my" />}>
@@ -33,7 +33,7 @@ export function MyCounters() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto w-full max-w-2xl px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">My counters</h1>
       <p className="mt-2 text-sm text-muted-foreground">Saved for {session.email} in this browser only.</p>
       {counters.length === 0 ? (

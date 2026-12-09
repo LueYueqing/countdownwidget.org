@@ -3,7 +3,6 @@
 import { use, useEffect, useState } from "react"
 import { browser } from "react-dom"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 
 function format(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))
@@ -51,10 +50,9 @@ export function StopwatchTool() {
   }
 
   return (
-    <div className="grid gap-6">
-      <Card className="bg-muted/40">
-        <CardContent className="py-10 text-center">
-          <p className="text-5xl font-semibold tabular-nums tracking-tight sm:text-6xl">{format(elapsed)}</p>
+    <div>
+      <div className="flex min-h-[calc(100svh-9rem)] w-full flex-col items-center justify-center px-6 text-center">
+          <p className="text-[clamp(3.5rem,9vw,8rem)] font-semibold tabular-nums leading-none tracking-tight">{format(elapsed)}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {running ? (
               <Button type="button" className="rounded-full" onClick={stop}>
@@ -72,10 +70,9 @@ export function StopwatchTool() {
               Reset
             </Button>
           </div>
-        </CardContent>
-      </Card>
+      </div>
       {laps.length > 0 ? (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto px-6">
           <table className="w-full text-left text-sm">
             <thead className="text-muted-foreground">
               <tr>

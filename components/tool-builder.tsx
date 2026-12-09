@@ -138,13 +138,9 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
 
   return (
     <div className="grid gap-6">
-      <Card className="bg-muted/40">
-        <CardContent className="flex justify-center overflow-x-auto">
-          <WidgetView config={config} now={now} />
-        </CardContent>
-      </Card>
+      <WidgetView preview config={config} now={now} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 px-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Settings</CardTitle>
@@ -388,6 +384,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
       </div>
 
       {premium ? (
+        <div className="px-6">
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
@@ -403,8 +400,10 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
             </div>
           </CardContent>
         </Card>
+        </div>
       ) : null}
 
+      <div className="px-6 pb-2">
       <Card>
         <CardHeader>
           <CardTitle>Share and embed</CardTitle>
@@ -480,6 +479,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   )
 }

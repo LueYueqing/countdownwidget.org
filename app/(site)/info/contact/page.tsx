@@ -2,7 +2,7 @@ export const metadata = { title: "Contact" }
 
 export default function Page() {
   return (
-    <article className="mx-auto max-w-2xl">
+    <article className="mx-auto w-full max-w-2xl px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Contact</h1>
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
         Email{" "}

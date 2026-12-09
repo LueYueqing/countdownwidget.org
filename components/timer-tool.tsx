@@ -4,7 +4,6 @@ import { use, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { browser } from "react-dom"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { durationSlug } from "@/lib/time"
 
@@ -69,10 +68,9 @@ export function TimerTool({ initialSeconds }: { initialSeconds: number }) {
   }
 
   return (
-    <div className="grid gap-6">
-      <Card className="bg-muted/40">
-        <CardContent className="grid justify-items-center gap-6 py-10">
-          <p className="text-5xl font-semibold tabular-nums tracking-tight sm:text-6xl">
+    <div>
+      <div className="flex min-h-[calc(100svh-9rem)] w-full flex-col items-center justify-center gap-8 px-6 text-center">
+          <p className="text-[clamp(3.5rem,9vw,8rem)] font-semibold tabular-nums leading-none tracking-tight">
             {String(parts(remaining).hours).padStart(2, "0")}:{String(parts(remaining).minutes).padStart(2, "0")}:
             {String(parts(remaining).seconds).padStart(2, "0")}
           </p>
@@ -139,8 +137,7 @@ export function TimerTool({ initialSeconds }: { initialSeconds: number }) {
             </Link>
             . It chimes when it reaches zero.
           </p>
-        </CardContent>
-      </Card>
+      </div>
     </div>
   )
 }

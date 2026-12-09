@@ -12,5 +12,5 @@ export function LogoutClient() {
     clearSession()
     router.replace("/")
   }, [router])
-  return <p className="text-sm text-muted-foreground">Signing out of this browser.</p>
+  return <p className="px-6 py-8 text-sm text-muted-foreground">Signing out of this browser.</p>
 }

@@ -11,7 +11,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<SiteHeaderFallback />}>
         <SiteHeader />
       </Suspense>
-      <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main id="content" className="w-full flex-1">
         {children}
       </main>
       <SiteFooter />

@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="w-full px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Pricing</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
         Make and embed as many timers as you want. The free plan keeps a small countdownwidget.org link on the embed. Lifetime is a one-time $49 to remove that link, with a 60-day refund once billing is connected.

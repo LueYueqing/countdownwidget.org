@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="mx-auto w-full max-w-3xl px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">API</h1>
       <div className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
         <p>

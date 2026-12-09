@@ -34,8 +34,8 @@ export function HeaderView({ pathname, session }: { pathname: string; session: S
   }
 
   return (
-    <header className="border-b bg-background">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="flex w-full flex-wrap items-center gap-3 px-6 py-3">
         <Link href="/" className="text-sm font-semibold tracking-tight">
           Countdown Widget
         </Link>

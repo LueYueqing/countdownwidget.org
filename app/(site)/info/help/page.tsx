@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <article className="mx-auto max-w-2xl">
+    <article className="mx-auto w-full max-w-2xl px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Help</h1>
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
         Copy the code from the countdown, count-up, clock, or ticker page. The script and the iframe show the same timer. Use the iframe when a site removes script tags. These notes are short original steps for each builder.

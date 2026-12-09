@@ -3,7 +3,7 @@ import { toolCopy, type ToolKey } from "@/lib/content"
 export function SeoBlurb({ tool }: { tool: ToolKey }) {
   const copy = toolCopy[tool]
   return (
-    <section className="mx-auto mt-12 max-w-2xl text-center">
+    <section className="mx-auto mt-12 w-full max-w-3xl px-6 pb-10 text-center">
       {copy.paragraphs.map((paragraph) => (
         <p key={paragraph} className="mt-3 text-sm leading-6 text-muted-foreground">
           {paragraph}
