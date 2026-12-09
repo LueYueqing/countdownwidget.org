@@ -15,8 +15,8 @@ export async function PublicTimer({
   const timer = await findTimer(id)
   if (!timer || timer.kind !== kind) notFound()
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col">
-      <div className="min-h-0 w-full flex-1">
+    <div className="flex min-h-svh w-full flex-1 flex-col">
+      <div className="flex min-h-0 w-full flex-1 flex-col">
         <SavedTimer config={timer.config} preview />
       </div>
       <PublicTimerBar kind={timer.kind} publicId={timer.publicId} path={timerPath(timer.kind, timer.publicId)} config={timer.config} />
