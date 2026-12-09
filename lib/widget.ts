@@ -183,6 +183,98 @@ function oneOf<T extends string>(value: string | null, allowed: readonly T[], fa
   return fallback
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>
+  return {}
+}
+
+function str(value: unknown): string | null {
+  return typeof value === "string" && value !== "" ? value : null
+}
+
+function flag(value: unknown, fallback: boolean): boolean {
+  if (typeof value === "boolean") return value
+  if (value === "1" || value === 1) return true
+  if (value === "0" || value === 0) return false
+  return fallback
+}
+
+function numberText(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value)
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return value.trim()
+  return null
+}
+
+function shortText(value: unknown, fallback: string, max: number): string {
+  if (typeof value !== "string") return fallback
+  const trimmed = value.trim().slice(0, max)
+  return trimmed || fallback
+}
+
+export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig {
+  const base = createConfig(kind)
+  const raw = asRecord(input)
+  const lang = unitLanguage(str(raw.lang))
+  const labels = defaultLabels(lang)
+  const units = asRecord(raw.units)
+  const custom = asRecord(raw.labels)
+  const background = str(raw.background)
+  return {
+    kind,
+    name: shortText(raw.name, base.name, 80),
+    showName: flag(raw.showName, base.showName),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(str(raw.date) ?? "") ? str(raw.date)! : base.date,
+    time: /^\d{2}:\d{2}$/.test(str(raw.time) ?? "") ? str(raw.time)! : base.time,
+    timezone: str(raw.timezone) ? safeZone(str(raw.timezone)!) : base.timezone,
+    finish: oneOf(str(raw.finish), ["stop", "countup", "repeat"] as const, base.finish),
+    repeatEvery: oneOf(str(raw.repeatEvery), ["day", "week", "month", "year"] as const, base.repeatEvery),
+    font: oneOf(str(raw.font), ["system", "serif", "mono", "rounded"] as const, base.font),
+    href: (typeof raw.href === "string" ? raw.href : "").trim().slice(0, 500),
+    units: {
+      years: flag(units.years, false),
+      months: flag(units.months, false),
+      days: flag(units.days, true),
+      hours: flag(units.hours, true),
+      minutes: flag(units.minutes, true),
+      seconds: flag(units.seconds, true),
+    },
+    labels: {
+      years: shortText(custom.years, labels.years, 40),
+      months: shortText(custom.months, labels.months, 40),
+      days: shortText(custom.days, labels.days, 40),
+      hours: shortText(custom.hours, labels.hours, 40),
+      minutes: shortText(custom.minutes, labels.minutes, 40),
+      seconds: shortText(custom.seconds, labels.seconds, 40),
+    },
+    lang,
+    width: num(numberText(raw.width), base.width, 1, 2000),
+    height: num(numberText(raw.height), base.height, 1, 2000),
+    pad: num(numberText(raw.pad), base.pad, 0, 200),
+    widthUnit: oneOf(str(raw.widthUnit), ["px", "%"] as const, base.widthUnit),
+    heightUnit: oneOf(str(raw.heightUnit), ["px", "%"] as const, base.heightUnit),
+    padUnit: oneOf(str(raw.padUnit), ["px", "%"] as const, base.padUnit),
+    layout: oneOf(str(raw.layout), ["row", "col"] as const, base.layout),
+    background: BACKGROUNDS.some((item) => item.id === background) ? background! : "none",
+    backgroundColor: hex(str(raw.backgroundColor), base.backgroundColor),
+    transparent: flag(raw.transparent, false),
+    nameColor: hex(str(raw.nameColor), base.nameColor),
+    digitColor: hex(str(raw.digitColor), base.digitColor),
+    lastColor: hex(str(raw.lastColor), base.lastColor),
+    borderColor: hex(str(raw.borderColor), base.borderColor),
+    borderWidth: num(numberText(raw.borderWidth), 0, 0, 40),
+    hour12: flag(raw.hour12, true),
+    showDate: flag(raw.showDate, true),
+    tickerValue: num(numberText(raw.tickerValue), 0, -1e12, 1e12),
+    tickerStep: num(numberText(raw.tickerStep), 1000, 50, 86_400_000),
+    tickerDecimals: num(numberText(raw.tickerDecimals), 0, 0, 6),
+    thousand: typeof raw.thousand === "string" && raw.thousand !== "" ? raw.thousand.slice(0, 2) : ",",
+    decimal: typeof raw.decimal === "string" && raw.decimal !== "" ? raw.decimal.slice(0, 2) : ".",
+    tickerUnit: shortText(raw.tickerUnit, "", 40),
+    tickerUnitColor: hex(str(raw.tickerUnitColor), base.tickerUnitColor),
+    fractionColor: hex(str(raw.fractionColor), base.fractionColor),
+  }
+}
+
 export function configFromSearch(search: string, kind: BuilderKind): WidgetConfig {
   const base = createConfig(kind)
   const sp = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search)

@@ -1,7 +1,7 @@
 import { query } from "@/lib/db"
 import {
   configFromSearch,
-  configToSearch,
+  sanitizeConfig,
   timerPath,
   type BuilderKind,
   type WidgetConfig,
@@ -9,11 +9,16 @@ import {
 
 const KINDS: BuilderKind[] = ["countdown", "countup", "clock", "ticker"]
 
+type CounterSettings = {
+  search?: unknown
+  config?: unknown
+}
+
 type CounterRow = {
   public_id: string
   kind: string
   name: string
-  settings: { search?: string } | null
+  settings: CounterSettings | null
 }
 
 export type StoredTimer = {
@@ -30,20 +35,25 @@ function asKind(value: string): BuilderKind | null {
 }
 
 function readConfig(kind: BuilderKind, settings: CounterRow["settings"]): WidgetConfig {
-  const search = settings && typeof settings.search === "string" ? settings.search : ""
-  return configFromSearch(search, kind)
+  if (settings && settings.config && typeof settings.config === "object" && !Array.isArray(settings.config)) {
+    return sanitizeConfig(settings.config, kind)
+  }
+  if (settings && typeof settings.search === "string") {
+    return configFromSearch(settings.search, kind)
+  }
+  return sanitizeConfig(null, kind)
 }
 
 export async function insertTimer(userId: string | null, input: WidgetConfig): Promise<MadeTimer> {
   const kind = asKind(input.kind) ?? "countdown"
-  const clean = configFromSearch(configToSearch({ ...input, kind }, true), kind)
+  const clean = sanitizeConfig({ ...input, kind }, kind)
   const name = clean.name.trim().slice(0, 80) || "Timer"
   clean.name = name
   const rows = await query<{ public_id: string }>(
     `insert into public.counters (user_id, kind, name, settings)
      values ($1, $2, $3, $4::jsonb)
      returning public_id::text`,
-    [userId, kind, name, JSON.stringify({ search: configToSearch(clean, true) })],
+    [userId, kind, name, JSON.stringify({ config: clean })],
   )
   const publicId = rows[0].public_id
   return { publicId, kind, name, config: clean, path: timerPath(kind, publicId, name) }

@@ -551,7 +551,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
                 </TabsContent>
               </Tabs>
               <p className="text-sm text-muted-foreground">
-                The link and the embed use this timer&apos;s number. The date and colors stay with that number.
+                The link and the embed use this timer&apos;s number. The settings from both sides stay with that number.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => copy(code, "code")}>
