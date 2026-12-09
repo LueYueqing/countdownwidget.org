@@ -3,7 +3,7 @@
 import { useActionState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Field,
   FieldDescription,
@@ -37,6 +37,55 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
     )
   }
 
+  if (mode === "login") {
+    return (
+      <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full max-w-sm items-center px-6 py-10">
+        <Card className="w-full [--card-spacing:--spacing(6)]">
+          <CardHeader>
+            <CardTitle className="text-2xl font-semibold tracking-tight">Login to your account</CardTitle>
+            <CardDescription>Enter your email below to login to your account</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={formAction} className="grid gap-6">
+              <input type="hidden" name="next" value={next} />
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input id="email" className="h-10" type="email" name="email" placeholder="m@example.com" autoComplete="email" required />
+              </Field>
+              <Field data-invalid={state?.error ? true : undefined}>
+                <div className="flex items-center">
+                  <FieldLabel htmlFor="password">Password</FieldLabel>
+                  <Link href="/accounts/password/forgot" className="ml-auto text-sm underline-offset-4 hover:underline">
+                    Forgot your password?
+                  </Link>
+                </div>
+                <Input
+                  id="password"
+                  className="h-10"
+                  type="password"
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                  aria-invalid={state?.error ? true : undefined}
+                />
+                {state?.error ? <FieldError>{state.error}</FieldError> : null}
+              </Field>
+              <Button type="submit" className="h-10 w-full" disabled={pending}>
+                {pending ? "Logging in..." : "Login"}
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                Don&apos;t have an account?{" "}
+                <Link href="/accounts/signup" className="text-foreground underline underline-offset-4">
+                  Sign up
+                </Link>
+              </p>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   return (
     <div className="mx-auto w-full max-w-md px-6 py-8">
       <Card>
@@ -44,14 +93,11 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
           <form action={formAction}>
             <FieldGroup>
               <FieldSet>
-                <FieldLegend>{mode === "signup" ? "Sign up" : "Log in"}</FieldLegend>
+                <FieldLegend>Sign up</FieldLegend>
                 <FieldDescription>
-                  {mode === "signup"
-                    ? "Create an account with your email. We send a confirmation link, and the account is ready after you open it."
-                    : "Log in with the email and password you confirmed."}
+                  Create an account with your email. We send a confirmation link, and the account is ready after you open it.
                 </FieldDescription>
                 <FieldGroup>
-                  {mode === "login" ? <input type="hidden" name="next" value={next} /> : null}
                   <Field>
                     <FieldLabel htmlFor="email">Email</FieldLabel>
                     <Input id="email" type="email" name="email" autoComplete="email" required />
@@ -62,25 +108,19 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
                       id="password"
                       type="password"
                       name="password"
-                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                      minLength={mode === "signup" ? 8 : undefined}
+                      autoComplete="new-password"
+                      minLength={8}
                       required
                       aria-invalid={state?.error ? true : undefined}
                     />
-                    {mode === "signup" ? (
-                      <FieldDescription>At least 8 characters.</FieldDescription>
-                    ) : (
-                      <FieldDescription>
-                        <Link href="/accounts/password/forgot">Forgot password?</Link>
-                      </FieldDescription>
-                    )}
+                    <FieldDescription>At least 8 characters.</FieldDescription>
                     {state?.error ? <FieldError>{state.error}</FieldError> : null}
                   </Field>
                 </FieldGroup>
               </FieldSet>
               <Field orientation="horizontal">
                 <Button type="submit" disabled={pending}>
-                  {mode === "signup" ? "Create account" : "Log in"}
+                  Create account
                 </Button>
               </Field>
             </FieldGroup>
