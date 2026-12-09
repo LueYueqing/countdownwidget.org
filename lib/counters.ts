@@ -56,7 +56,7 @@ export async function insertTimer(userId: string | null, input: WidgetConfig): P
     [userId, kind, name, JSON.stringify({ config: clean })],
   )
   const publicId = rows[0].public_id
-  return { publicId, kind, name, config: clean, path: timerPath(kind, publicId, name) }
+  return { publicId, kind, name, config: clean, path: timerPath(kind, publicId) }
 }
 
 export async function findTimer(id: string): Promise<StoredTimer | null> {
@@ -90,7 +90,7 @@ export async function listTimers(userId: string): Promise<MadeTimer[]> {
     if (!kind) return []
     const config = readConfig(kind, row.settings)
     const name = row.name || config.name
-    return [{ publicId: row.public_id, kind, name, config, path: timerPath(kind, row.public_id, name) }]
+    return [{ publicId: row.public_id, kind, name, config, path: timerPath(kind, row.public_id) }]
   })
 }
 

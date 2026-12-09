@@ -1,12 +1,10 @@
 import { Suspense } from "react"
-import { PublicTimer } from "@/components/public-timer"
-
-export const metadata = { title: "Clock", robots: { index: false, follow: false } }
+import { LegacyTimerPath } from "@/components/legacy-timer-path"
 
 export default function Page({ params }: { params: Promise<{ id: string; slug: string }> }) {
   return (
-    <Suspense fallback={<p className="px-6 py-8 text-sm text-muted-foreground">Loading the timer.</p>}>
-      <PublicTimer kind="clock" params={params} />
+    <Suspense>
+      <LegacyTimerPath kind="clock" params={params} />
     </Suspense>
   )
 }

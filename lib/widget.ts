@@ -435,19 +435,9 @@ export function iframeEmbed(origin: string, config: WidgetConfig): string {
   return `<iframe src="${escapeAttr(src)}" title="${escapeAttr(config.name)}" width="${width}" height="${height}" style="border:0"></iframe>`
 }
 
-export function timerSlug(name: string): string {
-  const slug = name
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-  return slug || "timer"
-}
-
-export function timerPath(kind: BuilderKind, id: string, name: string): string {
+export function timerPath(kind: BuilderKind, id: string): string {
   const segment = kind === "countdown" ? "countdown" : kind
-  return `/${segment}/${id}/${timerSlug(name)}`
+  return `/${segment}/${id}`
 }
 
 function embedBoxStyle(config: WidgetConfig): string {
