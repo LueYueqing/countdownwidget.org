@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { makeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
-import { builderPlatforms, helpTopics } from "@/lib/content"
+import { builderPlatforms, helpGuide } from "@/lib/help-guides"
 import { listTimeZones } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
@@ -423,14 +423,11 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
               Reset
             </button>
             <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              {builderPlatforms.map((id) => {
-                const topic = helpTopics.find((item) => item.id === id)
-                return (
-                  <Link key={id} href={`/info/help#${id}`} className="hover:text-foreground">
-                    {topic?.title ?? id}
-                  </Link>
-                )
-              })}
+              {builderPlatforms.map((id) => (
+                <Link key={id} href={`/info/help/${id}`} className="hover:text-foreground">
+                  {helpGuide(id)?.title ?? id}
+                </Link>
+              ))}
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { helpGuides } from "@/lib/help-guides"
 
 const paths = [
   "/",
@@ -12,6 +13,7 @@ const paths = [
   "/accounts/login",
   "/accounts/signup",
   "/info/help",
+  ...helpGuides.map((guide) => `/info/help/${guide.id}`),
   "/info/contact",
   "/info/tos",
   "/info/privacy",
