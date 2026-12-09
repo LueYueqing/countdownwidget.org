@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react"
 import { SiteFooter } from "@/components/site-footer"
-import { SiteHeader, SiteHeaderFallback } from "@/components/site-header"
+import { SiteHeaderFallback } from "@/components/site-header"
+import { SiteHeaderSession } from "@/components/site-header-session"
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
@@ -9,7 +10,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Suspense fallback={<SiteHeaderFallback />}>
-        <SiteHeader />
+        <SiteHeaderSession />
       </Suspense>
       <main id="content" className="w-full flex-1">
         {children}

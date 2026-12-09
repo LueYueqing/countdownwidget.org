@@ -1,8 +1,7 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -12,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Logo } from "@/components/logo"
-import { readSession, type Session } from "@/lib/account"
 
 const tools = [
   { href: "/", label: "Countdown", match: (path: string) => path === "/" },
@@ -27,7 +25,7 @@ const tools = [
   },
 ]
 
-export function HeaderView({ pathname, session }: { pathname: string; session: Session | null }) {
+export function HeaderView({ pathname, session }: { pathname: string; session: { name: string } | null }) {
   function toggleTheme() {
     const next = !document.documentElement.classList.contains("dark")
     document.documentElement.classList.toggle("dark", next)
@@ -93,18 +91,8 @@ export function HeaderView({ pathname, session }: { pathname: string; session: S
   )
 }
 
-function subscribeSession(onStoreChange: () => void) {
-  window.addEventListener("cw-session", onStoreChange)
-  window.addEventListener("storage", onStoreChange)
-  return () => {
-    window.removeEventListener("cw-session", onStoreChange)
-    window.removeEventListener("storage", onStoreChange)
-  }
-}
-
-export function SiteHeader() {
+export function SiteHeader({ session }: { session: { name: string } | null }) {
   const pathname = usePathname()
-  const session = useSyncExternalStore(subscribeSession, readSession, () => null)
   return <HeaderView pathname={pathname} session={session} />
 }
 

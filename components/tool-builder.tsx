@@ -11,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { readSession, saveCounter } from "@/lib/account"
+import { saveCounter } from "@/lib/account"
 import { builderPlatforms, helpTopics } from "@/lib/content"
 import { listTimeZones } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
@@ -72,7 +72,7 @@ function Choice({
   )
 }
 
-export function ToolBuilder({ kind }: { kind: BuilderKind }) {
+export function ToolBuilder({ kind, loggedIn }: { kind: BuilderKind; loggedIn: boolean }) {
   use(browser("The builder reads the share link and this browser's time zone."))
   const [config, setConfig] = useState(() => configFromSearch(window.location.search, kind))
   const [now, setNow] = useState(() => Date.now())
@@ -168,7 +168,6 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
     method === "iframe" ? iframeEmbed(origin, config) : method === "email" ? emailEmbed(config, share) : scriptEmbed(origin, config)
   const backgrounds = BACKGROUNDS
   const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
-  const loggedIn = readSession()
 
   async function copy(value: string, label: string) {
     await navigator.clipboard.writeText(value)

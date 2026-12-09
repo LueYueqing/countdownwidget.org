@@ -4,18 +4,14 @@ import { use, useEffect, useState } from "react"
 import Link from "next/link"
 import { browser } from "react-dom"
 import { Button } from "@/components/ui/button"
-import { deleteCounter, readCounters, readSession, type SavedCounter } from "@/lib/account"
+import { deleteCounter, readCounters, type SavedCounter } from "@/lib/account"
 
-export function MyCounters() {
+export function MyCounters({ session }: { session: { email: string; name: string } | null }) {
   use(browser("Saved counters are stored in this browser."))
-  const [session, setSession] = useState(() => readSession())
   const [counters, setCounters] = useState<SavedCounter[]>(() => readCounters())
 
   useEffect(() => {
-    const sync = () => {
-      setSession(readSession())
-      setCounters(readCounters())
-    }
+    const sync = () => setCounters(readCounters())
     window.addEventListener("cw-session", sync)
     return () => window.removeEventListener("cw-session", sync)
   }, [])

@@ -1,51 +1,57 @@
 "use client"
 
-import { use, useState, type FormEvent } from "react"
-import { useRouter } from "next/navigation"
-import { browser } from "react-dom"
+import { useActionState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { writeSession } from "@/lib/account"
+import { logIn, signUp, type AuthState } from "@/lib/auth-actions"
 
-export function AccountForm({ mode }: { mode: "login" | "signup" }) {
-  use(browser("The account is stored in this browser."))
-  const router = useRouter()
-  const [email, setEmail] = useState("")
-  const [name, setName] = useState("")
-  const [error, setError] = useState("")
+export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; next?: string }) {
+  const action = mode === "signup" ? signUp : logIn
+  const [state, formAction, pending] = useActionState(action, null as AuthState)
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    if (!email.includes("@") || !email.includes(".")) {
-      setError("Enter an email address.")
-      return
-    }
-    const display = name.trim() || email.split("@")[0]
-    writeSession({ email: email.trim(), name: display })
-    if (mode === "signup") {
-      router.push("/pricing")
-      return
-    }
-    const next = new URLSearchParams(window.location.search).get("next")
-    router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/my")
+  if (state?.sent) {
+    return (
+      <div className="mx-auto grid w-full max-w-md gap-4 px-6 py-8">
+        <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
+        <p className="text-sm leading-6 text-muted-foreground">
+          We sent a confirmation link. Open it to finish creating the account, then log in.
+        </p>
+      </div>
+    )
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto grid w-full max-w-md gap-4 px-6 py-8">
+    <form action={formAction} className="mx-auto grid w-full max-w-md gap-4 px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">{mode === "signup" ? "Sign up" : "Log in"}</h1>
       <p className="text-sm leading-6 text-muted-foreground">
-        This account stays in this browser. There is no password, and saving a counter does not send it to a server.
+        {mode === "signup"
+          ? "Create an account with your email. We send a confirmation link, and the account is ready after you open it."
+          : "Log in with the email and password you confirmed."}
       </p>
+      {mode === "login" ? <input type="hidden" name="next" value={next} /> : null}
       <label className="grid gap-1.5 text-sm font-medium">
         Email
-        <Input className="border-transparent bg-muted" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <Input className="border-transparent bg-muted" type="email" name="email" autoComplete="email" required />
       </label>
+      {mode === "signup" ? (
+        <label className="grid gap-1.5 text-sm font-medium">
+          Display name
+          <Input className="border-transparent bg-muted" name="name" autoComplete="nickname" />
+        </label>
+      ) : null}
       <label className="grid gap-1.5 text-sm font-medium">
-        Display name
-        <Input className="border-transparent bg-muted" value={name} onChange={(event) => setName(event.target.value)} />
+        Password
+        <Input
+          className="border-transparent bg-muted"
+          type="password"
+          name="password"
+          autoComplete={mode === "signup" ? "new-password" : "current-password"}
+          minLength={mode === "signup" ? 8 : undefined}
+          required
+        />
       </label>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      <Button type="submit" className="rounded-full">
+      {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
+      <Button type="submit" className="rounded-full" disabled={pending}>
         {mode === "signup" ? "Create account" : "Log in"}
       </Button>
     </form>

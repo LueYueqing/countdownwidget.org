@@ -6,7 +6,7 @@ export default function Page() {
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">Terms</h1>
       <p>Countdown Widget gives you a countdown timer you can embed on your own website. You choose the date, the time zone, and the look. You are responsible for the page where you paste the code.</p>
       <p>The free embed includes a link to countdownwidget.org. That link stays until a real Lifetime purchase can remove it. The pricing page does not charge a card while billing is disconnected.</p>
-      <p>An account on this site is stored in your browser. Clearing site data removes it. The service is provided as available, and these terms can be updated on this page.</p>
+      <p>An account is an email and a password. The account is ready after you open the confirmation email. The service is provided as available, and these terms can be updated on this page.</p>
     </article>
   )
 }
