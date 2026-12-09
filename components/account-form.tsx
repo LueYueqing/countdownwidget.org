@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { logIn, signUp, type AuthState } from "@/lib/auth-actions"
@@ -50,6 +51,11 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
           required
         />
       </label>
+      {mode === "login" ? (
+        <Link href="/accounts/password/forgot" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+          Forgot password?
+        </Link>
+      ) : null}
       {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
       <Button type="submit" className="rounded-full" disabled={pending}>
         {mode === "signup" ? "Create account" : "Log in"}

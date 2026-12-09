@@ -28,10 +28,10 @@ export async function verifyPassword(password: string, stored: string) {
   return timingSafeEqual(derived, expected)
 }
 
-export function issueToken() {
+export function issueToken(lifetimeMs = VERIFY_MS) {
   const token = randomBytes(32).toString("base64url")
   const hash = createHash("sha256").update(token).digest("hex")
-  return { token, hash, expires: new Date(Date.now() + VERIFY_MS) }
+  return { token, hash, expires: new Date(Date.now() + lifetimeMs) }
 }
 
 export async function findUserByEmail(email: string) {
@@ -76,6 +76,27 @@ export async function confirmEmail(token: string) {
      where verify_token_hash = $1 and verify_token_expires_at > now() and email_verified_at is null
      returning id`,
     [hash],
+  )
+  return rows.length > 0
+}
+
+export async function storeResetToken(id: string, tokenHash: string, expires: Date) {
+  await query(
+    `update public.users
+     set reset_token_hash = $2, reset_token_expires_at = $3, updated_at = now()
+     where id = $1 and email_verified_at is not null`,
+    [id, tokenHash, expires],
+  )
+}
+
+export async function resetPasswordWithToken(token: string, passwordHash: string) {
+  const hash = createHash("sha256").update(token).digest("hex")
+  const rows = await query<{ id: string }>(
+    `update public.users
+     set password_hash = $2, reset_token_hash = null, reset_token_expires_at = null, updated_at = now()
+     where reset_token_hash = $1 and reset_token_expires_at > now() and email_verified_at is not null
+     returning id`,
+    [hash, passwordHash],
   )
   return rows.length > 0
 }

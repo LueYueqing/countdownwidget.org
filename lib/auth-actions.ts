@@ -1,7 +1,7 @@
 "use server"
 
 import { redirect } from "next/navigation"
-import { sendConfirmation } from "@/lib/email"
+import { sendConfirmation, sendPasswordReset } from "@/lib/email"
 import { clearSessionCookie, setSessionCookie } from "@/lib/session"
 import {
   findUserByEmail,
@@ -10,6 +10,8 @@ import {
   isUniqueEmail,
   issueToken,
   refreshVerification,
+  resetPasswordWithToken,
+  storeResetToken,
   updateUnverifiedUser,
   verifyPassword,
 } from "@/lib/users"
@@ -74,4 +76,29 @@ export async function logIn(_state: AuthState, formData: FormData): Promise<Auth
 export async function logOut() {
   await clearSessionCookie()
   redirect("/")
+}
+
+const RESET_MS = 2 * 60 * 60 * 1000
+
+export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const email = cleanEmail(formData.get("email"))
+  if (!email) return { error: "Enter a valid email address." }
+  const user = await findUserByEmail(email)
+  if (user?.email_verified_at) {
+    const issued = issueToken(RESET_MS)
+    await storeResetToken(user.id, issued.hash, issued.expires)
+    const mailError = await sendPasswordReset(email, issued.token)
+    if (mailError) return { error: mailError }
+  }
+  return { sent: true }
+}
+
+export async function resetPassword(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const token = String(formData.get("token") || "")
+  const password = String(formData.get("password") || "")
+  if (password.length < 8) return { error: "Use at least 8 characters for the password." }
+  const passwordHash = await hashPassword(password)
+  const ok = await resetPasswordWithToken(token, passwordHash)
+  if (!ok) return { error: "This reset link is invalid or expired." }
+  redirect("/accounts/login")
 }
