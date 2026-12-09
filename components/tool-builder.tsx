@@ -530,9 +530,8 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="share-title"
-          onClick={() => setMade(null)}
         >
-          <Card className="w-full max-w-xl" onClick={(event) => event.stopPropagation()}>
+          <Card className="w-full max-w-xl">
             <CardHeader>
               <CardTitle id="share-title">Share and embed</CardTitle>
             </CardHeader>
