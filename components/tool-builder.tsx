@@ -103,7 +103,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
     function paint() {
       if (original === null) original = document.title
       showTime = !showTime
-      document.title = showTime ? countdownTitle(config, Date.now()) : original
+      document.title = showTime ? `${countdownTitle(config, Date.now())} ${original}` : original
     }
 
     function start() {

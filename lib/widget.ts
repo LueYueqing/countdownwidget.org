@@ -411,19 +411,10 @@ export function splitUnits(config: WidgetConfig, now: number): UnitPart[] {
   return shown.map((key) => ({ key, value: parts[key] }))
 }
 
-const TITLE_UNIT: Record<UnitKey, string> = {
-  years: "y",
-  months: "mo",
-  days: "d",
-  hours: "h",
-  minutes: "m",
-  seconds: "s",
-}
-
 export function countdownTitle(config: WidgetConfig, now: number): string {
   const parts = splitUnits(config, now)
-  if (parts.length === 0) return "0"
-  return parts.map((part) => `${String(part.value).padStart(2, "0")}${TITLE_UNIT[part.key]}`).join(" ")
+  const clock = parts.length === 0 ? "00" : parts.map((part) => String(part.value).padStart(2, "0")).join(":")
+  return `[${clock}]`
 }
 
 export function countdownSeconds(config: WidgetConfig, now: number): { seconds: number; up: boolean } {
