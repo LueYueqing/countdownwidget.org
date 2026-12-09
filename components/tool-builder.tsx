@@ -27,6 +27,7 @@ import {
   scriptEmbed,
   toolPath,
   UNIT_KEYS,
+  countdownTitle,
   type BuilderKind,
   type WidgetConfig,
 } from "@/lib/widget"
@@ -84,6 +85,56 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
     const timer = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(timer)
   }, [])
+
+  useEffect(() => {
+    if (kind !== "countdown") return
+    let original: string | null = null
+    let showTime = false
+    let timer = 0
+
+    function restore() {
+      window.clearInterval(timer)
+      timer = 0
+      showTime = false
+      if (original !== null) document.title = original
+    }
+
+    function paint() {
+      if (original === null) original = document.title
+      showTime = !showTime
+      document.title = showTime ? countdownTitle(config, Date.now()) : original
+    }
+
+    function start() {
+      if (timer) return
+      paint()
+      timer = window.setInterval(paint, 1000)
+    }
+
+    function onFocus() {
+      restore()
+    }
+
+    function onBlur() {
+      start()
+    }
+
+    function onVisibility() {
+      if (document.hidden) start()
+      else restore()
+    }
+
+    window.addEventListener("blur", onBlur)
+    window.addEventListener("focus", onFocus)
+    document.addEventListener("visibilitychange", onVisibility)
+    if (document.hidden || !document.hasFocus()) start()
+    return () => {
+      restore()
+      window.removeEventListener("blur", onBlur)
+      window.removeEventListener("focus", onFocus)
+      document.removeEventListener("visibilitychange", onVisibility)
+    }
+  }, [kind, config])
 
   function patch(partial: Partial<WidgetConfig>) {
     setSaved(false)
