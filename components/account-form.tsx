@@ -39,46 +39,47 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
 
   if (mode === "login") {
     return (
-      <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full max-w-md items-center px-6 py-10">
-        <Card className="w-full [--card-spacing:--spacing(6)]">
+      <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full items-center justify-center px-6 py-10">
+        <Card className="w-full max-w-sm shadow-sm [--card-spacing:--spacing(6)]">
           <CardHeader>
-            <CardTitle className="text-2xl font-semibold tracking-tight">Login to your account</CardTitle>
+            <CardTitle className="text-xl font-semibold">Login to your account</CardTitle>
             <CardDescription>Enter your email below to login to your account</CardDescription>
           </CardHeader>
           <CardContent>
-            <form action={formAction} className="grid gap-6">
+            <form action={formAction}>
               <input type="hidden" name="next" value={next} />
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" className="h-10" type="email" name="email" placeholder="m@example.com" autoComplete="email" required />
-              </Field>
-              <Field data-invalid={state?.error ? true : undefined}>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Link href="/accounts/password/forgot" className="ml-auto text-sm underline-offset-4 hover:underline">
-                    Forgot your password?
-                  </Link>
-                </div>
-                <Input
-                  id="password"
-                  className="h-10"
-                  type="password"
-                  name="password"
-                  autoComplete="current-password"
-                  required
-                  aria-invalid={state?.error ? true : undefined}
-                />
-                {state?.error ? <FieldError>{state.error}</FieldError> : null}
-              </Field>
-              <Button type="submit" className="h-10 w-full" disabled={pending}>
-                {pending ? "Logging in..." : "Login"}
-              </Button>
-              <p className="text-center text-sm text-muted-foreground">
-                Don&apos;t have an account?{" "}
-                <Link href="/accounts/signup" className="text-foreground underline underline-offset-4">
-                  Sign up
-                </Link>
-              </p>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <Input id="email" className="h-9" type="email" name="email" placeholder="m@example.com" autoComplete="email" required />
+                </Field>
+                <Field data-invalid={state?.error ? true : undefined}>
+                  <div className="flex items-center">
+                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <Link href="/accounts/password/forgot" className="ml-auto inline-block text-sm underline-offset-4 hover:underline">
+                      Forgot your password?
+                    </Link>
+                  </div>
+                  <Input
+                    id="password"
+                    className="h-9"
+                    type="password"
+                    name="password"
+                    autoComplete="current-password"
+                    required
+                    aria-invalid={state?.error ? true : undefined}
+                  />
+                  {state?.error ? <FieldError>{state.error}</FieldError> : null}
+                </Field>
+                <Field>
+                  <Button type="submit" className="h-9" disabled={pending}>
+                    {pending ? "Logging in..." : "Login"}
+                  </Button>
+                </Field>
+                <FieldDescription className="text-center">
+                  Don&apos;t have an account? <Link href="/accounts/signup">Sign up</Link>
+                </FieldDescription>
+              </FieldGroup>
             </form>
           </CardContent>
         </Card>
