@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation"
+import { PublicTimerBar } from "@/components/public-timer-bar"
 import { SavedTimer } from "@/components/saved-timer"
 import { findTimer } from "@/lib/counters"
-import type { BuilderKind } from "@/lib/widget"
+import { timerPath, type BuilderKind } from "@/lib/widget"
 
 export async function PublicTimer({
   kind,
@@ -14,10 +15,11 @@ export async function PublicTimer({
   const timer = await findTimer(id)
   if (!timer || timer.kind !== kind) notFound()
   return (
-    <div className="flex min-h-[70vh] w-full items-center px-6 py-10">
-      <div className="h-[70vh] w-full">
+    <div className="flex min-h-0 w-full flex-1 flex-col">
+      <div className="min-h-0 w-full flex-1">
         <SavedTimer config={timer.config} preview />
       </div>
+      <PublicTimerBar kind={timer.kind} publicId={timer.publicId} path={timerPath(timer.kind, timer.publicId)} config={timer.config} />
     </div>
   )
 }
