@@ -31,9 +31,18 @@ export function safeZone(zone: string): string {
   }
 }
 
-export function timeZoneOffset(utcMs: number, timeZone: string): number {
+export type WallTime = {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+  second: number
+}
+
+export function wallParts(utcMs: number, timeZone: string): WallTime {
   const dtf = new Intl.DateTimeFormat("en-US", {
-    timeZone,
+    timeZone: safeZone(timeZone),
     hourCycle: "h23",
     year: "numeric",
     month: "2-digit",
@@ -46,16 +55,104 @@ export function timeZoneOffset(utcMs: number, timeZone: string): number {
   for (const part of dtf.formatToParts(new Date(utcMs))) {
     if (part.type !== "literal") map[part.type] = part.value
   }
-  const hour = Number(map.hour) === 24 ? 0 : Number(map.hour)
-  const asUtc = Date.UTC(
-    Number(map.year),
-    Number(map.month) - 1,
-    Number(map.day),
-    hour,
-    Number(map.minute),
-    Number(map.second)
-  )
+  return {
+    year: Number(map.year),
+    month: Number(map.month),
+    day: Number(map.day),
+    hour: Number(map.hour) === 24 ? 0 : Number(map.hour),
+    minute: Number(map.minute),
+    second: Number(map.second),
+  }
+}
+
+export function timeZoneOffset(utcMs: number, timeZone: string): number {
+  const wall = wallParts(utcMs, timeZone)
+  const asUtc = Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute, wall.second)
   return asUtc - utcMs
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+
+function addCalendar(wall: WallTime, years: number, months: number): WallTime {
+  const monthIndex = wall.month - 1 + months
+  const year = wall.year + years + Math.floor(monthIndex / 12)
+  const month = ((monthIndex % 12) + 12) % 12
+  return {
+    year,
+    month: month + 1,
+    day: Math.min(wall.day, daysInMonth(year, month + 1)),
+    hour: wall.hour,
+    minute: wall.minute,
+    second: wall.second,
+  }
+}
+
+function wallAtOrBefore(left: WallTime, right: WallTime): boolean {
+  const keys = ["year", "month", "day", "hour", "minute", "second"] as const
+  for (const key of keys) {
+    if (left[key] < right[key]) return true
+    if (left[key] > right[key]) return false
+  }
+  return true
+}
+
+function julianDay(wall: Pick<WallTime, "year" | "month" | "day">): number {
+  const shift = Math.floor((14 - wall.month) / 12)
+  const year = wall.year + 4800 - shift
+  const month = wall.month + 12 * shift - 3
+  return (
+    wall.day +
+    Math.floor((153 * month + 2) / 5) +
+    365 * year +
+    Math.floor(year / 4) -
+    Math.floor(year / 100) +
+    Math.floor(year / 400) -
+    32045
+  )
+}
+
+export type CalendarParts = {
+  years: number
+  months: number
+  days: number
+  hours: number
+  minutes: number
+  seconds: number
+}
+
+export function calendarBetween(start: WallTime, end: WallTime): CalendarParts {
+  const zero = { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 }
+  if (!wallAtOrBefore(start, end)) return zero
+  let years = end.year - start.year
+  if (!wallAtOrBefore(addCalendar(start, years, 0), end)) years -= 1
+  if (years < 0) years = 0
+  let months = 0
+  while (months < 12 && wallAtOrBefore(addCalendar(start, years, months + 1), end)) months += 1
+  const anchor = addCalendar(start, years, months)
+  let days = julianDay(end) - julianDay(anchor)
+  let hours = end.hour - anchor.hour
+  let minutes = end.minute - anchor.minute
+  let seconds = end.second - anchor.second
+  if (seconds < 0) {
+    seconds += 60
+    minutes -= 1
+  }
+  if (minutes < 0) {
+    minutes += 60
+    hours -= 1
+  }
+  if (hours < 0) {
+    hours += 24
+    days -= 1
+  }
+  return { years, months, days, hours, minutes, seconds }
+}
+
+export function daysAcrossMonths(start: WallTime, years: number, months: number): number {
+  if (months <= 0) return 0
+  return julianDay(addCalendar(start, years, months)) - julianDay(addCalendar(start, years, 0))
 }
 
 export function zonedToUtc(date: string, time: string, timeZone: string): number {

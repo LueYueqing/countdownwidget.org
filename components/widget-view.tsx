@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react"
 import { formatClock } from "@/lib/time"
 import {
   BACKGROUNDS,
-  countdownSeconds,
   safeHttpUrl,
   splitUnits,
   tickerNumber,
@@ -109,8 +108,7 @@ export function WidgetView({
       </div>
     )
   } else {
-    const count = countdownSeconds(config, now)
-    const parts = splitUnits(count.seconds, config.units)
+    const parts = splitUnits(config, now)
     body = (
       <div className="w-full">
         {config.showName ? (

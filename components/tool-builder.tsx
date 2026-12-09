@@ -26,6 +26,7 @@ import {
   iframeEmbed,
   scriptEmbed,
   toolPath,
+  UNIT_KEYS,
   type BuilderKind,
   type WidgetConfig,
 } from "@/lib/widget"
@@ -255,7 +256,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
                 <div className="grid gap-1.5">
                   <span className="text-sm font-medium">Units</span>
                   <div className="flex flex-wrap gap-x-3 gap-y-1">
-                    {(["days", "hours", "minutes", "seconds"] as const).map((key) => (
+                    {UNIT_KEYS.map((key) => (
                       <label key={key} className="flex items-center gap-1.5 text-sm font-normal capitalize">
                         <Checkbox
                           checked={config.units[key]}
@@ -283,7 +284,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
                   </select>
                 </Field>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {(["days", "hours", "minutes", "seconds"] as const).map((key) => (
+                  {UNIT_KEYS.map((key) => (
                     <Field key={key} label={`${key} label`}>
                       <Input
                         className={field}

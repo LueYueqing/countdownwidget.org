@@ -1,12 +1,16 @@
 import {
   browserTimeZone,
+  calendarBetween,
+  daysAcrossMonths,
   formatWhen,
   localDate,
   localTime,
   nextJanuaryFirst,
   nextOccurrence,
   safeZone,
+  wallParts,
   zonedToUtc,
+  type CalendarParts,
   type RepeatEvery,
 } from "@/lib/time"
 
@@ -15,7 +19,9 @@ export type FinishMode = "stop" | "countup" | "repeat"
 export type SizeUnit = "px" | "%"
 export type LayoutMode = "row" | "col"
 export type Lang = "en" | "es" | "fr" | "de" | "pt" | "zh" | "ja" | "ko"
-export type UnitKey = "days" | "hours" | "minutes" | "seconds"
+export type UnitKey = "years" | "months" | "days" | "hours" | "minutes" | "seconds"
+
+export const UNIT_KEYS: UnitKey[] = ["years", "months", "days", "hours", "minutes", "seconds"]
 export type FontId = "system" | "serif" | "mono" | "rounded"
 
 export type WidgetConfig = {
@@ -72,48 +78,64 @@ export const LANGS: { id: Lang; label: string }[] = [
 
 const WORD: Record<Lang, Record<UnitKey, { one: string; other: string }>> = {
   en: {
+    years: { one: "year", other: "years" },
+    months: { one: "month", other: "months" },
     days: { one: "day", other: "days" },
     hours: { one: "hour", other: "hours" },
     minutes: { one: "minute", other: "minutes" },
     seconds: { one: "second", other: "seconds" },
   },
   es: {
+    years: { one: "año", other: "años" },
+    months: { one: "mes", other: "meses" },
     days: { one: "día", other: "días" },
     hours: { one: "hora", other: "horas" },
     minutes: { one: "minuto", other: "minutos" },
     seconds: { one: "segundo", other: "segundos" },
   },
   fr: {
+    years: { one: "an", other: "ans" },
+    months: { one: "mois", other: "mois" },
     days: { one: "jour", other: "jours" },
     hours: { one: "heure", other: "heures" },
     minutes: { one: "minute", other: "minutes" },
     seconds: { one: "seconde", other: "secondes" },
   },
   de: {
+    years: { one: "Jahr", other: "Jahre" },
+    months: { one: "Monat", other: "Monate" },
     days: { one: "Tag", other: "Tage" },
     hours: { one: "Stunde", other: "Stunden" },
     minutes: { one: "Minute", other: "Minuten" },
     seconds: { one: "Sekunde", other: "Sekunden" },
   },
   pt: {
+    years: { one: "ano", other: "anos" },
+    months: { one: "mês", other: "meses" },
     days: { one: "dia", other: "dias" },
     hours: { one: "hora", other: "horas" },
     minutes: { one: "minuto", other: "minutos" },
     seconds: { one: "segundo", other: "segundos" },
   },
   zh: {
+    years: { one: "年", other: "年" },
+    months: { one: "月", other: "月" },
     days: { one: "天", other: "天" },
     hours: { one: "小时", other: "小时" },
     minutes: { one: "分钟", other: "分钟" },
     seconds: { one: "秒", other: "秒" },
   },
   ja: {
+    years: { one: "年", other: "年" },
+    months: { one: "か月", other: "か月" },
     days: { one: "日", other: "日" },
     hours: { one: "時間", other: "時間" },
     minutes: { one: "分", other: "分" },
     seconds: { one: "秒", other: "秒" },
   },
   ko: {
+    years: { one: "년", other: "년" },
+    months: { one: "개월", other: "개월" },
     days: { one: "일", other: "일" },
     hours: { one: "시간", other: "시간" },
     minutes: { one: "분", other: "분" },
@@ -123,6 +145,8 @@ const WORD: Record<Lang, Record<UnitKey, { one: string; other: string }>> = {
 
 export function defaultLabels(lang: Lang): Record<UnitKey, string> {
   return {
+    years: WORD[lang].years.other,
+    months: WORD[lang].months.other,
     days: WORD[lang].days.other,
     hours: WORD[lang].hours.other,
     minutes: WORD[lang].minutes.other,
@@ -182,7 +206,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     repeatEvery: "year",
     font: "system",
     href: "",
-    units: { days: true, hours: true, minutes: true, seconds: true },
+    units: { years: false, months: false, days: true, hours: true, minutes: true, seconds: true },
     labels: defaultLabels(lang),
     lang,
     width: 100,
@@ -256,12 +280,16 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     font: oneOf(param(sp, "font"), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: param(sp, "href") ?? "",
     units: {
+      years: bool(param(sp, "uy"), false),
+      months: bool(param(sp, "umo"), false),
       days: bool(param(sp, "ud"), true),
       hours: bool(param(sp, "uh"), true),
       minutes: bool(param(sp, "um"), true),
       seconds: bool(param(sp, "us"), true),
     },
     labels: {
+      years: param(sp, "ly") ?? labels.years,
+      months: param(sp, "lmo") ?? labels.months,
       days: param(sp, "ld") ?? labels.days,
       hours: param(sp, "lh") ?? labels.hours,
       minutes: param(sp, "lm") ?? labels.minutes,
@@ -314,12 +342,16 @@ export function configToSearch(config: WidgetConfig, embed = false): string {
   setIf(sp, "every", config.repeatEvery, fresh.repeatEvery)
   setIf(sp, "font", config.font, fresh.font)
   if (config.href) sp.set("href", config.href)
+  if (config.units.years) sp.set("uy", "1")
+  if (config.units.months) sp.set("umo", "1")
   if (!config.units.days) sp.set("ud", "0")
   if (!config.units.hours) sp.set("uh", "0")
   if (!config.units.minutes) sp.set("um", "0")
   if (!config.units.seconds) sp.set("us", "0")
   const labels = defaultLabels(config.lang)
   setIf(sp, "lang", config.lang, "en")
+  setIf(sp, "ly", config.labels.years, labels.years)
+  setIf(sp, "lmo", config.labels.months, labels.months)
   setIf(sp, "ld", config.labels.days, labels.days)
   setIf(sp, "lh", config.labels.hours, labels.hours)
   setIf(sp, "lm", config.labels.minutes, labels.minutes)
@@ -398,22 +430,63 @@ export function emailEmbed(config: WidgetConfig, shareUrl: string): string {
 
 export type UnitPart = { key: UnitKey; value: number }
 
-export function splitUnits(totalSeconds: number, units: Record<UnitKey, boolean>): UnitPart[] {
-  const order: { key: UnitKey; size: number }[] = [
-    { key: "days", size: 86400 },
-    { key: "hours", size: 3600 },
-    { key: "minutes", size: 60 },
-    { key: "seconds", size: 1 },
-  ]
-  const shown = order.filter((item) => units[item.key])
-  if (shown.length === 0) return []
+function countBounds(config: WidgetConfig, now: number): { from: number; to: number } | null {
+  const pinned = zonedToUtc(config.date, config.time, config.timezone)
+  if (config.kind === "countup") {
+    if (now <= pinned) return null
+    return { from: pinned, to: now }
+  }
+  if (config.finish === "repeat") {
+    const next = nextOccurrence(config.date, config.time, config.timezone, config.repeatEvery, now)
+    if (next <= now) return null
+    return { from: now, to: next }
+  }
+  if (config.finish === "countup" && now > pinned) return { from: pinned, to: now }
+  if (now >= pinned) return null
+  return { from: now, to: pinned }
+}
+
+function splitBySeconds(totalSeconds: number, shown: UnitKey[]): UnitPart[] {
+  const size: Record<UnitKey, number> = { years: 0, months: 0, days: 86400, hours: 3600, minutes: 60, seconds: 1 }
   let rest = Math.max(0, Math.floor(totalSeconds))
-  return shown.map((item, index) => {
-    if (index === shown.length - 1) return { key: item.key, value: Math.floor(rest / item.size) }
-    const value = Math.floor(rest / item.size)
-    rest -= value * item.size
-    return { key: item.key, value }
+  return shown.map((key, index) => {
+    if (index === shown.length - 1) return { key, value: Math.floor(rest / size[key]) }
+    const value = Math.floor(rest / size[key])
+    rest -= value * size[key]
+    return { key, value }
   })
+}
+
+export function splitUnits(config: WidgetConfig, now: number): UnitPart[] {
+  const shown = UNIT_KEYS.filter((key) => config.units[key])
+  const bounds = countBounds(config, now)
+  if (!bounds) return shown.map((key) => ({ key, value: 0 }))
+  if (!config.units.years && !config.units.months) {
+    return splitBySeconds(Math.floor((bounds.to - bounds.from) / 1000), shown)
+  }
+  const start = wallParts(bounds.from, config.timezone)
+  const parts: CalendarParts = calendarBetween(start, wallParts(bounds.to, config.timezone))
+  if (!config.units.years) {
+    parts.months += parts.years * 12
+    parts.years = 0
+  }
+  if (!config.units.months) {
+    parts.days += daysAcrossMonths(start, parts.years, parts.months)
+    parts.months = 0
+  }
+  if (!config.units.days) {
+    parts.hours += parts.days * 24
+    parts.days = 0
+  }
+  if (!config.units.hours) {
+    parts.minutes += parts.hours * 60
+    parts.hours = 0
+  }
+  if (!config.units.minutes) {
+    parts.seconds += parts.minutes * 60
+    parts.minutes = 0
+  }
+  return shown.map((key) => ({ key, value: parts[key] }))
 }
 
 export function countdownSeconds(config: WidgetConfig, now: number): { seconds: number; up: boolean } {
