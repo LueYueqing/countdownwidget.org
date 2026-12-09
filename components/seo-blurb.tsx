@@ -1,0 +1,19 @@
+import { toolCopy, type ToolKey } from "@/lib/content"
+
+export function SeoBlurb({ tool }: { tool: ToolKey }) {
+  const copy = toolCopy[tool]
+  return (
+    <section className="mx-auto mt-12 max-w-2xl text-center">
+      {copy.paragraphs.map((paragraph) => (
+        <p key={paragraph} className="mt-3 text-sm leading-6 text-muted-foreground">
+          {paragraph}
+        </p>
+      ))}
+      <ol className="mt-4 list-decimal space-y-1 pl-5 text-left text-sm leading-6 text-muted-foreground">
+        {copy.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+    </section>
+  )
+}

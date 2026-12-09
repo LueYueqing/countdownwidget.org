@@ -1,0 +1,526 @@
+"use client"
+
+import { use, useEffect, useMemo, useState, type ReactNode } from "react"
+import Link from "next/link"
+import { browser } from "react-dom"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
+import { readSession, saveCounter } from "@/lib/account"
+import { builderPlatforms, helpTopics } from "@/lib/content"
+import { listTimeZones } from "@/lib/time"
+import {
+  BACKGROUNDS,
+  LANGS,
+  NEUTRAL,
+  configFromSearch,
+  configToSearch,
+  createConfig,
+  defaultLabels,
+  emailEmbed,
+  iframeEmbed,
+  scriptEmbed,
+  toolPath,
+  type BuilderKind,
+  type WidgetConfig,
+} from "@/lib/widget"
+import { WidgetView } from "@/components/widget-view"
+
+const field = "border-transparent bg-muted"
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="grid gap-1.5">
+      <span className="text-sm font-medium">{label}</span>
+      {children}
+    </label>
+  )
+}
+
+function Choice({
+  label,
+  value,
+  current,
+  onChange,
+  options,
+}: {
+  label: string
+  value: string
+  current: string
+  onChange: (value: string) => void
+  options: { value: string; label: string }[]
+}) {
+  return (
+    <Field label={label}>
+      <RadioGroup value={current} onValueChange={(next) => onChange(String(next))} className="flex flex-wrap gap-3">
+        {options.map((option) => (
+          <label key={option.value} className="flex items-center gap-2 text-sm font-normal">
+            <RadioGroupItem value={option.value} />
+            {option.label}
+          </label>
+        ))}
+      </RadioGroup>
+      <span className="sr-only">{value}</span>
+    </Field>
+  )
+}
+
+export function ToolBuilder({ kind }: { kind: BuilderKind }) {
+  use(browser("The builder reads the share link and this browser's time zone."))
+  const [config, setConfig] = useState(() => configFromSearch(window.location.search, kind))
+  const [now, setNow] = useState(() => Date.now())
+  const [method, setMethod] = useState("script")
+  const [copied, setCopied] = useState("")
+  const [saved, setSaved] = useState(false)
+  const [moreBackgrounds, setMoreBackgrounds] = useState(false)
+  const [zoneQuery, setZoneQuery] = useState("")
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 250)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    const next = `${toolPath(kind)}?${configToSearch(config)}`
+    const current = `${window.location.pathname}${window.location.search}`
+    if (current !== next) window.history.replaceState(null, "", next)
+  }, [config, kind])
+
+  function patch(partial: Partial<WidgetConfig>) {
+    setSaved(false)
+    setConfig((current) => ({ ...current, ...partial }))
+  }
+
+  const zones = useMemo(() => {
+    const all = listTimeZones()
+    const query = zoneQuery.trim().toLowerCase()
+    const filtered = (query ? all.filter((zone) => zone.toLowerCase().includes(query)) : all).slice(0, 80)
+    if (!filtered.includes(config.timezone)) filtered.unshift(config.timezone)
+    return filtered
+  }, [zoneQuery, config.timezone])
+
+  const origin = window.location.origin
+  const share = `${origin}${toolPath(kind)}?${configToSearch(config)}`
+  const code =
+    method === "iframe" ? iframeEmbed(origin, config) : method === "email" ? emailEmbed(config, share) : scriptEmbed(origin, config)
+  const backgrounds = moreBackgrounds ? BACKGROUNDS : BACKGROUNDS.slice(0, 4)
+  const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
+  const loggedIn = readSession()
+
+  async function copy(value: string, label: string) {
+    await navigator.clipboard.writeText(value)
+    setCopied(label)
+  }
+
+  function chooseBackground(id: string) {
+    const preset = BACKGROUNDS.find((item) => item.id === id)
+    setConfig((current) => {
+      const next = { ...current, background: id }
+      const stillNeutral = current.digitColor === NEUTRAL.digitColor && current.nameColor === NEUTRAL.nameColor
+      const stillLight = current.digitColor === "#fafafa"
+      if (preset?.dark && stillNeutral) {
+        next.digitColor = "#fafafa"
+        next.nameColor = "#e4e4e7"
+        next.lastColor = "#fde68a"
+      } else if (!preset?.dark && stillLight) {
+        next.digitColor = NEUTRAL.digitColor
+        next.nameColor = NEUTRAL.nameColor
+        next.lastColor = NEUTRAL.lastColor
+      }
+      return next
+    })
+  }
+
+  return (
+    <div className="grid gap-6">
+      <Card className="bg-muted/40">
+        <CardContent className="flex justify-center overflow-x-auto">
+          <WidgetView config={config} now={now} />
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Settings</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {kind !== "clock" ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={kind === "countdown" ? "Date" : "Start date"}>
+                  <Input className={field} type="date" value={config.date} onChange={(event) => patch({ date: event.target.value })} />
+                </Field>
+                <Field label="Time">
+                  <Input className={field} type="time" value={config.time} onChange={(event) => patch({ time: event.target.value })} />
+                </Field>
+              </div>
+            ) : null}
+            <Field label="Time zone">
+              <Input className={field} value={zoneQuery} placeholder="Filter time zones" onChange={(event) => setZoneQuery(event.target.value)} />
+              <select
+                className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm"
+                value={config.timezone}
+                onChange={(event) => patch({ timezone: event.target.value })}
+              >
+                {zones.map((zone) => (
+                  <option key={zone} value={zone}>
+                    {zone}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {kind === "countdown" ? (
+              <>
+                <Choice
+                  label="On finish"
+                  value={config.finish}
+                  current={config.finish}
+                  onChange={(finish) => patch({ finish: finish as WidgetConfig["finish"] })}
+                  options={[
+                    { value: "stop", label: "Stop at zero" },
+                    { value: "countup", label: "Count up" },
+                    { value: "repeat", label: "Repeat" },
+                  ]}
+                />
+                {config.finish === "repeat" ? (
+                  <Choice
+                    label="Repeat every"
+                    value={config.repeatEvery}
+                    current={config.repeatEvery}
+                    onChange={(repeatEvery) => patch({ repeatEvery: repeatEvery as WidgetConfig["repeatEvery"] })}
+                    options={[
+                      { value: "day", label: "Day" },
+                      { value: "week", label: "Week" },
+                      { value: "month", label: "Month" },
+                      { value: "year", label: "Year" },
+                    ]}
+                  />
+                ) : null}
+              </>
+            ) : null}
+            {kind === "clock" ? (
+              <>
+                <Choice
+                  label="Hours"
+                  value={config.hour12 ? "12" : "24"}
+                  current={config.hour12 ? "12" : "24"}
+                  onChange={(value) => patch({ hour12: value === "12" })}
+                  options={[
+                    { value: "12", label: "12-hour" },
+                    { value: "24", label: "24-hour" },
+                  ]}
+                />
+                <label className="flex items-center gap-2 text-sm">
+                  <Switch checked={config.showDate} onCheckedChange={(checked) => patch({ showDate: checked })} />
+                  Show the date
+                </label>
+              </>
+            ) : null}
+            {kind === "ticker" ? (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="Value">
+                  <Input className={field} type="number" value={config.tickerValue} onChange={(event) => patch({ tickerValue: Number(event.target.value) })} />
+                </Field>
+                <Field label="Step delay (ms)">
+                  <Input className={field} type="number" min={50} value={config.tickerStep} onChange={(event) => patch({ tickerStep: Number(event.target.value) || 1000 })} />
+                </Field>
+                <Field label="Decimals">
+                  <Input className={field} type="number" min={0} max={6} value={config.tickerDecimals} onChange={(event) => patch({ tickerDecimals: Number(event.target.value) || 0 })} />
+                </Field>
+                <Field label="Thousand separator">
+                  <Input className={field} value={config.thousand} maxLength={2} onChange={(event) => patch({ thousand: event.target.value })} />
+                </Field>
+                <Field label="Decimal separator">
+                  <Input className={field} value={config.decimal} maxLength={2} onChange={(event) => patch({ decimal: event.target.value })} />
+                </Field>
+                <Field label="Unit name">
+                  <Input className={field} value={config.tickerUnit} onChange={(event) => patch({ tickerUnit: event.target.value })} />
+                </Field>
+              </div>
+            ) : null}
+            <Field label="Name">
+              <Input className={field} value={config.name} onChange={(event) => patch({ name: event.target.value })} />
+            </Field>
+            <label className="flex items-center gap-2 text-sm">
+              <Switch checked={config.showName} onCheckedChange={(checked) => patch({ showName: checked })} />
+              Show name
+            </label>
+            <Field label="Font">
+              <select className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm" value={config.font} onChange={(event) => patch({ font: event.target.value as WidgetConfig["font"] })}>
+                <option value="system">System</option>
+                <option value="serif">Serif</option>
+                <option value="mono">Mono</option>
+                <option value="rounded">Rounded</option>
+              </select>
+            </Field>
+            <Field label="Click-through link">
+              <Input className={field} type="url" placeholder="https://" value={config.href} onChange={(event) => patch({ href: event.target.value })} />
+            </Field>
+            {kind === "countdown" || kind === "countup" ? (
+              <>
+                <div className="grid gap-2">
+                  <span className="text-sm font-medium">Units</span>
+                  {(["days", "hours", "minutes", "seconds"] as const).map((key) => (
+                    <label key={key} className="flex items-center gap-2 text-sm font-normal capitalize">
+                      <Checkbox
+                        checked={config.units[key]}
+                        onCheckedChange={(checked) => patch({ units: { ...config.units, [key]: Boolean(checked) } })}
+                      />
+                      {key}
+                    </label>
+                  ))}
+                </div>
+                <Field label="Language">
+                  <select
+                    className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm"
+                    value={config.lang}
+                    onChange={(event) => {
+                      const lang = event.target.value as WidgetConfig["lang"]
+                      patch({ lang, labels: defaultLabels(lang) })
+                    }}
+                  >
+                    {LANGS.map((lang) => (
+                      <option key={lang.id} value={lang.id}>
+                        {lang.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {(["days", "hours", "minutes", "seconds"] as const).map((key) => (
+                    <Field key={key} label={`${key} label`}>
+                      <Input
+                        className={field}
+                        value={config.labels[key]}
+                        onChange={(event) => patch({ labels: { ...config.labels, [key]: event.target.value } })}
+                      />
+                    </Field>
+                  ))}
+                </div>
+              </>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <SizeField label="Width" amount={config.width} unit={config.widthUnit} onAmount={(width) => patch({ width })} onUnit={(widthUnit) => patch({ widthUnit })} />
+              <SizeField label="Height" amount={config.height} unit={config.heightUnit} onAmount={(height) => patch({ height })} onUnit={(heightUnit) => patch({ heightUnit })} />
+              <SizeField label="Padding" amount={config.pad} unit={config.padUnit} onAmount={(pad) => patch({ pad })} onUnit={(padUnit) => patch({ padUnit })} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Appearance</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {kind === "countdown" || kind === "countup" ? (
+              <Choice
+                label="Layout"
+                value={config.layout}
+                current={config.layout}
+                onChange={(layout) => patch({ layout: layout as WidgetConfig["layout"] })}
+                options={[
+                  { value: "row", label: "Horizontal" },
+                  { value: "col", label: "Vertical" },
+                ]}
+              />
+            ) : null}
+            <div className="grid gap-2">
+              <span className="text-sm font-medium">Background</span>
+              <div className="grid grid-cols-2 gap-2">
+                {backgrounds.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => chooseBackground(item.id)}
+                    className={config.background === item.id ? "rounded-lg p-2 text-left ring-2 ring-foreground" : "rounded-lg p-2 text-left ring-1 ring-border"}
+                  >
+                    <span
+                      className="block h-10 rounded-md border"
+                      style={{
+                        backgroundColor: item.id === "none" ? config.backgroundColor : undefined,
+                        backgroundImage: item.image,
+                      }}
+                    />
+                    <span className="mt-1 block text-xs">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+              {BACKGROUNDS.length > 4 ? (
+                <Button type="button" variant="secondary" className="rounded-full" onClick={() => setMoreBackgrounds((value) => !value)}>
+                  {moreBackgrounds ? "Fewer backgrounds" : "More backgrounds"}
+                </Button>
+              ) : null}
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
+              Transparent background color
+            </label>
+            <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+            {kind === "clock" ? (
+              <>
+                <ColorField label="Time color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                <ColorField label="Date color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
+              </>
+            ) : kind === "ticker" ? (
+              <>
+                <ColorField label="Value color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                <ColorField label="Fraction color" value={config.fractionColor} onChange={(fractionColor) => patch({ fractionColor })} />
+                <ColorField label="Unit color" value={config.tickerUnitColor} onChange={(tickerUnitColor) => patch({ tickerUnitColor })} />
+              </>
+            ) : (
+              <>
+                <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
+                <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
+              </>
+            )}
+            <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
+            <Field label="Border width">
+              <Input className={field} type="number" min={0} max={40} value={config.borderWidth} onChange={(event) => patch({ borderWidth: Number(event.target.value) || 0 })} />
+            </Field>
+          </CardContent>
+        </Card>
+      </div>
+
+      {premium ? (
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              This background is marked for Lifetime. Billing is not connected, so the countdownwidget.org link still shows on the timer.
+            </p>
+            <div className="flex gap-2">
+              <Button type="button" variant="secondary" className="rounded-full" onClick={() => chooseBackground("none")}>
+                Reset style
+              </Button>
+              <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
+                View pricing
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Share and embed</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          <Field label="Share link">
+            <Input className={field} readOnly value={share} />
+          </Field>
+          <Tabs value={method} onValueChange={(value) => setMethod(String(value))}>
+            <TabsList>
+              <TabsTrigger value="script">Script</TabsTrigger>
+              <TabsTrigger value="iframe">iframe</TabsTrigger>
+              <TabsTrigger value="email">Email</TabsTrigger>
+            </TabsList>
+            <TabsContent value={method} className="pt-3">
+              <Textarea readOnly value={code} className="min-h-28 font-mono text-xs" />
+            </TabsContent>
+          </Tabs>
+          <p className="text-sm text-muted-foreground">
+            Script and iframe both show this timer. Email is a title, the time, and a link, because inboxes do not run the live seconds.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" className="rounded-full" onClick={() => copy(code, "code")}>
+              {copied === "code" ? "Copied" : "Copy code"}
+            </Button>
+            <Button type="button" variant="secondary" className="rounded-full" onClick={() => copy(share, "link")}>
+              {copied === "link" ? "Copied" : "Copy link"}
+            </Button>
+            {loggedIn ? (
+              <Button
+                type="button"
+                variant="secondary"
+                className="rounded-full"
+                onClick={() => {
+                  saveCounter({
+                    id: crypto.randomUUID(),
+                    name: config.name || "Untitled",
+                    kind,
+                    href: `${toolPath(kind)}?${configToSearch(config)}`,
+                    updated: Date.now(),
+                  })
+                  setSaved(true)
+                }}
+              >
+                {saved ? "Saved in this browser" : "Save to my counters"}
+              </Button>
+            ) : (
+              <Button variant="secondary" className="rounded-full" render={<Link href={`/accounts/login?next=${encodeURIComponent(`${toolPath(kind)}?${configToSearch(config)}`)}`} />}>
+                Log in to save
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              className="rounded-full"
+              onClick={() => {
+                setConfig(createConfig(kind))
+                setSaved(false)
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            {builderPlatforms.map((id) => {
+              const topic = helpTopics.find((item) => item.id === id)
+              return (
+                <Link key={id} href={`/info/help#${id}`} className="hover:text-foreground">
+                  {topic?.title ?? id}
+                </Link>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+function SizeField({
+  label,
+  amount,
+  unit,
+  onAmount,
+  onUnit,
+}: {
+  label: string
+  amount: number
+  unit: "px" | "%"
+  onAmount: (value: number) => void
+  onUnit: (unit: "px" | "%") => void
+}) {
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-sm font-medium">{label}</span>
+      <Input className={field} type="number" min={0} value={amount} onChange={(event) => onAmount(Number(event.target.value) || 0)} />
+      <RadioGroup value={unit} onValueChange={(value) => onUnit(value === "%" ? "%" : "px")} className="flex gap-3">
+        <label className="flex items-center gap-1.5 text-xs font-normal">
+          <RadioGroupItem value="px" /> px
+        </label>
+        <label className="flex items-center gap-1.5 text-xs font-normal">
+          <RadioGroupItem value="%" /> %
+        </label>
+      </RadioGroup>
+    </div>
+  )
+}
+
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const safe = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000"
+  return (
+    <Field label={label}>
+      <span className="flex items-center gap-2">
+        <input type="color" aria-label={label} value={safe} onChange={(event) => onChange(event.target.value)} className="size-8 rounded-md border bg-muted" />
+        <Input className={field} value={value} onChange={(event) => onChange(event.target.value)} />
+      </span>
+    </Field>
+  )
+}

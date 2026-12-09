@@ -1,0 +1,117 @@
+import type { CSSProperties, ReactNode } from "react"
+import { formatClock } from "@/lib/time"
+import {
+  BACKGROUNDS,
+  countdownSeconds,
+  safeHttpUrl,
+  splitUnits,
+  tickerNumber,
+  unitLabel,
+  type WidgetConfig,
+} from "@/lib/widget"
+
+const FONTS: Record<WidgetConfig["font"], string> = {
+  system: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
+  serif: "Georgia, 'Times New Roman', serif",
+  mono: "var(--font-geist-mono), ui-monospace, monospace",
+  rounded: "ui-rounded, 'Segoe UI', sans-serif",
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0")
+}
+
+export function WidgetView({ config, now }: { config: WidgetConfig; now: number }) {
+  const preset = BACKGROUNDS.find((item) => item.id === config.background)
+  const href = safeHttpUrl(config.href)
+  const frame: CSSProperties = {
+    width: `${config.width}${config.widthUnit}`,
+    maxWidth: "100%",
+    minHeight: `${config.height}${config.heightUnit}`,
+    padding: `${config.pad}${config.padUnit}`,
+    borderRadius: 16,
+    border: config.borderWidth ? `${config.borderWidth}px solid ${config.borderColor}` : "0",
+    backgroundColor: config.transparent ? "transparent" : config.backgroundColor,
+    backgroundImage: preset?.image,
+    backgroundSize: "cover",
+    fontFamily: FONTS[config.font],
+    boxSizing: "border-box",
+  }
+
+  let body: ReactNode
+  if (config.kind === "clock") {
+    const clock = formatClock(now, config.timezone, config.hour12)
+    body = (
+      <div className="text-center">
+        {config.showName ? (
+          <div className="mb-2 text-sm" style={{ color: config.nameColor }}>
+            {config.name}
+          </div>
+        ) : null}
+        <div className="text-[clamp(2rem,5vw,3.5rem)] font-semibold tabular-nums leading-none" style={{ color: config.digitColor }}>
+          {clock.time}
+        </div>
+        {config.showDate ? (
+          <div className="mt-2 text-sm" style={{ color: config.nameColor }}>
+            {clock.date}
+          </div>
+        ) : null}
+      </div>
+    )
+  } else if (config.kind === "ticker") {
+    const ticker = tickerNumber(config, now)
+    body = (
+      <div className="text-center">
+        {config.showName ? (
+          <div className="mb-2 text-sm" style={{ color: config.nameColor }}>
+            {config.name}
+          </div>
+        ) : null}
+        <div className="text-[clamp(2rem,5vw,3.5rem)] font-semibold tabular-nums leading-none">
+          <span style={{ color: config.digitColor }}>{ticker.whole}</span>
+          <span style={{ color: config.fractionColor }}>{ticker.fraction}</span>
+        </div>
+        {config.tickerUnit ? (
+          <div className="mt-2 text-xs tracking-wide uppercase" style={{ color: config.tickerUnitColor }}>
+            {config.tickerUnit}
+          </div>
+        ) : null}
+      </div>
+    )
+  } else {
+    const count = countdownSeconds(config, now)
+    const parts = splitUnits(count.seconds, config.units)
+    body = (
+      <div>
+        {config.showName ? (
+          <div className="mb-3 text-center text-sm" style={{ color: config.nameColor }}>
+            {config.name}
+          </div>
+        ) : null}
+        <div className={config.layout === "col" ? "flex flex-col items-center gap-3" : "flex flex-wrap items-start justify-center gap-6"}>
+          {parts.map((part, index) => (
+            <div key={part.key} className="text-center" style={{ color: index === parts.length - 1 ? config.lastColor : config.digitColor }}>
+              <div className="text-[clamp(2rem,5vw,3.5rem)] font-semibold tabular-nums leading-none">{pad(part.value)}</div>
+              <div className="mt-1 text-[11px] tracking-wide uppercase opacity-70">{unitLabel(config, part.key, part.value)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div style={frame}>
+      {href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="block text-inherit no-underline">
+          {body}
+        </a>
+      ) : (
+        body
+      )}
+      <a href="https://countdownwidget.org" className="mt-3 block text-center text-[10px] no-underline opacity-60" style={{ color: config.digitColor }}>
+        countdownwidget.org
+      </a>
+    </div>
+  )
+}
