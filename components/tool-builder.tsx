@@ -85,12 +85,6 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
     return () => window.clearInterval(timer)
   }, [])
 
-  useEffect(() => {
-    const next = `${toolPath(kind)}?${configToSearch(config)}`
-    const current = `${window.location.pathname}${window.location.search}`
-    if (current !== next) window.history.replaceState(null, "", next)
-  }, [config, kind])
-
   function patch(partial: Partial<WidgetConfig>) {
     setSaved(false)
     setConfig((current) => ({ ...current, ...partial }))
