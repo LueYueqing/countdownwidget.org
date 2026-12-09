@@ -343,6 +343,42 @@ export function iframeEmbed(origin: string, config: WidgetConfig): string {
   return `<iframe src="${escapeAttr(src)}" title="${escapeAttr(config.name)}" width="${width}" height="${height}" style="border:0"></iframe>`
 }
 
+export function timerSlug(name: string): string {
+  const slug = name
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+  return slug || "timer"
+}
+
+export function timerPath(kind: BuilderKind, id: string, name: string): string {
+  const segment = kind === "countdown" ? "countdown" : kind
+  return `/${segment}/${id}/${timerSlug(name)}`
+}
+
+function embedBoxStyle(config: WidgetConfig): string {
+  if (config.heightUnit === "%") {
+    return `display:block; left:0; width:100%; height:0; position:relative; padding-bottom:${config.height}%; margin:0 auto;`
+  }
+  return `display:block; left:0; width:100%; height:${config.height}px; position:relative; margin:0 auto;`
+}
+
+export function activityScript(origin: string, config: WidgetConfig, id: string, path: string): string {
+  const title = escapeAttr(config.name)
+  return `<script>(function(d, s, id) { var js, pjs = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) return; js = d.createElement(s); js.id = id; js.src = "${origin}/embed.js"; pjs.parentNode.insertBefore(js, pjs); }(document, "script", "countdownwidget-sdk"));</script><a data-type="${config.kind}" data-id="${id}" class="countdownwidget" style="${embedBoxStyle(config)}" title="${title}" href="${escapeAttr(`${origin}${path}`)}">${title}</a>`
+}
+
+export function activityIframe(origin: string, config: WidgetConfig, id: string): string {
+  const height = config.heightUnit === "px" ? `${config.height}px` : "180px"
+  return `<iframe src="${escapeAttr(`${origin}/embed/${id}`)}" title="${escapeAttr(config.name)}" style="border:0; width:100%; height:${height}"></iframe>`
+}
+
+export function activityEmail(config: WidgetConfig, shareUrl: string): string {
+  return `<p><strong>${escapeAttr(config.name)}</strong></p>\n<p><a href="${escapeAttr(shareUrl)}">Open the live timer</a></p>\n<p>Email cannot run the live seconds. The link opens the timer on the web.</p>`
+}
+
 export function emailEmbed(config: WidgetConfig, shareUrl: string): string {
   const when = formatWhen(zonedToUtc(config.date, config.time, config.timezone), config.timezone)
   const title =

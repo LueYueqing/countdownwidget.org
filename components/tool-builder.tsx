@@ -11,21 +11,20 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { saveCounter } from "@/lib/account"
+import { makeCounter } from "@/lib/counter-actions"
+import type { MadeTimer } from "@/lib/counters"
 import { builderPlatforms, helpTopics } from "@/lib/content"
 import { listTimeZones } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
   NEUTRAL,
+  activityEmail,
+  activityIframe,
+  activityScript,
   configFromSearch,
-  configToSearch,
   createConfig,
   defaultLabels,
-  emailEmbed,
-  iframeEmbed,
-  scriptEmbed,
-  toolPath,
   UNIT_KEYS,
   countdownTitle,
   type BuilderKind,
@@ -34,6 +33,13 @@ import {
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
+
+const MAKE: Record<BuilderKind, string> = {
+  countdown: "MAKE COUNTDOWN",
+  countup: "MAKE COUNT UP",
+  clock: "MAKE CLOCK",
+  ticker: "MAKE TICKER",
+}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -72,13 +78,15 @@ function Choice({
   )
 }
 
-export function ToolBuilder({ kind, loggedIn }: { kind: BuilderKind; loggedIn: boolean }) {
+export function ToolBuilder({ kind }: { kind: BuilderKind }) {
   use(browser("The builder reads the share link and this browser's time zone."))
   const [config, setConfig] = useState(() => configFromSearch(window.location.search, kind))
   const [now, setNow] = useState(() => Date.now())
   const [method, setMethod] = useState("script")
   const [copied, setCopied] = useState("")
-  const [saved, setSaved] = useState(false)
+  const [made, setMade] = useState<MadeTimer | null>(null)
+  const [making, setMaking] = useState(false)
+  const [makeError, setMakeError] = useState("")
   const [zoneQuery, setZoneQuery] = useState("")
   const [langQuery, setLangQuery] = useState("")
 
@@ -138,7 +146,6 @@ export function ToolBuilder({ kind, loggedIn }: { kind: BuilderKind; loggedIn: b
   }, [kind, config])
 
   function patch(partial: Partial<WidgetConfig>) {
-    setSaved(false)
     setConfig((current) => ({ ...current, ...partial }))
   }
 
@@ -163,9 +170,14 @@ export function ToolBuilder({ kind, loggedIn }: { kind: BuilderKind; loggedIn: b
   }, [zoneQuery, config.timezone])
 
   const origin = window.location.origin
-  const share = `${origin}${toolPath(kind)}?${configToSearch(config)}`
-  const code =
-    method === "iframe" ? iframeEmbed(origin, config) : method === "email" ? emailEmbed(config, share) : scriptEmbed(origin, config)
+  const share = made ? `${origin}${made.path}` : ""
+  const code = !made
+    ? ""
+    : method === "iframe"
+      ? activityIframe(origin, made.config, made.publicId)
+      : method === "email"
+        ? activityEmail(made.config, share)
+        : activityScript(origin, made.config, made.publicId, made.path)
   const backgrounds = BACKGROUNDS
   const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
 
@@ -173,6 +185,28 @@ export function ToolBuilder({ kind, loggedIn }: { kind: BuilderKind; loggedIn: b
     await navigator.clipboard.writeText(value)
     setCopied(label)
   }
+
+  async function make() {
+    setMaking(true)
+    setMakeError("")
+    const result = await makeCounter(config)
+    setMaking(false)
+    if (!result.made) {
+      setMakeError(result.error || "Could not save this timer. Try again.")
+      return
+    }
+    setCopied("")
+    setMade(result.made)
+  }
+
+  useEffect(() => {
+    if (!made) return
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMade(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [made])
 
   function chooseBackground(id: string) {
     const preset = BACKGROUNDS.find((item) => item.id === id)
@@ -368,8 +402,37 @@ export function ToolBuilder({ kind, loggedIn }: { kind: BuilderKind; loggedIn: b
           </CardContent>
         </Card>
 
-        <div className="order-1 flex h-full min-h-[calc(100svh-7.5rem)] lg:order-2">
-          <WidgetView preview config={config} now={now} />
+        <div className="order-1 flex min-h-[calc(100svh-7.5rem)] flex-col lg:order-2">
+          <div className="flex min-h-0 flex-1">
+            <WidgetView preview config={config} now={now} />
+          </div>
+          <div className="flex flex-col items-center gap-3 px-6 py-6">
+            <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
+              {making ? "Making..." : MAKE[kind]}
+            </Button>
+            {makeError ? <p className="text-sm text-destructive">{makeError}</p> : null}
+            <button
+              type="button"
+              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              onClick={() => {
+                setConfig(createConfig(kind))
+                setMade(null)
+                setMakeError("")
+              }}
+            >
+              Reset
+            </button>
+            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              {builderPlatforms.map((id) => {
+                const topic = helpTopics.find((item) => item.id === id)
+                return (
+                  <Link key={id} href={`/info/help#${id}`} className="hover:text-foreground">
+                    {topic?.title ?? id}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
         </div>
 
         <Card size="sm" className="order-3 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:border-l">
@@ -461,83 +524,50 @@ export function ToolBuilder({ kind, loggedIn }: { kind: BuilderKind; loggedIn: b
         </div>
       ) : null}
 
-      <div className="px-6 pb-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Share and embed</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <Field label="Share link">
-            <Input className={field} readOnly value={share} />
-          </Field>
-          <Tabs value={method} onValueChange={(value) => setMethod(String(value))}>
-            <TabsList>
-              <TabsTrigger value="script">Script</TabsTrigger>
-              <TabsTrigger value="iframe">iframe</TabsTrigger>
-              <TabsTrigger value="email">Email</TabsTrigger>
-            </TabsList>
-            <TabsContent value={method} className="pt-3">
-              <Textarea readOnly value={code} className="min-h-28 font-mono text-xs" />
-            </TabsContent>
-          </Tabs>
-          <p className="text-sm text-muted-foreground">
-            Script and iframe both show this timer. Email is a title, the time, and a link, because inboxes do not run the live seconds.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" className="rounded-full" onClick={() => copy(code, "code")}>
-              {copied === "code" ? "Copied" : "Copy code"}
-            </Button>
-            <Button type="button" variant="secondary" className="rounded-full" onClick={() => copy(share, "link")}>
-              {copied === "link" ? "Copied" : "Copy link"}
-            </Button>
-            {loggedIn ? (
-              <Button
-                type="button"
-                variant="secondary"
-                className="rounded-full"
-                onClick={() => {
-                  saveCounter({
-                    id: crypto.randomUUID(),
-                    name: config.name || "Untitled",
-                    kind,
-                    href: `${toolPath(kind)}?${configToSearch(config)}`,
-                    updated: Date.now(),
-                  })
-                  setSaved(true)
-                }}
-              >
-                {saved ? "Saved in this browser" : "Save to my counters"}
-              </Button>
-            ) : (
-              <Button variant="secondary" className="rounded-full" render={<Link href={`/accounts/login?next=${encodeURIComponent(`${toolPath(kind)}?${configToSearch(config)}`)}`} />}>
-                Log in to save
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              className="rounded-full"
-              onClick={() => {
-                setConfig(createConfig(kind))
-                setSaved(false)
-              }}
-            >
-              Reset
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            {builderPlatforms.map((id) => {
-              const topic = helpTopics.find((item) => item.id === id)
-              return (
-                <Link key={id} href={`/info/help#${id}`} className="hover:text-foreground">
-                  {topic?.title ?? id}
-                </Link>
-              )
-            })}
-          </div>
-        </CardContent>
-      </Card>
-      </div>
+      {made ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="share-title"
+          onClick={() => setMade(null)}
+        >
+          <Card className="w-full max-w-xl" onClick={(event) => event.stopPropagation()}>
+            <CardHeader>
+              <CardTitle id="share-title">Share and embed</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <Field label="Share link">
+                <Input readOnly value={share} />
+              </Field>
+              <Tabs value={method} onValueChange={(value) => setMethod(String(value))}>
+                <TabsList>
+                  <TabsTrigger value="script">Script</TabsTrigger>
+                  <TabsTrigger value="iframe">iframe</TabsTrigger>
+                  <TabsTrigger value="email">Email</TabsTrigger>
+                </TabsList>
+                <TabsContent value={method} className="pt-3">
+                  <Textarea readOnly value={code} className="min-h-28 font-mono text-xs" />
+                </TabsContent>
+              </Tabs>
+              <p className="text-sm text-muted-foreground">
+                The link and the embed use this timer&apos;s number. The date and colors stay with that number.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" onClick={() => copy(code, "code")}>
+                  {copied === "code" ? "Copied" : "Copy code"}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => copy(share, "link")}>
+                  {copied === "link" ? "Copied" : "Copy link"}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setMade(null)}>
+                  Close
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
     </div>
   )
 }

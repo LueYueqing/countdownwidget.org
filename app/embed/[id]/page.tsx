@@ -1,0 +1,19 @@
+import { notFound } from "next/navigation"
+import { SavedTimer } from "@/components/saved-timer"
+import { findTimer } from "@/lib/counters"
+
+export const metadata = {
+  title: "Embed",
+  robots: { index: false, follow: false },
+}
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const timer = await findTimer(id)
+  if (!timer) notFound()
+  return (
+    <div className="flex h-screen items-center justify-center overflow-hidden">
+      <SavedTimer config={timer.config} preview />
+    </div>
+  )
+}

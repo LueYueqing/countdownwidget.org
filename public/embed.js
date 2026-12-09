@@ -13,6 +13,20 @@
       var el = nodes[i]
       if (el.getAttribute("data-cw-ready")) continue
       el.setAttribute("data-cw-ready", "1")
+      var dataId = el.getAttribute("data-id")
+      if (dataId) {
+        var framed = document.createElement("iframe")
+        framed.src = origin + "/embed/" + encodeURIComponent(dataId)
+        framed.title = el.getAttribute("title") || "Countdown"
+        framed.style.position = "absolute"
+        framed.style.inset = "0"
+        framed.style.width = "100%"
+        framed.style.height = "100%"
+        framed.style.border = "0"
+        framed.setAttribute("scrolling", "no")
+        el.appendChild(framed)
+        continue
+      }
       var params = new URLSearchParams()
       for (var j = 0; j < el.attributes.length; j++) {
         var attr = el.attributes[j]

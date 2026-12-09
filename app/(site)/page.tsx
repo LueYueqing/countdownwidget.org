@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { PageHeading } from "@/components/page-heading"
 import { SeoBlurb } from "@/components/seo-blurb"
-import { SignedToolBuilder } from "@/components/signed-tool-builder"
+import { ToolBuilder } from "@/components/tool-builder"
 import { ToolFallback } from "@/components/tool-fallback"
 import { toolCopy } from "@/lib/content"
 
@@ -16,7 +16,7 @@ export default function Page() {
     <>
       <PageHeading title={copy.title} lede={copy.lede} />
       <Suspense fallback={<ToolFallback />}>
-        <SignedToolBuilder kind="countdown" />
+        <ToolBuilder kind="countdown" />
       </Suspense>
       <SeoBlurb tool="countdown" />
     </>

@@ -11,7 +11,7 @@ export default function Page() {
       <h1 className="text-2xl font-semibold tracking-tight">API</h1>
       <div className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
         <p>
-          The widget is configured in the URL. There is no secret key. A script tag points at <code className="text-foreground">/embed.js</code> and a <code className="text-foreground">countdownwidget</code> element carries <code className="text-foreground">data-*</code> attributes. The script puts an iframe at <code className="text-foreground">/embed</code> with those values.
+          A timer you make is shared by its number. The embed is a script plus a link with <code className="text-foreground">data-id</code>, and the script loads that timer from <code className="text-foreground">/embed.js</code>. You can also describe a timer directly: a <code className="text-foreground">countdownwidget</code> element carries <code className="text-foreground">data-*</code> attributes, and the script puts an iframe at <code className="text-foreground">/embed</code> with those values. There is no secret key.
         </p>
         <p>Use kind countdown, countup, clock, or ticker. The countdownwidget.org link stays on the embed until billing can remove it. These attributes match the share link.</p>
       </div>
