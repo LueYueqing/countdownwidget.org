@@ -78,9 +78,9 @@ function Choice({
   )
 }
 
-export function ToolBuilder({ kind }: { kind: BuilderKind }) {
+export function ToolBuilder({ kind, initial = null }: { kind: BuilderKind; initial?: WidgetConfig | null }) {
   use(browser("The builder reads the share link and this browser's time zone."))
-  const [config, setConfig] = useState(() => configFromSearch(window.location.search, kind))
+  const [config, setConfig] = useState(() => initial ?? configFromSearch(window.location.search, kind))
   const [now, setNow] = useState(() => Date.now())
   const [method, setMethod] = useState("script")
   const [copied, setCopied] = useState("")
