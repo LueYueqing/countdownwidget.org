@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Logo } from "@/components/logo"
 import { readSession, type Session } from "@/lib/account"
 
 const tools = [
@@ -36,8 +37,8 @@ export function HeaderView({ pathname, session }: { pathname: string; session: S
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
       <div className="flex w-full flex-wrap items-center gap-3 px-6 py-3">
-        <Link href="/" className="text-sm font-semibold tracking-tight">
-          Countdown Widget
+        <Link href="/" aria-label="Countdown Widget" className="shrink-0">
+          <Logo />
         </Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Tools">
           {tools.map((tool) => {
