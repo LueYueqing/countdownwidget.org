@@ -49,12 +49,6 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input id="email" type="email" name="email" autoComplete="email" required />
               </Field>
-              {mode === "signup" ? (
-                <Field>
-                  <FieldLabel htmlFor="name">Display name</FieldLabel>
-                  <Input id="name" name="name" autoComplete="nickname" />
-                </Field>
-              ) : null}
               <Field data-invalid={state?.error ? true : undefined}>
                 <FieldLabel htmlFor="password">Password</FieldLabel>
                 <Input

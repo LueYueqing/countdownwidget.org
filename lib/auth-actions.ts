@@ -33,10 +33,9 @@ function safeNext(value: FormDataEntryValue | null) {
 export async function signUp(_state: AuthState, formData: FormData): Promise<AuthState> {
   const email = cleanEmail(formData.get("email"))
   const password = String(formData.get("password") || "")
-  const nameInput = String(formData.get("name") || "").trim().slice(0, 80)
   if (!email) return { error: "Enter a valid email address." }
   if (password.length < 8) return { error: "Use at least 8 characters for the password." }
-  const name = nameInput || email.split("@")[0]
+  const name = email.split("@")[0].slice(0, 80)
   const existing = await findUserByEmail(email)
   if (existing?.email_verified_at) return { error: "An account with this email already exists. Log in." }
   const issued = issueToken()
