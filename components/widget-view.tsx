@@ -37,6 +37,9 @@ export function WidgetView({
   const figure = preview
     ? "text-[clamp(2.75rem,4.5vw,6rem)] font-semibold tabular-nums leading-none"
     : "text-[clamp(2rem,5vw,3.5rem)] font-semibold tabular-nums leading-none"
+  const digits = preview
+    ? "text-[clamp(5.5rem,9vw,12rem)] font-semibold tabular-nums leading-none"
+    : "text-[clamp(4rem,10vw,7rem)] font-semibold tabular-nums leading-none"
   const nameClass = preview ? "mb-6 text-center text-xl" : "mb-3 text-center text-sm"
   const frame: CSSProperties = preview
     ? {
@@ -122,7 +125,7 @@ export function WidgetView({
         <div className={config.layout === "col" ? "flex w-full flex-col items-center gap-6" : "flex w-full flex-wrap items-start justify-evenly gap-6"}>
           {parts.map((part, index) => (
             <div key={part.key} className="text-center" style={{ color: index === parts.length - 1 ? config.lastColor : config.digitColor }}>
-              <div className={figure}>{pad(part.value)}</div>
+              <div className={digits}>{pad(part.value)}</div>
               <div className={preview ? "mt-3 text-sm tracking-wide uppercase opacity-70" : "mt-1 text-[11px] tracking-wide uppercase opacity-70"}>{unitLabel(config, part.key, part.value)}</div>
             </div>
           ))}
