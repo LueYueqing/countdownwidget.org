@@ -1,7 +1,7 @@
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-block font-sans text-[17px] leading-none font-extrabold tracking-[-0.05em] text-foreground uppercase ${className}`}
+      className={`inline-block font-sans text-[25.5px] leading-none font-extrabold tracking-[-0.05em] text-foreground uppercase ${className}`}
     >
       {"Countd"}<svg
         viewBox="2.1 2.1 19.8 19.8"
