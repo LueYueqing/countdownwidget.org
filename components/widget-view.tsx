@@ -33,13 +33,14 @@ export function WidgetView({
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
   const href = safeHttpUrl(config.href)
   const figure = preview
-    ? "text-[clamp(3.5rem,9vw,8rem)] font-semibold tabular-nums leading-none"
+    ? "text-[clamp(2.75rem,4.5vw,6rem)] font-semibold tabular-nums leading-none"
     : "text-[clamp(2rem,5vw,3.5rem)] font-semibold tabular-nums leading-none"
   const nameClass = preview ? "mb-6 text-center text-xl" : "mb-3 text-center text-sm"
   const frame: CSSProperties = preview
     ? {
         width: "100%",
-        minHeight: "calc(100svh - 9rem)",
+        minHeight: "100%",
+        flex: "1 1 auto",
         padding: "2.5rem",
         display: "flex",
         flexDirection: "column",
@@ -130,7 +131,7 @@ export function WidgetView({
   }
 
   return (
-    <div style={frame}>
+    <div className={preview ? "h-full w-full" : undefined} style={frame}>
       {href ? (
         <a href={href} target="_blank" rel="noopener noreferrer" className="block w-full text-inherit no-underline">
           {body}

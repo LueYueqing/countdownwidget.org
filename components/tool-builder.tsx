@@ -132,10 +132,8 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
 
   return (
     <div className="grid gap-6">
-      <WidgetView preview config={config} now={now} />
-
-      <div className="grid gap-6 px-6 lg:grid-cols-2">
-        <Card>
+      <div className="grid lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]">
+        <Card className="order-2 h-full rounded-none ring-0 lg:order-1 lg:max-h-[calc(100svh-7.5rem)] lg:overflow-y-auto! lg:border-r">
           <CardHeader>
             <CardTitle>Settings</CardTitle>
           </CardHeader>
@@ -302,9 +300,13 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
           </CardContent>
         </Card>
 
-        <Card>
+        <div className="order-1 flex h-full min-h-[calc(100svh-7.5rem)] lg:order-2">
+          <WidgetView preview config={config} now={now} />
+        </div>
+
+        <Card className="order-3 h-full rounded-none ring-0 lg:max-h-[calc(100svh-7.5rem)] lg:overflow-y-auto! lg:border-l">
           <CardHeader>
-            <CardTitle>Appearance</CardTitle>
+            <CardTitle>Background</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
             {kind === "countdown" || kind === "countup" ? (

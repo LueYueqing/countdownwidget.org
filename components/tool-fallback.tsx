@@ -1,11 +1,9 @@
 export function ToolFallback() {
   return (
-    <div className="grid gap-6" aria-hidden="true">
-      <div className="min-h-[calc(100svh-9rem)] bg-muted" />
-      <div className="grid gap-6 px-6 lg:grid-cols-2">
-        <div className="h-80 rounded-xl bg-muted" />
-        <div className="h-80 rounded-xl bg-muted" />
-      </div>
+    <div className="grid lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]" aria-hidden="true">
+      <div className="min-h-80 bg-muted lg:min-h-0" />
+      <div className="min-h-[calc(100svh-7.5rem)] bg-muted/70" />
+      <div className="min-h-80 bg-muted lg:min-h-0" />
     </div>
   )
 }
