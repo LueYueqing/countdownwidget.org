@@ -404,7 +404,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
 
         <div className="order-1 flex min-h-[calc(100svh-7.5rem)] flex-col lg:order-2">
           <div className="flex min-h-0 flex-1">
-            <WidgetView preview config={config} now={now} />
+            <WidgetView preview freeNote config={config} now={now} />
           </div>
           <div className="flex flex-col items-center gap-3 px-6 py-6">
             <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
+import Link from "next/link"
 import { formatClock } from "@/lib/time"
 import {
   BACKGROUNDS,
@@ -24,10 +25,12 @@ export function WidgetView({
   config,
   now,
   preview = false,
+  freeNote = false,
 }: {
   config: WidgetConfig
   now: number
   preview?: boolean
+  freeNote?: boolean
 }) {
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
   const href = safeHttpUrl(config.href)
@@ -140,6 +143,16 @@ export function WidgetView({
       <a href="https://countdownwidget.org" className="mt-3 block text-center text-[10px] no-underline opacity-60" style={{ color: config.digitColor }}>
         countdownwidget.org
       </a>
+      {freeNote ? (
+        <p className="mt-4 max-w-sm px-4 text-center text-sm leading-5" style={{ color: config.digitColor }}>
+          Your widget will contain a link to countdownwidget.org.
+          <br />
+          <Link href="/pricing" className="underline underline-offset-4">
+            Upgrade to premium
+          </Link>{" "}
+          to remove it.
+        </p>
+      ) : null}
     </div>
   )
 }
