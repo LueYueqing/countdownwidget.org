@@ -1,57 +1,25 @@
 import Link from "next/link"
 
-const tools = [
-  ["Countdown", "/"],
-  ["Count up", "/countup"],
-  ["Clock", "/clock"],
-  ["Ticker", "/ticker"],
-  ["Stopwatch", "/stopwatch"],
-  ["Timer", "/timer"],
-]
-
-const info = [
+const links = [
   ["Help", "/info/help"],
   ["Contact", "/info/contact"],
   ["API", "/api"],
   ["Terms", "/info/tos"],
   ["Privacy", "/info/privacy"],
   ["Accessibility", "/info/accessibility"],
+  ["Pricing", "/pricing"],
 ]
 
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t">
-      <div className="grid w-full gap-8 px-6 py-10 sm:grid-cols-2">
-        <div>
-          <p className="text-sm font-medium text-foreground">Tools</p>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            {tools.map(([label, href]) => (
-              <li key={href}>
-                <Link href={href} className="hover:text-foreground">
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-foreground">Site</p>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            {info.map(([label, href]) => (
-              <li key={href}>
-                <Link href={href} className="hover:text-foreground">
-                  {label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/pricing" className="hover:text-foreground">
-                Pricing
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </div>
+      <nav className="flex w-full flex-wrap gap-x-5 gap-y-2 px-6 py-8 text-sm text-muted-foreground" aria-label="Site">
+        {links.map(([label, href]) => (
+          <Link key={href} href={href} className="hover:text-foreground">
+            {label}
+          </Link>
+        ))}
+      </nav>
     </footer>
   )
 }
