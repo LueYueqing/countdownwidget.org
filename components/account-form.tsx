@@ -39,7 +39,7 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
 
   if (mode === "login") {
     return (
-      <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full max-w-sm items-center px-6 py-10">
+      <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full max-w-md items-center px-6 py-10">
         <Card className="w-full [--card-spacing:--spacing(6)]">
           <CardHeader>
             <CardTitle className="text-2xl font-semibold tracking-tight">Login to your account</CardTitle>
