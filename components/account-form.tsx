@@ -3,6 +3,15 @@
 import { useActionState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { logIn, signUp, type AuthState } from "@/lib/auth-actions"
 
@@ -12,54 +21,69 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
 
   if (state?.sent) {
     return (
-      <div className="mx-auto grid w-full max-w-md gap-4 px-6 py-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
-        <p className="text-sm leading-6 text-muted-foreground">
-          We sent a confirmation link. Open it to finish creating the account, then log in.
-        </p>
+      <div className="mx-auto w-full max-w-md px-6 py-8">
+        <FieldSet>
+          <FieldLegend>Check your email</FieldLegend>
+          <FieldDescription>
+            We sent a confirmation link. Open it to finish creating the account, then log in.
+          </FieldDescription>
+        </FieldSet>
       </div>
     )
   }
 
   return (
-    <form action={formAction} className="mx-auto grid w-full max-w-md gap-4 px-6 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{mode === "signup" ? "Sign up" : "Log in"}</h1>
-      <p className="text-sm leading-6 text-muted-foreground">
-        {mode === "signup"
-          ? "Create an account with your email. We send a confirmation link, and the account is ready after you open it."
-          : "Log in with the email and password you confirmed."}
-      </p>
-      {mode === "login" ? <input type="hidden" name="next" value={next} /> : null}
-      <label className="grid gap-1.5 text-sm font-medium">
-        Email
-        <Input className="border-transparent bg-muted" type="email" name="email" autoComplete="email" required />
-      </label>
-      {mode === "signup" ? (
-        <label className="grid gap-1.5 text-sm font-medium">
-          Display name
-          <Input className="border-transparent bg-muted" name="name" autoComplete="nickname" />
-        </label>
-      ) : null}
-      <label className="grid gap-1.5 text-sm font-medium">
-        Password
-        <Input
-          className="border-transparent bg-muted"
-          type="password"
-          name="password"
-          autoComplete={mode === "signup" ? "new-password" : "current-password"}
-          minLength={mode === "signup" ? 8 : undefined}
-          required
-        />
-      </label>
-      {mode === "login" ? (
-        <Link href="/accounts/password/forgot" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-          Forgot password?
-        </Link>
-      ) : null}
-      {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
-      <Button type="submit" className="rounded-full" disabled={pending}>
-        {mode === "signup" ? "Create account" : "Log in"}
-      </Button>
-    </form>
+    <div className="mx-auto w-full max-w-md px-6 py-8">
+      <form action={formAction}>
+        <FieldGroup>
+          <FieldSet>
+            <FieldLegend>{mode === "signup" ? "Sign up" : "Log in"}</FieldLegend>
+            <FieldDescription>
+              {mode === "signup"
+                ? "Create an account with your email. We send a confirmation link, and the account is ready after you open it."
+                : "Log in with the email and password you confirmed."}
+            </FieldDescription>
+            <FieldGroup>
+              {mode === "login" ? <input type="hidden" name="next" value={next} /> : null}
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input id="email" type="email" name="email" autoComplete="email" required />
+              </Field>
+              {mode === "signup" ? (
+                <Field>
+                  <FieldLabel htmlFor="name">Display name</FieldLabel>
+                  <Input id="name" name="name" autoComplete="nickname" />
+                </Field>
+              ) : null}
+              <Field data-invalid={state?.error ? true : undefined}>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  type="password"
+                  name="password"
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  minLength={mode === "signup" ? 8 : undefined}
+                  required
+                  aria-invalid={state?.error ? true : undefined}
+                />
+                {mode === "signup" ? (
+                  <FieldDescription>At least 8 characters.</FieldDescription>
+                ) : (
+                  <FieldDescription>
+                    <Link href="/accounts/password/forgot">Forgot password?</Link>
+                  </FieldDescription>
+                )}
+                {state?.error ? <FieldError>{state.error}</FieldError> : null}
+              </Field>
+            </FieldGroup>
+          </FieldSet>
+          <Field orientation="horizontal">
+            <Button type="submit" disabled={pending}>
+              {mode === "signup" ? "Create account" : "Log in"}
+            </Button>
+          </Field>
+        </FieldGroup>
+      </form>
+    </div>
   )
 }
