@@ -77,7 +77,6 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
   const [method, setMethod] = useState("script")
   const [copied, setCopied] = useState("")
   const [saved, setSaved] = useState(false)
-  const [moreBackgrounds, setMoreBackgrounds] = useState(false)
   const [zoneQuery, setZoneQuery] = useState("")
 
   useEffect(() => {
@@ -102,7 +101,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
   const share = `${origin}${toolPath(kind)}?${configToSearch(config)}`
   const code =
     method === "iframe" ? iframeEmbed(origin, config) : method === "email" ? emailEmbed(config, share) : scriptEmbed(origin, config)
-  const backgrounds = moreBackgrounds ? BACKGROUNDS : BACKGROUNDS.slice(0, 4)
+  const backgrounds = BACKGROUNDS
   const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
   const loggedIn = readSession()
 
@@ -133,11 +132,11 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
   return (
     <div className="grid gap-6">
       <div className="grid lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]">
-        <Card className="order-2 h-full rounded-none ring-0 lg:order-1 lg:max-h-[calc(100svh-7.5rem)] lg:overflow-y-auto! lg:border-r">
+        <Card size="sm" className="order-2 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:order-1 lg:border-r">
           <CardHeader>
             <CardTitle>Settings</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4">
+          <CardContent className="grid gap-2.5">
             {kind !== "clock" ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={kind === "countdown" ? "Date" : "Start date"}>
@@ -149,18 +148,20 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
               </div>
             ) : null}
             <Field label="Time zone">
-              <Input className={field} value={zoneQuery} placeholder="Filter time zones" onChange={(event) => setZoneQuery(event.target.value)} />
-              <select
-                className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm"
-                value={config.timezone}
-                onChange={(event) => patch({ timezone: event.target.value })}
-              >
-                {zones.map((zone) => (
-                  <option key={zone} value={zone}>
-                    {zone}
-                  </option>
-                ))}
-              </select>
+              <span className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2">
+                <Input className={field} value={zoneQuery} placeholder="Filter" onChange={(event) => setZoneQuery(event.target.value)} />
+                <select
+                  className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm"
+                  value={config.timezone}
+                  onChange={(event) => patch({ timezone: event.target.value })}
+                >
+                  {zones.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </select>
+              </span>
             </Field>
             {kind === "countdown" ? (
               <>
@@ -251,17 +252,19 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
             </Field>
             {kind === "countdown" || kind === "countup" ? (
               <>
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                   <span className="text-sm font-medium">Units</span>
-                  {(["days", "hours", "minutes", "seconds"] as const).map((key) => (
-                    <label key={key} className="flex items-center gap-2 text-sm font-normal capitalize">
-                      <Checkbox
-                        checked={config.units[key]}
-                        onCheckedChange={(checked) => patch({ units: { ...config.units, [key]: Boolean(checked) } })}
-                      />
-                      {key}
-                    </label>
-                  ))}
+                  <div className="flex flex-wrap gap-x-3 gap-y-1">
+                    {(["days", "hours", "minutes", "seconds"] as const).map((key) => (
+                      <label key={key} className="flex items-center gap-1.5 text-sm font-normal capitalize">
+                        <Checkbox
+                          checked={config.units[key]}
+                          onCheckedChange={(checked) => patch({ units: { ...config.units, [key]: Boolean(checked) } })}
+                        />
+                        {key}
+                      </label>
+                    ))}
+                  </div>
                 </div>
                 <Field label="Language">
                   <select
@@ -304,11 +307,11 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
           <WidgetView preview config={config} now={now} />
         </div>
 
-        <Card className="order-3 h-full rounded-none ring-0 lg:max-h-[calc(100svh-7.5rem)] lg:overflow-y-auto! lg:border-l">
+        <Card size="sm" className="order-3 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:border-l">
           <CardHeader>
             <CardTitle>Background</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4">
+          <CardContent className="grid gap-2.5">
             {kind === "countdown" || kind === "countup" ? (
               <Choice
                 label="Layout"
@@ -321,60 +324,54 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
                 ]}
               />
             ) : null}
-            <div className="grid gap-2">
-              <span className="text-sm font-medium">Background</span>
-              <div className="grid grid-cols-2 gap-2">
-                {backgrounds.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => chooseBackground(item.id)}
-                    className={config.background === item.id ? "rounded-lg p-2 text-left ring-2 ring-foreground" : "rounded-lg p-2 text-left ring-1 ring-border"}
-                  >
-                    <span
-                      className="block h-10 rounded-md border"
-                      style={{
-                        backgroundColor: item.id === "none" ? config.backgroundColor : undefined,
-                        backgroundImage: item.image,
-                      }}
-                    />
-                    <span className="mt-1 block text-xs">{item.label}</span>
-                  </button>
-                ))}
-              </div>
-              {BACKGROUNDS.length > 4 ? (
-                <Button type="button" variant="secondary" className="rounded-full" onClick={() => setMoreBackgrounds((value) => !value)}>
-                  {moreBackgrounds ? "Fewer backgrounds" : "More backgrounds"}
-                </Button>
-              ) : null}
+            <div className="grid grid-cols-2 gap-1.5">
+              {backgrounds.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => chooseBackground(item.id)}
+                  className={config.background === item.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
+                >
+                  <span
+                    className="block h-8 rounded-md border"
+                    style={{
+                      backgroundColor: item.id === "none" ? config.backgroundColor : undefined,
+                      backgroundImage: item.image,
+                    }}
+                  />
+                  <span className="mt-1 block text-xs">{item.label}</span>
+                </button>
+              ))}
             </div>
             <label className="flex items-center gap-2 text-sm">
               <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
               Transparent background color
             </label>
-            <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
-            {kind === "clock" ? (
-              <>
-                <ColorField label="Time color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                <ColorField label="Date color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
-              </>
-            ) : kind === "ticker" ? (
-              <>
-                <ColorField label="Value color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                <ColorField label="Fraction color" value={config.fractionColor} onChange={(fractionColor) => patch({ fractionColor })} />
-                <ColorField label="Unit color" value={config.tickerUnitColor} onChange={(tickerUnitColor) => patch({ tickerUnitColor })} />
-              </>
-            ) : (
-              <>
-                <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
-                <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
-              </>
-            )}
-            <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
-            <Field label="Border width">
-              <Input className={field} type="number" min={0} max={40} value={config.borderWidth} onChange={(event) => patch({ borderWidth: Number(event.target.value) || 0 })} />
-            </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+              {kind === "clock" ? (
+                <>
+                  <ColorField label="Time color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                  <ColorField label="Date color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
+                </>
+              ) : kind === "ticker" ? (
+                <>
+                  <ColorField label="Value color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                  <ColorField label="Fraction color" value={config.fractionColor} onChange={(fractionColor) => patch({ fractionColor })} />
+                  <ColorField label="Unit color" value={config.tickerUnitColor} onChange={(tickerUnitColor) => patch({ tickerUnitColor })} />
+                </>
+              ) : (
+                <>
+                  <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
+                  <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                  <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
+                </>
+              )}
+              <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
+              <Field label="Border width">
+                <Input className={field} type="number" min={0} max={40} value={config.borderWidth} onChange={(event) => patch({ borderWidth: Number(event.target.value) || 0 })} />
+              </Field>
+            </div>
           </CardContent>
         </Card>
       </div>
