@@ -3,13 +3,14 @@ import { SavedTimer } from "@/components/saved-timer"
 import { findTimer } from "@/lib/counters"
 import { timerPath, timerSlug, type BuilderKind } from "@/lib/widget"
 
-export async function timerMetadata(kind: BuilderKind, id: string) {
-  const timer = await findTimer(id)
-  const title = timer && timer.kind === kind ? timer.name : "Countdown"
-  return { title, robots: { index: false, follow: false } }
-}
-
-export async function PublicTimer({ kind, id, slug }: { kind: BuilderKind; id: string; slug: string }) {
+export async function PublicTimer({
+  kind,
+  params,
+}: {
+  kind: BuilderKind
+  params: Promise<{ id: string; slug: string }>
+}) {
+  const { id, slug } = await params
   const timer = await findTimer(id)
   if (!timer || timer.kind !== kind) notFound()
   const path = timerPath(timer.kind, timer.publicId, timer.name)

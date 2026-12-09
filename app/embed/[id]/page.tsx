@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import { SavedTimer } from "@/components/saved-timer"
 import { findTimer } from "@/lib/counters"
@@ -7,7 +8,15 @@ export const metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={null}>
+      <EmbedTimer params={params} />
+    </Suspense>
+  )
+}
+
+async function EmbedTimer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const timer = await findTimer(id)
   if (!timer) notFound()
