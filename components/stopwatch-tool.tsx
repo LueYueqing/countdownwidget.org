@@ -16,7 +16,7 @@ function format(ms: number): string {
 
 type Lap = { lap: number; split: number; total: number }
 
-export function StopwatchTool() {
+export function StopwatchTool({ title }: { title: string }) {
   use(browser("The stopwatch runs in the browser."))
   const [running, setRunning] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -51,8 +51,11 @@ export function StopwatchTool() {
 
   return (
     <div>
-      <div className="flex min-h-[calc(100svh-9rem)] w-full flex-col items-center justify-center px-6 text-center">
-          <p className="text-[clamp(3.5rem,9vw,8rem)] font-semibold tabular-nums leading-none tracking-tight">{format(elapsed)}</p>
+      <section className="flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center px-4 text-center">
+        <h1 className="text-sm font-medium text-muted-foreground">{title}</h1>
+        <p className="mt-4 w-full whitespace-nowrap text-center text-[min(13.5vw,24vh)] font-semibold tabular-nums leading-none tracking-tight">
+          {format(elapsed)}
+        </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {running ? (
               <Button type="button" className="rounded-full" onClick={stop}>
@@ -70,7 +73,7 @@ export function StopwatchTool() {
               Reset
             </Button>
           </div>
-      </div>
+      </section>
       {laps.length > 0 ? (
         <div className="overflow-x-auto px-6">
           <table className="w-full text-left text-sm">
