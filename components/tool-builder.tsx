@@ -14,9 +14,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { readSession, saveCounter } from "@/lib/account"
 import { builderPlatforms, helpTopics } from "@/lib/content"
 import { listTimeZones } from "@/lib/time"
+import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
-  LANGS,
   NEUTRAL,
   configFromSearch,
   configToSearch,
@@ -80,6 +80,7 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
   const [copied, setCopied] = useState("")
   const [saved, setSaved] = useState(false)
   const [zoneQuery, setZoneQuery] = useState("")
+  const [langQuery, setLangQuery] = useState("")
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 250)
@@ -140,6 +141,18 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
     setSaved(false)
     setConfig((current) => ({ ...current, ...partial }))
   }
+
+  const languages = useMemo(() => {
+    const query = langQuery.trim().toLowerCase()
+    const filtered = query
+      ? UNIT_LANGUAGES.filter((item) => item.label.toLowerCase().includes(query) || item.id.toLowerCase().includes(query))
+      : UNIT_LANGUAGES
+    if (!filtered.some((item) => item.id === config.lang)) {
+      const current = UNIT_LANGUAGES.find((item) => item.id === config.lang)
+      if (current) return [current, ...filtered]
+    }
+    return filtered
+  }, [langQuery, config.lang])
 
   const zones = useMemo(() => {
     const all = listTimeZones()
@@ -319,15 +332,16 @@ export function ToolBuilder({ kind }: { kind: BuilderKind }) {
                   </div>
                 </div>
                 <Field label="Language">
+                  <Input className={field} value={langQuery} placeholder="Filter languages" onChange={(event) => setLangQuery(event.target.value)} />
                   <select
                     className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm"
                     value={config.lang}
                     onChange={(event) => {
-                      const lang = event.target.value as WidgetConfig["lang"]
+                      const lang = event.target.value
                       patch({ lang, labels: defaultLabels(lang) })
                     }}
                   >
-                    {LANGS.map((lang) => (
+                    {languages.map((lang) => (
                       <option key={lang.id} value={lang.id}>
                         {lang.label}
                       </option>

@@ -238,7 +238,7 @@ export const apiRows: { name: string; meaning: string }[] = [
   { name: "finish", meaning: "On a countdown: stop, countup, or repeat." },
   { name: "every", meaning: "When finish is repeat: day, week, month, or year." },
   { name: "layout", meaning: "row or col." },
-  { name: "lang", meaning: "Unit language: en, es, fr, de, pt, zh, ja, or ko." },
+  { name: "lang", meaning: "Language code for the countdown unit names only, such as en, zh, zh-Hant, ar, or ru." },
   { name: "uy, umo, ud, uh, um, us", meaning: "Years and months are 1 when shown. Days, hours, minutes, and seconds are 0 when hidden." },
   { name: "ly, lmo, ld, lh, lm, ls", meaning: "Custom labels for years, months, days, hours, minutes, and seconds." },
   { name: "w, wu, h, hu, pad, pu", meaning: "Width, height, and padding, with px or %." },

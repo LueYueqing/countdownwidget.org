@@ -13,12 +13,12 @@ import {
   type CalendarParts,
   type RepeatEvery,
 } from "@/lib/time"
+import { unitLanguage, unitWord } from "@/lib/unit-languages"
 
 export type BuilderKind = "countdown" | "countup" | "clock" | "ticker"
 export type FinishMode = "stop" | "countup" | "repeat"
 export type SizeUnit = "px" | "%"
 export type LayoutMode = "row" | "col"
-export type Lang = "en" | "es" | "fr" | "de" | "pt" | "zh" | "ja" | "ko"
 export type UnitKey = "years" | "months" | "days" | "hours" | "minutes" | "seconds"
 
 export const UNIT_KEYS: UnitKey[] = ["years", "months", "days", "hours", "minutes", "seconds"]
@@ -37,7 +37,7 @@ export type WidgetConfig = {
   href: string
   units: Record<UnitKey, boolean>
   labels: Record<UnitKey, string>
-  lang: Lang
+  lang: string
   width: number
   height: number
   pad: number
@@ -65,100 +65,22 @@ export type WidgetConfig = {
   fractionColor: string
 }
 
-export const LANGS: { id: Lang; label: string }[] = [
-  { id: "en", label: "English" },
-  { id: "es", label: "Español" },
-  { id: "fr", label: "Français" },
-  { id: "de", label: "Deutsch" },
-  { id: "pt", label: "Português" },
-  { id: "zh", label: "中文" },
-  { id: "ja", label: "日本語" },
-  { id: "ko", label: "한국어" },
-]
-
-const WORD: Record<Lang, Record<UnitKey, { one: string; other: string }>> = {
-  en: {
-    years: { one: "year", other: "years" },
-    months: { one: "month", other: "months" },
-    days: { one: "day", other: "days" },
-    hours: { one: "hour", other: "hours" },
-    minutes: { one: "minute", other: "minutes" },
-    seconds: { one: "second", other: "seconds" },
-  },
-  es: {
-    years: { one: "año", other: "años" },
-    months: { one: "mes", other: "meses" },
-    days: { one: "día", other: "días" },
-    hours: { one: "hora", other: "horas" },
-    minutes: { one: "minuto", other: "minutos" },
-    seconds: { one: "segundo", other: "segundos" },
-  },
-  fr: {
-    years: { one: "an", other: "ans" },
-    months: { one: "mois", other: "mois" },
-    days: { one: "jour", other: "jours" },
-    hours: { one: "heure", other: "heures" },
-    minutes: { one: "minute", other: "minutes" },
-    seconds: { one: "seconde", other: "secondes" },
-  },
-  de: {
-    years: { one: "Jahr", other: "Jahre" },
-    months: { one: "Monat", other: "Monate" },
-    days: { one: "Tag", other: "Tage" },
-    hours: { one: "Stunde", other: "Stunden" },
-    minutes: { one: "Minute", other: "Minuten" },
-    seconds: { one: "Sekunde", other: "Sekunden" },
-  },
-  pt: {
-    years: { one: "ano", other: "anos" },
-    months: { one: "mês", other: "meses" },
-    days: { one: "dia", other: "dias" },
-    hours: { one: "hora", other: "horas" },
-    minutes: { one: "minuto", other: "minutos" },
-    seconds: { one: "segundo", other: "segundos" },
-  },
-  zh: {
-    years: { one: "年", other: "年" },
-    months: { one: "月", other: "月" },
-    days: { one: "天", other: "天" },
-    hours: { one: "小时", other: "小时" },
-    minutes: { one: "分钟", other: "分钟" },
-    seconds: { one: "秒", other: "秒" },
-  },
-  ja: {
-    years: { one: "年", other: "年" },
-    months: { one: "か月", other: "か月" },
-    days: { one: "日", other: "日" },
-    hours: { one: "時間", other: "時間" },
-    minutes: { one: "分", other: "分" },
-    seconds: { one: "秒", other: "秒" },
-  },
-  ko: {
-    years: { one: "년", other: "년" },
-    months: { one: "개월", other: "개월" },
-    days: { one: "일", other: "일" },
-    hours: { one: "시간", other: "시간" },
-    minutes: { one: "분", other: "분" },
-    seconds: { one: "초", other: "초" },
-  },
-}
-
-export function defaultLabels(lang: Lang): Record<UnitKey, string> {
+export function defaultLabels(lang: string): Record<UnitKey, string> {
   return {
-    years: WORD[lang].years.other,
-    months: WORD[lang].months.other,
-    days: WORD[lang].days.other,
-    hours: WORD[lang].hours.other,
-    minutes: WORD[lang].minutes.other,
-    seconds: WORD[lang].seconds.other,
+    years: unitWord(lang, "years", 5),
+    months: unitWord(lang, "months", 5),
+    days: unitWord(lang, "days", 5),
+    hours: unitWord(lang, "hours", 5),
+    minutes: unitWord(lang, "minutes", 5),
+    seconds: unitWord(lang, "seconds", 5),
   }
 }
 
 export function unitLabel(config: WidgetConfig, key: UnitKey, value: number): string {
-  const words = WORD[config.lang][key]
+  const generic = unitWord(config.lang, key, 5)
   const custom = config.labels[key]
-  if (custom && custom !== words.other) return custom
-  return value === 1 ? words.one : words.other
+  if (custom && custom !== generic) return custom
+  return unitWord(config.lang, key, value)
 }
 
 export const NEUTRAL = {
@@ -194,7 +116,7 @@ const NAMES: Record<BuilderKind, string> = {
 }
 
 export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig {
-  const lang: Lang = "en"
+  const lang = "en"
   return {
     kind,
     name: NAMES[kind],
@@ -265,7 +187,7 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
   const base = createConfig(kind)
   const sp = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search)
   const fromKind = oneOf(param(sp, "kind"), ["countdown", "countup", "clock", "ticker"] as const, kind)
-  const lang = oneOf(param(sp, "lang"), LANGS.map((item) => item.id), base.lang)
+  const lang = unitLanguage(param(sp, "lang"))
   const labels = defaultLabels(lang)
   const config: WidgetConfig = {
     ...base,
