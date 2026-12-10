@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { DeleteCounter } from "@/components/delete-counter"
 import { LastShown } from "@/components/last-shown"
 import { Button } from "@/components/ui/button"
 import { cloneCounter, removeCounter } from "@/lib/counter-actions"
@@ -45,12 +46,7 @@ export function MyCounters({ session, counters }: { session: { email: string } |
                   </button>
                 </form>
                 <span className="text-muted-foreground"> | </span>
-                <form action={removeCounter} className="inline">
-                  <input type="hidden" name="id" value={counter.publicId} />
-                  <button type="submit" className="hover:underline">
-                    Delete
-                  </button>
-                </form>
+                <DeleteCounter id={counter.publicId} name={counter.name} action={removeCounter} />
                 <span className="text-muted-foreground"> | </span>
                 <Link href={counter.path} target="_blank" rel="noreferrer" className="hover:underline">
                   Open link
