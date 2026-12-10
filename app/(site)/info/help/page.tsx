@@ -20,6 +20,9 @@ export default function Page() {
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
         Make the timer first, then copy Script or iframe from Share and embed. Count-up, clock, and ticker use the same paste.
       </p>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        Updated 10 December 2026. These are paste instructions. They are not a test of every plan, theme, or version, and no live WordPress, Wix, or Squarespace account was opened on this date. A page is listed here because it has written steps, not because it was certified.
+      </p>
       <h2 className="mt-8 text-lg font-semibold">Embed a countdown</h2>
       <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         <li>On the countdown page, set the date, time, and time zone.</li>

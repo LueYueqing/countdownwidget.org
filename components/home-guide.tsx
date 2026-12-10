@@ -55,7 +55,7 @@ export function HomeGuide() {
           <Link href="/info/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link> takes the iframe in a Custom HTML block. Use the script only if the site keeps script tags.{" "}
           <Link href="/info/help/wix" className="text-foreground underline underline-offset-4">Wix</Link> uses Embed Code, then HTML iframe.{" "}
           <Link href="/info/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link> Code blocks usually drop script tags, so paste the iframe. More builders are on the{" "}
-          <Link href="/info/help" className="text-foreground underline underline-offset-4">help page</Link>.
+          <Link href="/info/help" className="text-foreground underline underline-offset-4">help page</Link>. These are paste instructions, not a test of every theme or paid plan.
         </p>
       </section>
       <section>
