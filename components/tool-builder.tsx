@@ -108,6 +108,8 @@ export function ToolBuilder({
   const [zoneQuery, setZoneQuery] = useState("")
   const [langQuery, setLangQuery] = useState("")
   const [imageNotice, setImageNotice] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [imageError, setImageError] = useState("")
   const [editLabels, setEditLabels] = useState(false)
 
   useEffect(() => {
@@ -232,7 +234,7 @@ export function ToolBuilder({
     setImageNotice(false)
     const preset = BACKGROUNDS.find((item) => item.id === id)
     setConfig((current) => {
-      const next = { ...current, background: id }
+      const next = { ...current, background: id, photo: null }
       const stillNeutral = current.digitColor === NEUTRAL.digitColor && current.nameColor === NEUTRAL.nameColor
       const stillLight = current.digitColor === "#fafafa"
       if (preset?.dark && stillNeutral) {
@@ -246,6 +248,36 @@ export function ToolBuilder({
       }
       return next
     })
+  }
+
+  async function uploadImage(file: File | undefined) {
+    if (!file) return
+    if (!lifetime) {
+      setImageNotice(true)
+      return
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setImageError("Use an image under 4 MB.")
+      return
+    }
+    const frame = document.querySelector("[data-widget-frame]")
+    const rect = frame?.getBoundingClientRect()
+    const body = new FormData()
+    body.set("file", file)
+    body.set("width", String(Math.max(1, Math.round(rect?.width || 640))))
+    body.set("height", String(Math.max(1, Math.round(rect?.height || 180))))
+    setUploading(true)
+    setImageError("")
+    setImageNotice(false)
+    const response = await fetch("/api/background", { method: "POST", body })
+    setUploading(false)
+    const payload = (await response.json().catch(() => null)) as { photo?: WidgetConfig["photo"]; error?: string } | null
+    if (!response.ok || !payload?.photo) {
+      if (response.status === 401 || response.status === 402) setImageNotice(true)
+      else setImageError(payload?.error || "Could not upload this image.")
+      return
+    }
+    patch({ photo: payload.photo, background: "none" })
   }
 
   return (
@@ -496,13 +528,36 @@ export function ToolBuilder({
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setImageNotice(true)}
-              className="flex h-9 items-center justify-center rounded-lg border border-dashed text-sm"
-            >
-              Upload image
-            </button>
+            {lifetime ? (
+              <label className="flex h-9 cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm">
+                {uploading ? "Uploading…" : config.photo ? "Replace image" : "Upload image"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ""
+                    void uploadImage(file)
+                  }}
+                />
+              </label>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setImageNotice(true)}
+                className="flex h-9 items-center justify-center rounded-lg border border-dashed text-sm"
+              >
+                Upload image
+              </button>
+            )}
+            {config.photo ? (
+              <button type="button" className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => patch({ photo: null })}>
+                Remove image
+              </button>
+            ) : null}
+            {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
             <label className="flex items-center gap-2 text-sm">
               <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
               Transparent background color
@@ -553,15 +608,11 @@ export function ToolBuilder({
           <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                {lifetime
-                  ? "Custom background images are not available yet."
-                  : "A custom background image is included with Lifetime. Upgrade to upload one."}
+                A custom background image is included with Lifetime. Upgrade to upload one.
               </p>
-              {lifetime ? null : (
-                <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
-                  View pricing
-                </Button>
-              )}
+              <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
+                View pricing
+              </Button>
             </CardContent>
           </Card>
         </div>

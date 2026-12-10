@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react"
 import Link from "next/link"
 import { formatClock } from "@/lib/time"
+import { photoSources } from "@/lib/background-photo"
 import {
   BACKGROUNDS,
   safeHttpUrl,
@@ -59,6 +60,7 @@ export function WidgetView({
   attribution?: boolean
 }) {
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
+  const photo = photoSources(config.photo)
   const href = safeHttpUrl(config.href)
   const figure = "font-semibold tabular-nums leading-none"
   const figureSize = "clamp(0.875rem, 14cqw, 6rem)"
@@ -75,8 +77,9 @@ export function WidgetView({
     borderRadius: config.radius,
     overflow: "hidden",
     border: config.borderWidth ? `${config.borderWidth}px solid ${config.borderColor}` : "0",
+    position: "relative",
     backgroundColor: config.transparent ? "transparent" : config.backgroundColor,
-    backgroundImage: preset?.image,
+    backgroundImage: photo ? undefined : preset?.image,
     backgroundSize: "cover",
     fontFamily: FONTS[config.font],
     boxSizing: "border-box",
@@ -167,7 +170,11 @@ export function WidgetView({
 
   return (
     <>
-    <div className="w-full" style={frame}>
+    <div className="w-full" data-widget-frame style={frame}>
+      {photo ? (
+        <img alt="" src={photo.src} srcSet={photo.srcSet} sizes="100vw" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      ) : null}
+      <div className="relative flex w-full flex-col items-center">
       {href ? (
         <a href={href} target="_blank" rel="noopener noreferrer" className="block w-full text-inherit no-underline">
           {body}
@@ -200,6 +207,7 @@ export function WidgetView({
           countdownwidget.org
         </a>
       ) : null}
+      </div>
     </div>
     {freeNote ? (
       <p className="mx-auto mt-3 max-w-sm px-4 text-center text-sm leading-5 text-muted-foreground">

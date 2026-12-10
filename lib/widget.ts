@@ -13,6 +13,7 @@ import {
   type CalendarParts,
   type RepeatEvery,
 } from "@/lib/time"
+import { sanitizePhoto, type BackgroundPhoto } from "@/lib/background-photo"
 import { unitLanguage, unitWord } from "@/lib/unit-languages"
 
 export type BuilderKind = "countdown" | "countup" | "clock" | "ticker"
@@ -49,6 +50,7 @@ export type WidgetConfig = {
   background: string
   backgroundColor: string
   transparent: boolean
+  photo: BackgroundPhoto | null
   nameColor: string
   digitColor: string
   lastColor: string
@@ -144,6 +146,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     background: "none",
     ...NEUTRAL,
     transparent: false,
+    photo: null,
     borderWidth: 0,
     radius: 16,
     hour12: true,
@@ -262,6 +265,7 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     background: BACKGROUNDS.some((item) => item.id === background) ? background! : "none",
     backgroundColor: hex(str(raw.backgroundColor), base.backgroundColor),
     transparent: flag(raw.transparent, false),
+    photo: sanitizePhoto(raw.photo),
     nameColor: hex(str(raw.nameColor), base.nameColor),
     digitColor: hex(str(raw.digitColor), base.digitColor),
     lastColor: hex(str(raw.lastColor), base.lastColor),
