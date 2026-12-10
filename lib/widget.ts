@@ -509,14 +509,14 @@ export function timerPath(kind: BuilderKind, id: string): string {
 }
 
 const embedSlotStyle =
-  "display:block; position:relative; width:100%; height:180px; margin:0 auto; overflow:hidden; color:transparent; font-size:0; line-height:0; text-decoration:none;"
+  "display:block; position:relative; width:100%; height:180px; margin:0 auto; overflow:hidden; text-decoration:none;"
 
 export type EmbedPlace = "inline" | "top" | "bottom" | "float" | "section"
 
 export function activityScript(origin: string, id: string, place: EmbedPlace = "inline"): string {
   const safeId = escapeAttr(id)
   const placeAttr = place === "inline" ? "" : ` data-place="${place}"`
-  return `<script>(function(d, s, id) { var js, pjs = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) return; js = d.createElement(s); js.id = id; js.src = "${origin}/embed.js"; pjs.parentNode.insertBefore(js, pjs); }(document, "script", "countdownwidget-sdk"));</script><a data-id="${safeId}"${placeAttr} class="countdownwidget" style="${embedSlotStyle}" href="${origin}/embed/${safeId}">Countdown</a>`
+  return `<script>(function(d, s, id) { var js, pjs = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) return; js = d.createElement(s); js.id = id; js.async = true; js.src = "${origin}/embed.js"; pjs.parentNode.insertBefore(js, pjs); }(document, "script", "countdownwidget-sdk"));</script><a data-id="${safeId}"${placeAttr} class="countdownwidget" style="${embedSlotStyle}" href="${origin}/embed/${safeId}">Countdown</a>`
 }
 
 export function activityIframe(origin: string, id: string): string {

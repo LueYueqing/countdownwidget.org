@@ -51,7 +51,7 @@ const answers: { question: string; answer: string }[] = [
   {
     question: "Does the countdown work on mobile devices?",
     answer:
-      "Yes. It stays inside the column, and the type size follows the width. The builder can preview desktop, tablet, and phone widths. A top bar, bottom bar, or corner card can cover a menu or button. The visitor can close it until that browser tab closes.",
+      "Yes. It stays inside the column, and the type size follows the width. The builder can preview desktop, tablet, and phone widths. A top bar, bottom bar, or corner card can cover a menu or button. The visitor can close it until that browser tab closes. The countdown does not use a flipping animation. The numbers are not in a live region, so a screen reader is not asked to read them again every second.",
   },
   {
     question: "Can I use a countdown in email campaigns?",
@@ -61,7 +61,7 @@ const answers: { question: string; answer: string }[] = [
   {
     question: "Does the widget collect visitor data?",
     answer:
-      "Each timer keeps two running totals: views and button clicks. A view is counted at most once an hour in that browser. It is not a log of every request and not a count of people who saw the timer on screen. Clicks are button presses. Those totals do not include the page address, an IP address, or a device id. There is no third-party analytics service. The privacy page has the same description.",
+      "Each timer keeps two running totals: views and button clicks. A view is counted at most once an hour in that browser. It is not a log of every request and not a count of people who saw the timer on screen. Clicks are button presses. Those totals do not include the page address, an IP address, or a device id. The site that embeds the timer stores the last view time in that browser. There is no third-party analytics service. The privacy page has the same description.",
   },
   {
     question: "Are there limits on the number of widgets or views?",

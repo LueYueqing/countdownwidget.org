@@ -57,6 +57,12 @@ function blockInk(preferred: string, surface: string) {
   return Math.abs(lum(pref) - lum(surf)) > 90 ? preferred : buttonInk(surface)
 }
 
+function widgetLabel(config: WidgetConfig) {
+  const kind =
+    config.kind === "countup" ? "Count up" : config.kind === "clock" ? "Clock" : config.kind === "ticker" ? "Ticker" : "Countdown"
+  return config.showName && config.name ? `${config.name}. ${kind}` : kind
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, "0")
 }
@@ -343,7 +349,7 @@ export function WidgetView({
 
   return (
     <>
-    <div className="w-full" data-widget-frame style={frame}>
+    <div className="w-full" data-widget-frame role="group" aria-live="off" aria-label={widgetLabel(config)} style={frame}>
       {photo ? (
         <img alt="" src={photo.src} srcSet={photo.srcSet} sizes="100vw" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       ) : null}
