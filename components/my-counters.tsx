@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { Copy, ExternalLink, Pencil } from "lucide-react"
 import { DeleteCounter } from "@/components/delete-counter"
 import { LastShown } from "@/components/last-shown"
 import { Button } from "@/components/ui/button"
@@ -34,23 +35,23 @@ export function MyCounters({ session, counters }: { session: { email: string } |
               </Link>
               <p className="text-xs text-muted-foreground">{counter.kind}</p>
               <LastShown at={counter.lastShownAt ?? null} count={counter.shownCount ?? 0} />
-              <div className="mt-1 text-sm">
-                <Link href={`${toolPath(counter.kind)}?edit=${counter.publicId}`} className="hover:underline">
+              <div className="mt-2 flex flex-wrap items-center gap-1">
+                <Button variant="ghost" size="sm" render={<Link href={`${toolPath(counter.kind)}?edit=${counter.publicId}`} />}>
+                  <Pencil data-icon="inline-start" />
                   Edit
-                </Link>
-                <span className="text-muted-foreground"> | </span>
-                <form action={cloneCounter} className="inline">
+                </Button>
+                <form action={cloneCounter}>
                   <input type="hidden" name="id" value={counter.publicId} />
-                  <button type="submit" className="hover:underline">
+                  <Button type="submit" variant="ghost" size="sm">
+                    <Copy data-icon="inline-start" />
                     Clone
-                  </button>
+                  </Button>
                 </form>
-                <span className="text-muted-foreground"> | </span>
                 <DeleteCounter id={counter.publicId} name={counter.name} action={removeCounter} />
-                <span className="text-muted-foreground"> | </span>
-                <Link href={counter.path} target="_blank" rel="noreferrer" className="hover:underline">
+                <Button variant="ghost" size="sm" render={<Link href={counter.path} target="_blank" rel="noreferrer" />}>
+                  <ExternalLink data-icon="inline-start" />
                   Open link
-                </Link>
+                </Button>
               </div>
             </li>
           ))}

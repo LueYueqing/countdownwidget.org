@@ -1,5 +1,8 @@
 "use client"
 
+import { Trash2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
 export function DeleteCounter({
   id,
   name,
@@ -19,9 +22,10 @@ export function DeleteCounter({
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="hover:underline">
+      <Button type="submit" variant="ghost" size="sm">
+        <Trash2 data-icon="inline-start" />
         Delete
-      </button>
+      </Button>
     </form>
   )
 }
