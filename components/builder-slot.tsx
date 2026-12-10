@@ -1,5 +1,7 @@
 import { ToolBuilder } from "@/components/tool-builder"
+import { userHasLifetime } from "@/lib/billing"
 import { findTimer } from "@/lib/counters"
+import { currentSession } from "@/lib/session"
 import type { BuilderKind } from "@/lib/widget"
 
 export async function BuilderSlot({
@@ -13,5 +15,7 @@ export async function BuilderSlot({
   const edit = Array.isArray(params.edit) ? params.edit[0] : params.edit
   const timer = edit ? await findTimer(edit) : null
   const loaded = timer && timer.kind === kind ? timer : null
-  return <ToolBuilder kind={kind} initial={loaded?.config ?? null} editId={loaded?.publicId ?? null} />
+  const session = await currentSession()
+  const lifetime = session ? await userHasLifetime(session.id) : false
+  return <ToolBuilder kind={kind} initial={loaded?.config ?? null} editId={loaded?.publicId ?? null} lifetime={lifetime} />
 }

@@ -1,19 +1,72 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { confirmCheckoutSession, stripeConfigured, userHasLifetime } from "@/lib/billing"
+import { startLifetimeCheckout } from "@/lib/billing-actions"
+import { currentSession } from "@/lib/session"
 
 export const metadata = {
   title: "Pricing",
-  description: "Free countdown timers for your website. Lifetime logo removal is $49 once billing is connected.",
+  description: "Free countdown timers for your website. Lifetime is a one-time $19 payment that removes the countdownwidget.org link.",
 }
 
-export default function Page() {
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string; session_id?: string }>
+}) {
   return (
     <div className="w-full px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Pricing</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-        Make and embed as many timers as you want. The free plan keeps a small countdownwidget.org link on the embed. Lifetime is a one-time $49 to remove that link, with a 60-day refund once billing is connected.
+        Make and embed as many timers as you want. The free plan keeps a small countdownwidget.org link on the embed. Lifetime is a one-time $19 payment. It removes that link from timers saved on the account.
       </p>
+      <Suspense fallback={<Plans lifetime={false} note="" configured={false} />}>
+        <PricingPlans searchParams={searchParams} />
+      </Suspense>
+    </div>
+  )
+}
+
+async function PricingPlans({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string; session_id?: string }>
+}) {
+  const params = await searchParams
+  if (params.checkout === "success" && params.session_id) await confirmCheckoutSession(params.session_id)
+  const session = await currentSession()
+  const lifetime = session ? await userHasLifetime(session.id) : false
+  const note =
+    params.checkout === "success" && lifetime
+      ? "Lifetime is active. Embeds for timers on this account no longer show the countdownwidget.org link."
+      : params.checkout === "success"
+        ? "Stripe has not confirmed the payment yet. Refresh this page in a moment."
+        : params.checkout === "cancel"
+          ? "Checkout was canceled. You have not been charged."
+          : params.checkout === "error"
+            ? "Checkout could not start. Try again."
+            : params.checkout === "unconfigured"
+              ? "Stripe is not configured on the server yet, so checkout cannot charge a card."
+              : ""
+  return <Plans lifetime={lifetime} note={note} configured={stripeConfigured()} loggedIn={Boolean(session)} />
+}
+
+function Plans({
+  lifetime,
+  note,
+  configured,
+  loggedIn = false,
+}: {
+  lifetime: boolean
+  note: string
+  configured: boolean
+  loggedIn?: boolean
+}) {
+  return (
+    <>
+      {note ? <p className="mt-4 max-w-2xl text-sm text-foreground">{note}</p> : null}
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -36,21 +89,33 @@ export default function Page() {
             <CardTitle>Lifetime</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3">
-            <p className="text-3xl font-semibold">$49</p>
+            <p className="text-3xl font-semibold">$19</p>
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li>One payment, not a subscription</li>
-              <li>Removes the countdownwidget.org link</li>
-              <li>60-day refund once checkout exists</li>
+              <li>Removes the countdownwidget.org link on this account</li>
+              <li>A Stripe refund removes Lifetime</li>
             </ul>
-            <Button type="button" className="rounded-full" disabled>
-              Billing is not connected
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              This button does not charge a card. Until billing is connected, every embed keeps the link.
-            </p>
+            {lifetime ? (
+              <Button className="rounded-full" variant="secondary" render={<Link href="/billing-update" />}>
+                You have Lifetime
+              </Button>
+            ) : configured ? (
+              <form action={startLifetimeCheckout}>
+                <Button type="submit" className="rounded-full">
+                  {loggedIn ? "Buy Lifetime" : "Log in to buy Lifetime"}
+                </Button>
+              </form>
+            ) : (
+              <Button type="button" className="rounded-full" disabled>
+                Checkout is not configured
+              </Button>
+            )}
+            {configured ? null : (
+              <p className="text-xs text-muted-foreground">The card form is not available until Stripe is connected.</p>
+            )}
           </CardContent>
         </Card>
       </div>
-    </div>
+    </>
   )
 }

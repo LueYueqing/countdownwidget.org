@@ -13,7 +13,7 @@ export default function Page() {
         <p>
           A timer you make is shared by its number. The embed is a script plus a link with <code className="text-foreground">data-id</code>, and the script loads that timer from <code className="text-foreground">/embed.js</code>. You can also describe a timer directly: a <code className="text-foreground">countdownwidget</code> element carries <code className="text-foreground">data-*</code> attributes, and the script puts an iframe at <code className="text-foreground">/embed</code> with those values. There is no secret key.
         </p>
-        <p>Use kind countdown, countup, clock, or ticker. The countdownwidget.org link stays on the embed until billing can remove it. These attributes match the share link.</p>
+        <p>Use kind countdown, countup, clock, or ticker. The countdownwidget.org link stays on the embed until the account buys Lifetime. These attributes match the share link.</p>
       </div>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full text-left text-sm">

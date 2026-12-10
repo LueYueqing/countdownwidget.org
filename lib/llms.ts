@@ -21,7 +21,7 @@ const site = `## Site
 
 - [Help](${origin}/info/help): How to add the widget to Canva, WordPress, Shopify, Squarespace, Wix, and other builders.
 - [API](${origin}/api): Attributes for a countdown, count-up, clock, or ticker embed.
-- [Pricing](${origin}/pricing): Free embeds keep a small countdownwidget.org link. Lifetime is the plan that removes it.
+- [Pricing](${origin}/pricing): Free embeds keep a small countdownwidget.org link. Lifetime is a one-time $19 payment that removes it.
 - [Contact](${origin}/info/contact): Email hello@countdownwidget.org.
 - [Terms](${origin}/info/tos): Terms of service.
 - [Privacy](${origin}/info/privacy): What a made timer stores.

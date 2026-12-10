@@ -89,10 +89,12 @@ export function ToolBuilder({
   kind,
   initial = null,
   editId = null,
+  lifetime = false,
 }: {
   kind: BuilderKind
   initial?: WidgetConfig | null
   editId?: string | null
+  lifetime?: boolean
 }) {
   use(browser("The builder reads the share link and this browser's time zone."))
   const [config, setConfig] = useState(() => initial ?? configFromSearch(window.location.search, kind))
@@ -429,7 +431,7 @@ export function ToolBuilder({
         </Card>
 
         <div className="order-1 flex flex-col lg:order-2">
-          <WidgetView preview freeNote config={config} now={now} />
+          <WidgetView preview freeNote={!lifetime} attribution={!lifetime} config={config} now={now} />
           <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
             <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
@@ -537,12 +539,12 @@ export function ToolBuilder({
         </Card>
       </div>
 
-      {premium ? (
+      {premium && !lifetime ? (
         <div className="px-6">
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              This background is marked for Lifetime. Billing is not connected, so the countdownwidget.org link still shows on the timer.
+              This background is included with Lifetime. The countdownwidget.org link stays on the embed until that purchase.
             </p>
             <div className="flex gap-2">
               <Button type="button" variant="secondary" className="rounded-full" onClick={() => chooseBackground("none")}>

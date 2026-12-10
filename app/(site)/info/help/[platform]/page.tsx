@@ -51,7 +51,7 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         <Link href="/pricing" className="text-foreground underline-offset-4 hover:underline">
           Lifetime
         </Link>{" "}
-        is the plan that removes it. Billing is not connected yet, so the link stays on every timer.
+        is a one-time $19 payment that removes it from timers saved on that account.
       </p>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         Email{" "}
