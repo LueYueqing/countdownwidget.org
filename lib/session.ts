@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto"
+import { io } from "next/cache"
 import { cookies } from "next/headers"
 
 export type Session = {
@@ -42,7 +43,10 @@ export function readSessionToken(token: string | undefined): Session | null {
 
 export async function currentSession() {
   const cookieStore = await cookies()
-  return readSessionToken(cookieStore.get(COOKIE)?.value)
+  const token = cookieStore.get(COOKIE)?.value
+  if (!token) return null
+  await io()
+  return readSessionToken(token)
 }
 
 export async function setSessionCookie(session: Session) {
