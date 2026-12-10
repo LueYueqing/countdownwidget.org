@@ -1,10 +1,45 @@
 # Countdown Widget
 
-A countdown timer for your website. The homepage is the builder: set a date, preview the timer, and choose Make countdown. That activity stores the settings from both sides as JSON. The share link and embed then use that timer's number.
+A countdown you can put on your own website. Set the date, watch the preview, and copy the embed. No account is required to make a timer or paste it into a page.
 
-Also on the site: count-up, clock, ticker, stopwatch, and timer. A made timer opens at `/countdown/{number}` and embeds from `/embed/{number}`. The script at `/embed.js` turns a `countdownwidget` element into that frame.
+**[countdownwidget.org](https://countdownwidget.org)**
 
-Accounts use email and a password. Sign-up sends a confirmation link through Resend, and the account is ready after that link is opened. Timers made while logged in are listed under My counters. Lifetime is a one-time $19 Stripe payment that removes the countdownwidget.org link from that account's embeds.
+The time zone is pinned, so every visitor reaches zero together. Use it for a launch, a sale, a holiday, or any date you want on the page.
+
+## Tools
+
+| Tool | Page | What it does |
+| --- | --- | --- |
+| Countdown | [countdownwidget.org](https://countdownwidget.org/) | Days, hours, minutes, and seconds until a date |
+| Count up | [/countup](https://countdownwidget.org/countup) | How long it has been since a date |
+| Clock | [/clock](https://countdownwidget.org/clock) | One time zone, in 12-hour or 24-hour time |
+| Ticker | [/ticker](https://countdownwidget.org/ticker) | A number that keeps stepping forward |
+| Stopwatch | [/stopwatch](https://countdownwidget.org/stopwatch) | Start, lap, and reset in the browser |
+| Timer | [/timer](https://countdownwidget.org/timer) | Set a length and start. `/5minutes` opens that preset |
+
+Countdown, count-up, clock, and ticker can be embedded. The stopwatch and the on-page timer stay on this site.
+
+## Add it to your site
+
+1. Make the timer and copy the script or the iframe.
+2. Paste it into your page. The same embed works on [WordPress, Shopify, Wix, Squarespace, Webflow, and other builders](https://countdownwidget.org/info/help).
+3. Publish. The timer keeps the date, colors, and time zone you chose.
+
+A saved timer is shared by its number. The public page is `https://countdownwidget.org/countdown/12`. The embed is a script from `https://countdownwidget.org/embed.js`, or an iframe at `https://countdownwidget.org/embed/12`. There is no API key. The [attribute list](https://countdownwidget.org/api) matches the share link.
+
+You can also copy an email link, or describe a timer directly with `data-*` attributes on a `countdownwidget` element.
+
+## Pricing
+
+Making and embedding timers is free. A free embed keeps a small countdownwidget.org link.
+
+[Lifetime](https://countdownwidget.org/pricing) is a one-time $19 payment. It removes that link from timers saved on the account. It is not a subscription.
+
+An account is optional. Sign up with email and a password, confirm the message, and timers you make while logged in are listed under My counters.
+
+## This repository
+
+This is the source for [countdownwidget.org](https://countdownwidget.org). Questions about a timer on your page: [hello@countdownwidget.org](mailto:hello@countdownwidget.org).
 
 ```bash
 npm run build
