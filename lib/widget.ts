@@ -87,7 +87,7 @@ export const NEUTRAL = {
   backgroundColor: "#ffffff",
   nameColor: "#525252",
   digitColor: "#171717",
-  lastColor: "#171717",
+  lastColor: "#e10600",
   borderColor: "#e5e5e5",
 }
 

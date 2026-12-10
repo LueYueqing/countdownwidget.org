@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react"
+import { Fragment, type CSSProperties, type ReactNode } from "react"
 import Link from "next/link"
 import { formatClock } from "@/lib/time"
 import {
@@ -122,13 +122,30 @@ export function WidgetView({
             {config.name}
           </div>
         ) : null}
-        <div className={config.layout === "col" ? "flex w-full flex-col items-center gap-6" : "flex w-full flex-wrap items-start justify-evenly gap-6"}>
-          {parts.map((part, index) => (
-            <div key={part.key} className="text-center" style={{ color: index === parts.length - 1 ? config.lastColor : config.digitColor }}>
-              <div className={digits}>{pad(part.value)}</div>
-              <div className={preview ? "mt-3 text-sm tracking-wide uppercase opacity-70" : "mt-1 text-[11px] tracking-wide uppercase opacity-70"}>{unitLabel(config, part.key, part.value)}</div>
-            </div>
-          ))}
+        <div className={config.layout === "col" ? "flex w-full flex-col items-center gap-6" : "flex w-full flex-wrap items-start justify-evenly"}>
+          {parts.map((part, index) => {
+            const last = index === parts.length - 1
+            return (
+              <Fragment key={part.key}>
+                {config.layout !== "col" && index > 0 ? (
+                  <div className={digits} style={{ color: config.digitColor }} aria-hidden="true">
+                    :
+                  </div>
+                ) : null}
+                <div className="text-center">
+                  <div className={digits} style={{ color: last ? config.lastColor : config.digitColor }}>
+                    {pad(part.value)}
+                  </div>
+                  <div
+                    className={preview ? "mt-3 text-sm tracking-wide uppercase opacity-70" : "mt-1 text-[11px] tracking-wide uppercase opacity-70"}
+                    style={{ color: config.digitColor }}
+                  >
+                    {unitLabel(config, part.key, part.value)}
+                  </div>
+                </div>
+              </Fragment>
+            )
+          })}
         </div>
       </div>
     )
