@@ -668,7 +668,7 @@ export function ToolBuilder({
                 <span className="pl-1 text-[11px] tabular-nums text-muted-foreground">{previewFrameWidth(previewDevice, previewCustom)}</span>
               )}
             </div>
-            <div className="mx-auto w-full overflow-x-hidden" style={{ maxWidth: previewFrameWidth(previewDevice, previewCustom) }}>
+            <div className="mx-auto mt-[5px] w-full overflow-x-hidden" style={{ maxWidth: previewFrameWidth(previewDevice, previewCustom) }}>
               <WidgetView
                 preview
                 freeNote={!lifetime}
