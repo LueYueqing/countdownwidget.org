@@ -1,10 +1,14 @@
 import Link from "next/link"
 import { PlatformMarks } from "@/components/platform-marks"
 import { helpGuides } from "@/lib/help-guides"
+import { activityIframe, activityScript } from "@/lib/widget"
+
+const exampleOrigin = "https://countdownwidget.org"
+const exampleId = "kmnqw"
 
 export const metadata = {
   title: "Help",
-  description: "How to add a countdown widget to Canva, WordPress, Shopify, Squarespace, Wix, and other site builders.",
+  description: "How to set a countdown, copy the script or iframe, and paste it into WordPress, Wix, Squarespace, and other site builders.",
 }
 
 export default function Page() {
@@ -14,8 +18,47 @@ export default function Page() {
     <article className="mx-auto w-full max-w-2xl px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Help</h1>
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
-        Instructions for adding a countdown widget to common site builders. Count-up, clock, and ticker use the same paste. Make the timer first, then copy Script or iframe from Share and embed.
+        Make the timer first, then copy Script or iframe from Share and embed. Count-up, clock, and ticker use the same paste.
       </p>
+      <h2 className="mt-8 text-lg font-semibold">Embed a countdown</h2>
+      <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+        <li>On the countdown page, set the date, time, and time zone.</li>
+        <li>Choose a layout and colors. The preview is the same timer the embed will show.</li>
+        <li>Save, then copy Script or iframe. Use iframe when the site removes script tags. Email is a fixed time and a link, not a live countdown.</li>
+        <li>Open your site editor and the page or block where the timer should appear.</li>
+        <li>Paste the code into the block that accepts HTML or an embed.</li>
+        <li>Save and publish the page.</li>
+        <li>Open the public page, including a phone width, and check that the zero moment matches the time zone you saved.</li>
+      </ol>
+      <h2 className="mt-8 text-lg font-semibold">Example code</h2>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        This is the same generator the builder uses. Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. A later edit on this site updates embeds that already have the code. You do not paste a new snippet for a color or date change.
+      </p>
+      <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityScript(exampleOrigin, exampleId)}</pre>
+      <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityIframe(exampleOrigin, exampleId)}</pre>
+      <h2 className="mt-8 text-lg font-semibold">WordPress, Wix, and Squarespace</h2>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+        <li>
+          <Link href="/info/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link>: Custom HTML block for the iframe. Use the script only if the site keeps script tags. A sidebar uses Appearance, then Widgets, then Custom HTML.
+        </li>
+        <li>
+          <Link href="/info/help/wix" className="text-foreground underline underline-offset-4">Wix</Link>: Add, Embed Code, HTML iframe. Publish after you set the height.
+        </li>
+        <li>
+          <Link href="/info/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link>: Code block, and paste the iframe. Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design.
+        </li>
+      </ul>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        Those names are the blocks documented on this site. If the editor has renamed a menu, use the block that accepts an iframe. Free and paid plans on those sites were not rechecked here. This product&apos;s own free embed keeps the countdownwidget.org link until the account buys Lifetime.
+      </p>
+      <h2 className="mt-8 text-lg font-semibold">If it does not show</h2>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+        <li>The site stripped the code. Paste the iframe instead of the script.</li>
+        <li>The block is still a draft. Publish the page and open the public URL.</li>
+        <li>The frame is too short. The iframe grows after it loads. If it stays cut off, raise the block height.</li>
+        <li>An old page is cached. Reload without cache, or wait for the host cache to expire.</li>
+        <li>On a phone, the timer stays inside the column. Hide a unit in More settings if the numbers feel tight.</li>
+      </ul>
       <div className="mt-8">
         <PlatformMarks align="start" items={builders.map((guide) => ({ id: guide.id, title: guide.title }))} />
       </div>

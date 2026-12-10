@@ -45,7 +45,7 @@ export function HomeGuide() {
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Set the date, time, and time zone, then save.</li>
           <li>Copy the script, the iframe, or the email link from Share and embed.</li>
-          <li>Paste the script where the timer should appear, or once near the end of the page for a top bar, bottom bar, or corner card.</li>
+          <li>Paste the script where the timer should appear, or once near the end of the page for a top bar, bottom bar, or corner card. The full steps are on the <Link href="/info/help" className="text-foreground underline underline-offset-4">help page</Link>.</li>
           <li>Paste the iframe when the site removes script tags. The email link is the fixed time plus a link. Mail does not run the live seconds.</li>
         </ol>
       </section>
