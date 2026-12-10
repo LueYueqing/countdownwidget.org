@@ -136,13 +136,13 @@ export function WidgetView({
                     :
                   </div>
                 ) : null}
-                <div className="min-w-0 text-center">
+                <div className="min-w-0 max-w-[1.85em] text-center">
                   <div className={number} style={{ color: last ? config.lastColor : config.digitColor }}>
                     {pad(part.value)}
                   </div>
                   <div
-                    className="mt-[0.12em] tracking-wide uppercase opacity-70"
-                    style={{ color: config.digitColor, fontSize: "clamp(0.4rem, 0.16em, 0.875rem)" }}
+                    className="mt-[0.15em] max-w-full truncate tracking-wide uppercase opacity-70"
+                    style={{ color: config.digitColor, fontSize: "clamp(0.55rem, 0.36em, 2.25rem)" }}
                   >
                     {unitLabel(config, part.key, part.value)}
                   </div>
