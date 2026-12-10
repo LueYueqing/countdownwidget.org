@@ -28,7 +28,7 @@ export function HomeGuide() {
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Customize the countdown</h2>
         <p className="mt-2">
-          Styles you can switch without clearing the date are Classic, Cards, Tabs, Circles, Outline, Rings, Horizontal, Text, and Banner. A theme changes colors and type and keeps the style. Official looks and looks saved in this browser do not replace the date, time, or time zone.
+          Styles you can switch without clearing the date are Classic, Cards, Tabs, Circles, Outline, Rings, Horizontal, Text, and Banner. Themes are one list: color themes keep the style, and countdown scenes such as Sale or Webinar also set the style, the ending, and the button. Count up shows the color themes only. Looks saved in this browser, and every theme, leave the date, time, and time zone in place.
         </p>
       </section>
       <section>

@@ -35,7 +35,7 @@ import {
   type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
-import { OFFICIAL_LOOKS, stylePatch, type SavedLook } from "@/lib/timer-templates"
+import { stylePatch, themesFor, type SavedLook } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
@@ -184,7 +184,7 @@ export function ToolBuilder({
       const parsed = JSON.parse(raw) as SavedLook[]
       if (Array.isArray(parsed)) setSavedLooks(parsed.filter((look) => look && typeof look.id === "string" && typeof look.name === "string" && look.patch))
     } catch {
-      // Official looks still apply when stored looks cannot be read.
+      // Themes still apply when stored looks cannot be read.
     }
   }, [])
 
@@ -748,7 +748,7 @@ export function ToolBuilder({
                 <div className="grid gap-1.5">
                   <span className="text-sm font-medium">Themes</span>
                   <div className="flex flex-wrap gap-1.5">
-                    {THEMES.map((theme) => (
+                    {themesFor(kind).map((theme) => (
                       <button
                         key={theme.id}
                         type="button"
@@ -759,21 +759,17 @@ export function ToolBuilder({
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs leading-5 text-muted-foreground">A theme changes colors and type. It keeps the style selected below.</p>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    {kind === "countdown"
+                      ? "Minimal, Modern, Dark, Elegant, and E-commerce change colors and type and keep the style below. Sale, Product Launch, Webinar, Event, and Holiday also set the style, the ending, and the button. The date, time, and time zone stay."
+                      : "A theme changes colors and type. It keeps the style selected below. The date, time, and time zone stay."}
+                  </p>
                   <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
                     Restore default appearance
                   </button>
                 </div>
                 {kind === "countdown" ? (
                   <div className="grid gap-2">
-                    <span className="text-sm font-medium">Official looks</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {OFFICIAL_LOOKS.map((look) => (
-                        <button key={look.id} type="button" className="rounded-md border border-border bg-muted px-2 py-1 text-xs" onClick={() => patch(look.patch)}>
-                          {look.name}
-                        </button>
-                      ))}
-                    </div>
                     <span className="text-sm font-medium">Looks on this browser</span>
                     <p className="text-xs leading-5 text-muted-foreground">A look keeps the style, units, and end behavior. It does not change the date, time, time zone, name, or link.</p>
                     <div className="flex flex-wrap gap-1.5">
@@ -1129,11 +1125,3 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
     </Field>
   )
 }
-
-const THEMES: { id: string; label: string; patch: Partial<WidgetConfig> }[] = [
-  { id: "minimal", label: "Minimal", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#171717", nameColor: "#525252", lastColor: "#171717", borderWidth: 0, radius: 16 } },
-  { id: "modern", label: "Modern", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#f4f4f5", digitColor: "#18181b", nameColor: "#3f3f46", lastColor: "#18181b", borderWidth: 0, radius: 16 } },
-  { id: "dark", label: "Dark", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#18181b", digitColor: "#fafafa", nameColor: "#d4d4d8", lastColor: "#fde68a", borderWidth: 0, radius: 16 } },
-  { id: "elegant", label: "Elegant", patch: { font: "serif", background: "none", photo: null, transparent: false, backgroundColor: "#faf7f2", digitColor: "#3f2a1d", nameColor: "#7c5b4a", lastColor: "#9f1239", borderWidth: 0, radius: 8 } },
-  { id: "shop", label: "E-commerce", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#111827", nameColor: "#374151", lastColor: "#e10600", borderColor: "#e5e7eb", borderWidth: 1, radius: 12 } },
-]

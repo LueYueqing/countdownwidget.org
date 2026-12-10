@@ -1,4 +1,4 @@
-import type { WidgetConfig } from "@/lib/widget"
+import type { BuilderKind, WidgetConfig } from "@/lib/widget"
 
 export type SavedLook = {
   id: string
@@ -22,10 +22,25 @@ export function stylePatch(config: WidgetConfig): Partial<WidgetConfig> {
   return patch
 }
 
-export const OFFICIAL_LOOKS: SavedLook[] = [
+export type ThemePreset = {
+  id: string
+  label: string
+  kinds: Array<"countdown" | "countup">
+  patch: Partial<WidgetConfig>
+}
+
+const BOTH = ["countdown", "countup"] as const
+
+export const THEMES: ThemePreset[] = [
+  { id: "minimal", label: "Minimal", kinds: [...BOTH], patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#171717", nameColor: "#525252", lastColor: "#171717", borderWidth: 0, radius: 16 } },
+  { id: "modern", label: "Modern", kinds: [...BOTH], patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#f4f4f5", digitColor: "#18181b", nameColor: "#3f3f46", lastColor: "#18181b", borderWidth: 0, radius: 16 } },
+  { id: "dark", label: "Dark", kinds: [...BOTH], patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#18181b", digitColor: "#fafafa", nameColor: "#d4d4d8", lastColor: "#fde68a", borderWidth: 0, radius: 16 } },
+  { id: "elegant", label: "Elegant", kinds: [...BOTH], patch: { font: "serif", background: "none", photo: null, transparent: false, backgroundColor: "#faf7f2", digitColor: "#3f2a1d", nameColor: "#7c5b4a", lastColor: "#9f1239", borderWidth: 0, radius: 8 } },
+  { id: "shop", label: "E-commerce", kinds: [...BOTH], patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#111827", nameColor: "#374151", lastColor: "#e10600", borderColor: "#e5e7eb", borderWidth: 1, radius: 12 } },
   {
     id: "sale",
-    name: "Sale",
+    label: "Sale",
+    kinds: ["countdown"],
     patch: {
       skin: "cards",
       font: "system",
@@ -48,7 +63,8 @@ export const OFFICIAL_LOOKS: SavedLook[] = [
   },
   {
     id: "launch",
-    name: "Product Launch",
+    label: "Product Launch",
+    kinds: ["countdown"],
     patch: {
       skin: "classic",
       font: "system",
@@ -70,7 +86,8 @@ export const OFFICIAL_LOOKS: SavedLook[] = [
   },
   {
     id: "webinar",
-    name: "Webinar",
+    label: "Webinar",
+    kinds: ["countdown"],
     patch: {
       skin: "horizontal",
       font: "system",
@@ -92,7 +109,8 @@ export const OFFICIAL_LOOKS: SavedLook[] = [
   },
   {
     id: "event",
-    name: "Event",
+    label: "Event",
+    kinds: ["countdown"],
     patch: {
       skin: "classic",
       font: "serif",
@@ -114,7 +132,8 @@ export const OFFICIAL_LOOKS: SavedLook[] = [
   },
   {
     id: "holiday",
-    name: "Holiday",
+    label: "Holiday",
+    kinds: ["countdown"],
     patch: {
       skin: "cards",
       font: "rounded",
@@ -132,26 +151,9 @@ export const OFFICIAL_LOOKS: SavedLook[] = [
       buttonPlace: "below",
     },
   },
-  {
-    id: "minimal",
-    name: "Minimal",
-    patch: {
-      skin: "classic",
-      font: "system",
-      background: "none",
-      transparent: false,
-      backgroundColor: "#ffffff",
-      digitColor: "#171717",
-      nameColor: "#525252",
-      lastColor: "#171717",
-      borderWidth: 0,
-      radius: 16,
-      finish: "stop",
-      endMessage: "This countdown has ended.",
-      button: "",
-      buttonPlace: "below",
-      buttonColor: "",
-      buttonTextColor: "",
-    },
-  },
 ]
+
+export function themesFor(kind: BuilderKind): ThemePreset[] {
+  if (kind !== "countdown" && kind !== "countup") return []
+  return THEMES.filter((theme) => theme.kinds.includes(kind))
+}
