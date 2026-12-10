@@ -19,6 +19,7 @@ type CounterRow = {
   kind: string
   name: string
   settings: CounterSettings | null
+  last_shown_at?: Date | string | null
 }
 
 export type StoredTimer = {
@@ -28,7 +29,7 @@ export type StoredTimer = {
   config: WidgetConfig
 }
 
-export type MadeTimer = StoredTimer & { path: string }
+export type MadeTimer = StoredTimer & { path: string; lastShownAt?: string | null }
 
 function asKind(value: string): BuilderKind | null {
   return KINDS.includes(value as BuilderKind) ? (value as BuilderKind) : null
@@ -95,7 +96,7 @@ export async function findTimer(id: string): Promise<StoredTimer | null> {
 
 export async function listTimers(userId: string): Promise<MadeTimer[]> {
   const rows = await query<CounterRow>(
-    `select public_id::text, kind, name, settings
+    `select public_id::text, kind, name, settings, last_shown_at
      from public.counters
      where user_id = $1
        and kind in ('countdown', 'countup', 'clock', 'ticker')
@@ -108,8 +109,34 @@ export async function listTimers(userId: string): Promise<MadeTimer[]> {
     if (!kind) return []
     const config = readConfig(kind, row.settings)
     const name = row.name || config.name
-    return [{ publicId: row.public_id, kind, name, config, path: timerPath(kind, row.public_id) }]
+    return [
+      {
+        publicId: row.public_id,
+        kind,
+        name,
+        config,
+        path: timerPath(kind, row.public_id),
+        lastShownAt: shownAt(row.last_shown_at),
+      },
+    ]
   })
+}
+
+function shownAt(value: Date | string | null | undefined) {
+  if (!value) return null
+  const date = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date.toISOString()
+}
+
+export async function noteTimerShown(publicId: string) {
+  if (!/^\d{1,18}$/.test(publicId)) return
+  await query(
+    `update public.counters
+     set last_shown_at = now()
+     where public_id = $1::bigint
+       and (last_shown_at is null or last_shown_at < now() - interval '60 seconds')`,
+    [publicId],
+  )
 }
 
 export async function deleteTimer(userId: string, id: string) {

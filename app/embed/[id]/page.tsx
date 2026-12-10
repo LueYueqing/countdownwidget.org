@@ -25,7 +25,7 @@ async function EmbedTimer({ params }: { params: Promise<{ id: string }> }) {
   const lifetime = await timerOwnerHasLifetime(timer.publicId)
   return (
     <EmbedFit>
-      <SavedTimer config={timer.config} preview attribution={!lifetime} />
+      <SavedTimer config={timer.config} publicId={timer.publicId} preview attribution={!lifetime} />
     </EmbedFit>
   )
 }

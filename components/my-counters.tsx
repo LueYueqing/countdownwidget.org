@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { LastShown } from "@/components/last-shown"
 import { Button } from "@/components/ui/button"
 import { removeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
@@ -31,6 +32,7 @@ export function MyCounters({ session, counters }: { session: { email: string } |
                   {counter.name}
                 </Link>
                 <p className="text-xs text-muted-foreground">{counter.kind}</p>
+                <LastShown at={counter.lastShownAt ?? null} />
               </div>
               <form action={removeCounter}>
                 <input type="hidden" name="id" value={counter.publicId} />
