@@ -15,7 +15,7 @@ import { makeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
 import { PlatformMarks } from "@/components/platform-marks"
 import { builderPlatforms, helpGuide } from "@/lib/help-guides"
-import { fixedMoment, formatWhen, listTimeZones, nextCycle, zonedToUtc } from "@/lib/time"
+import { fixedMoment, formatWhen, listTimeZones, nextCycle } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
@@ -173,7 +173,6 @@ export function ToolBuilder({
     return initial ?? fromSearch
   })
   const [now, setNow] = useState(() => Date.now())
-  const [previewEnd, setPreviewEnd] = useState(false)
   const [previewDevice, setPreviewDevice] = useState<(typeof PREVIEW_FRAMES)[number]["id"] | "custom">("desktop")
   const [previewCustom, setPreviewCustom] = useState(640)
   const [savedLooks, setSavedLooks] = useState<SavedLook[]>([])
@@ -722,19 +721,13 @@ export function ToolBuilder({
                 <span className="pl-1 text-[11px] tabular-nums text-muted-foreground">{previewFrameWidth(previewDevice, previewCustom)}</span>
               )}
             </div>
-            {kind === "countdown" ? (
-              <label className="flex items-center gap-2 px-6 pt-2 text-xs text-muted-foreground">
-                <input type="checkbox" checked={previewEnd} onChange={(event) => setPreviewEnd(event.target.checked)} />
-                Preview the end
-              </label>
-            ) : null}
             <div className="mx-auto w-full overflow-x-hidden" style={{ maxWidth: previewFrameWidth(previewDevice, previewCustom) }}>
               <WidgetView
                 preview
                 freeNote={!lifetime}
                 attribution={!lifetime}
                 config={config}
-                now={previewEnd && kind === "countdown" ? zonedToUtc(config.date, config.time, config.timezone) + 1000 : now}
+                now={now}
               />
             </div>
             <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
