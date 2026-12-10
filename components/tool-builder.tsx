@@ -872,9 +872,15 @@ export function ToolBuilder({
               <CardTitle id="share-title">Share and embed</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
-              <Field label="Share link">
+              <div className="grid gap-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium">Share link</span>
+                  <Link href={made.path} target="_blank" rel="noreferrer" className="text-sm underline underline-offset-4">
+                    Open
+                  </Link>
+                </div>
                 <Input readOnly value={share} />
-              </Field>
+              </div>
               <Tabs value={method} onValueChange={(value) => setMethod(String(value))}>
                 <TabsList>
                   <TabsTrigger value="script">Script</TabsTrigger>
