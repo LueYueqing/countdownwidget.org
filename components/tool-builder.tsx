@@ -684,28 +684,33 @@ export function ToolBuilder({
 
         <div className="order-1 lg:order-2">
           <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
-            <p className="px-6 pt-4 text-sm font-medium">Preview</p>
-            <div className="flex flex-wrap items-center gap-1.5 px-6 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-1 px-6 pt-4">
               {PREVIEW_FRAMES.map((frame) => (
                 <button
                   key={frame.id}
                   type="button"
+                  aria-label={`${frame.label}, ${frame.width} pixels`}
+                  aria-pressed={previewDevice === frame.id}
+                  title={`${frame.label} · ${frame.width} px`}
                   onClick={() => setPreviewDevice(frame.id)}
-                  className={previewDevice === frame.id ? "rounded-md bg-foreground px-2 py-1 text-xs text-background" : "rounded-md bg-muted px-2 py-1 text-xs"}
+                  className={previewDevice === frame.id ? "flex size-8 items-center justify-center rounded-md bg-foreground text-background" : "flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"}
                 >
-                  {frame.label}
+                  <DeviceMark id={frame.id} />
                 </button>
               ))}
               <button
                 type="button"
+                aria-label="Custom preview width"
+                aria-pressed={previewDevice === "custom"}
+                title="Custom width"
                 onClick={() => setPreviewDevice("custom")}
-                className={previewDevice === "custom" ? "rounded-md bg-foreground px-2 py-1 text-xs text-background" : "rounded-md bg-muted px-2 py-1 text-xs"}
+                className={previewDevice === "custom" ? "flex size-8 items-center justify-center rounded-md bg-foreground text-background" : "flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"}
               >
-                Custom
+                <DeviceMark id="custom" />
               </button>
               {previewDevice === "custom" ? (
                 <Input
-                  className={`${field} h-7 w-24`}
+                  className={`${field} h-7 w-20`}
                   type="number"
                   min={280}
                   max={1600}
@@ -713,11 +718,10 @@ export function ToolBuilder({
                   value={previewCustom}
                   onChange={(event) => setPreviewCustom(Number(event.target.value) || 280)}
                 />
-              ) : null}
+              ) : (
+                <span className="pl-1 text-[11px] tabular-nums text-muted-foreground">{previewFrameWidth(previewDevice, previewCustom)}</span>
+              )}
             </div>
-            <p className="px-6 pt-2 text-xs leading-5 text-muted-foreground">
-              This frame is the page column ({previewFrameWidth(previewDevice, previewCustom)} px). Widget width is set in More settings. Percent follows this column. Pixels are the preferred size and still stay inside the column. Hide units there when the column is narrow.
-            </p>
             {kind === "countdown" ? (
               <label className="flex items-center gap-2 px-6 pt-2 text-xs text-muted-foreground">
                 <input type="checkbox" checked={previewEnd} onChange={(event) => setPreviewEnd(event.target.checked)} />
@@ -1110,6 +1114,39 @@ const PREVIEW_FRAMES = [
   { id: "tablet", label: "Tablet", width: 768 },
   { id: "mobile", label: "Mobile", width: 390 },
 ] as const
+
+function DeviceMark({ id }: { id: (typeof PREVIEW_FRAMES)[number]["id"] | "custom" }) {
+  const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const }
+  if (id === "desktop") {
+    return (
+      <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="12" rx="1.5" {...stroke} />
+        <path d="M8 20h8M12 16v4" {...stroke} />
+      </svg>
+    )
+  }
+  if (id === "tablet") {
+    return (
+      <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+        <rect x="5" y="3" width="14" height="18" rx="1.5" {...stroke} />
+        <path d="M11 18.5h2" {...stroke} />
+      </svg>
+    )
+  }
+  if (id === "mobile") {
+    return (
+      <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+        <rect x="8" y="2.5" width="8" height="19" rx="1.5" {...stroke} />
+        <path d="M11 18.5h2" {...stroke} />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+      <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" {...stroke} />
+    </svg>
+  )
+}
 
 function previewFrameWidth(device: (typeof PREVIEW_FRAMES)[number]["id"] | "custom", custom: number) {
   if (device === "custom") return Math.min(1600, Math.max(280, Math.round(custom) || 280))
