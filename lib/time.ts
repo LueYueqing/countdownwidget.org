@@ -223,11 +223,16 @@ export type RepeatEvery = "day" | "week" | "month" | "year"
 
 export function addWall(date: string, every: RepeatEvery, steps: number): string {
   const [year, month, day] = date.split("-").map(Number)
+  if (every === "month" || every === "year") {
+    const monthIndex = month - 1 + (every === "year" ? steps * 12 : steps)
+    const nextYear = year + Math.floor(monthIndex / 12)
+    const nextMonth = ((monthIndex % 12) + 12) % 12
+    const nextDay = Math.min(day, daysInMonth(nextYear, nextMonth + 1))
+    return new Date(Date.UTC(nextYear, nextMonth, nextDay)).toISOString().slice(0, 10)
+  }
   const base = new Date(Date.UTC(year, month - 1, day))
-  if (every === "day") base.setUTCDate(base.getUTCDate() + steps)
   if (every === "week") base.setUTCDate(base.getUTCDate() + steps * 7)
-  if (every === "month") base.setUTCMonth(base.getUTCMonth() + steps)
-  if (every === "year") base.setUTCFullYear(base.getUTCFullYear() + steps)
+  else base.setUTCDate(base.getUTCDate() + steps)
   return base.toISOString().slice(0, 10)
 }
 
@@ -250,6 +255,33 @@ export function nextOccurrence(
     else hi = mid
   }
   return at(lo)
+}
+
+export function nextCycle(
+  date: string,
+  time: string,
+  timeZone: string,
+  every: RepeatEvery,
+  days: number[],
+  now: number
+): number {
+  const selected = [...new Set(days.filter((day) => day >= 0 && day <= 6))]
+  if (every !== "week" || selected.length === 0) return nextOccurrence(date, time, timeZone, every, now)
+  const origin = zonedToUtc(date, time, timeZone)
+  const start = now < origin ? date : wallParts(now, safeZone(timeZone))
+  const startDate = typeof start === "string" ? start : isoDate(start)
+  for (let step = 0; step < 14; step += 1) {
+    const day = addWall(startDate, "day", step)
+    const weekday = new Date(`${day}T00:00:00Z`).getUTCDay()
+    if (!selected.includes(weekday)) continue
+    const at = zonedToUtc(day, time, timeZone)
+    if (at >= origin && at > now) return at
+  }
+  return nextOccurrence(date, time, timeZone, "week", now)
+}
+
+function isoDate(wall: WallTime): string {
+  return `${wall.year}-${String(wall.month).padStart(2, "0")}-${String(wall.day).padStart(2, "0")}`
 }
 
 export function nextJanuaryFirst(now: Date): string {

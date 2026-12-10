@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { fixedMoment } from "./time.ts"
+import { fixedMoment, nextCycle } from "./time.ts"
 
 test("new york, london, and tokyo share one summer instant", () => {
   const ny = fixedMoment("2026-07-04", "20:00", "America/New_York")
@@ -36,4 +36,21 @@ test("a repeated fall time uses the earlier instant", () => {
   const london = fixedMoment("2026-10-25", "01:30", "Europe/London")
   assert.equal(london.adjustment, "overlap")
   assert.equal(london.utc, Date.parse("2026-10-25T00:30:00.000Z"))
+})
+
+test("monthly and yearly repeats clamp to a real calendar day", () => {
+  const month = nextCycle("2026-01-31", "09:00", "America/New_York", "month", [], fixedMoment("2026-01-31", "09:00", "America/New_York").utc + 1000)
+  assert.equal(month, fixedMoment("2026-02-28", "09:00", "America/New_York").utc)
+  const year = nextCycle("2024-02-29", "09:00", "UTC", "year", [], fixedMoment("2024-02-29", "09:00", "UTC").utc + 1000)
+  assert.equal(year, fixedMoment("2025-02-28", "09:00", "UTC").utc)
+})
+
+test("a daily reset follows the chosen clock time across daylight saving", () => {
+  const next = nextCycle("2026-03-07", "02:30", "America/New_York", "day", [], fixedMoment("2026-03-07", "02:30", "America/New_York").utc + 1000)
+  assert.equal(next, fixedMoment("2026-03-08", "02:30", "America/New_York").utc)
+})
+
+test("selected weekdays skip the days that were not chosen", () => {
+  const next = nextCycle("2026-07-06", "15:00", "Asia/Tokyo", "week", [5, 0], Date.parse("2026-07-01T00:00:00.000Z"))
+  assert.equal(next, fixedMoment("2026-07-10", "15:00", "Asia/Tokyo").utc)
 })

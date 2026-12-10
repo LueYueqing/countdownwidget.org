@@ -15,7 +15,7 @@ import { makeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
 import { PlatformMarks } from "@/components/platform-marks"
 import { builderPlatforms, helpGuide } from "@/lib/help-guides"
-import { fixedMoment, listTimeZones, zonedToUtc } from "@/lib/time"
+import { fixedMoment, formatWhen, listTimeZones, nextCycle, zonedToUtc } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
@@ -419,18 +419,44 @@ export function ToolBuilder({
                   </Field>
                 ) : null}
                 {config.finish === "repeat" ? (
-                  <Choice
-                    label="Repeat every"
-                    value={config.repeatEvery}
-                    current={config.repeatEvery}
-                    onChange={(repeatEvery) => patch({ repeatEvery: repeatEvery as WidgetConfig["repeatEvery"] })}
-                    options={[
-                      { value: "day", label: "Day" },
-                      { value: "week", label: "Week" },
-                      { value: "month", label: "Month" },
-                      { value: "year", label: "Year" },
-                    ]}
-                  />
+                  <>
+                    <Choice
+                      label="Repeat every"
+                      value={config.repeatEvery}
+                      current={config.repeatEvery}
+                      onChange={(repeatEvery) => patch({ repeatEvery: repeatEvery as WidgetConfig["repeatEvery"] })}
+                      options={[
+                        { value: "day", label: "Day" },
+                        { value: "week", label: "Week" },
+                        { value: "month", label: "Month" },
+                        { value: "year", label: "Year" },
+                      ]}
+                    />
+                    {config.repeatEvery === "week" ? (
+                      <div className="grid gap-1.5">
+                        <span className="text-sm font-medium">Weekdays</span>
+                        <div className="flex flex-wrap gap-2">
+                          {WEEKDAYS.map((day) => (
+                            <label key={day.value} className="flex items-center gap-1.5 text-sm font-normal">
+                              <Checkbox
+                                checked={config.repeatDays.includes(day.value)}
+                                onCheckedChange={(checked) => {
+                                  const repeatDays = checked
+                                    ? [...config.repeatDays, day.value].sort((a, b) => a - b)
+                                    : config.repeatDays.filter((value) => value !== day.value)
+                                  patch({ repeatDays })
+                                }}
+                              />
+                              {day.label}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                    <p className="text-xs leading-5 text-muted-foreground">
+                      Next reset: {formatWhen(nextCycle(config.date, config.time, config.timezone, config.repeatEvery, config.repeatDays, now), config.timezone)} ({config.timezone}). {repeatHelp(config.repeatEvery, config.repeatDays.length > 0)}
+                    </p>
+                  </>
                 ) : null}
               </>
             ) : null}
@@ -956,6 +982,24 @@ function FixedMomentNote({
       {moment.adjustment === "overlap" ? " That clock time happens twice when daylight saving ends, so the timer uses the earlier one." : null}
     </p>
   )
+}
+
+const WEEKDAYS = [
+  { value: 0, label: "Sun" },
+  { value: 1, label: "Mon" },
+  { value: 2, label: "Tue" },
+  { value: 3, label: "Wed" },
+  { value: 4, label: "Thu" },
+  { value: 5, label: "Fri" },
+  { value: 6, label: "Sat" },
+]
+
+function repeatHelp(every: WidgetConfig["repeatEvery"], selectedDays: boolean) {
+  if (every === "week" && selectedDays) return "It restarts on the selected weekdays. A missed day waits for the next selected day. There is no pause between cycles."
+  if (every === "week") return "It restarts every 7 days from the start date. Leave weekdays empty to use that date. There is no pause between cycles."
+  if (every === "month") return "It restarts on this day each month. A shorter month uses its last day. There is no pause between cycles."
+  if (every === "year") return "It restarts on this date each year. February 29 uses February 28 when that year has no 29th."
+  return "It restarts every day at this clock time in the time zone you selected, including when daylight saving changes the day length."
 }
 
 const PREVIEW_FRAMES = [

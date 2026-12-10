@@ -6,7 +6,7 @@ import {
   localDate,
   localTime,
   nextJanuaryFirst,
-  nextOccurrence,
+  nextCycle,
   safeZone,
   wallParts,
   zonedToUtc,
@@ -50,6 +50,7 @@ export type WidgetConfig = {
   finish: FinishMode
   endMessage: string
   repeatEvery: RepeatEvery
+  repeatDays: number[]
   font: FontId
   href: string
   button: string
@@ -151,6 +152,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     finish: "stop",
     endMessage: "This countdown has ended.",
     repeatEvery: "year",
+    repeatDays: [],
     font: "system",
     href: "",
     button: "",
@@ -237,6 +239,11 @@ function numberText(value: unknown): string | null {
   return null
 }
 
+function weekdays(value: unknown): number[] {
+  const source = Array.isArray(value) ? value.map(String) : typeof value === "string" ? value.split(",") : []
+  return [...new Set(source.map((item) => Number(item)).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6))].sort((a, b) => a - b)
+}
+
 function hexOrBlank(value: string | null): string {
   return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : ""
 }
@@ -265,6 +272,7 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     finish: oneOf(str(raw.finish), ["stop", "message", "hide", "countup", "repeat"] as const, base.finish),
     endMessage: shortText(raw.endMessage, base.endMessage, 160),
     repeatEvery: oneOf(str(raw.repeatEvery), ["day", "week", "month", "year"] as const, base.repeatEvery),
+    repeatDays: weekdays(raw.repeatDays),
     font: oneOf(str(raw.font), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: (typeof raw.href === "string" ? raw.href : "").trim().slice(0, 500),
     button: shortText(raw.button, "", 40),
@@ -336,6 +344,7 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     finish: oneOf(param(sp, "finish"), ["stop", "message", "hide", "countup", "repeat"] as const, base.finish),
     endMessage: shortText(param(sp, "end"), base.endMessage, 160),
     repeatEvery: oneOf(param(sp, "every"), ["day", "week", "month", "year"] as const, base.repeatEvery),
+    repeatDays: weekdays(param(sp, "rdays")),
     font: oneOf(param(sp, "font"), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: param(sp, "href") ?? "",
     button: (param(sp, "btn") ?? "").trim().slice(0, 40),
@@ -406,6 +415,7 @@ export function configToSearch(config: WidgetConfig, embed = false): string {
   setIf(sp, "finish", config.finish, fresh.finish)
   setIf(sp, "end", config.endMessage, fresh.endMessage)
   setIf(sp, "every", config.repeatEvery, fresh.repeatEvery)
+  if (config.repeatDays.length) sp.set("rdays", config.repeatDays.join(","))
   setIf(sp, "font", config.font, fresh.font)
   if (config.href) sp.set("href", config.href)
   if (config.button) sp.set("btn", config.button)
@@ -531,7 +541,7 @@ function countBounds(config: WidgetConfig, now: number): { from: number; to: num
     return { from: pinned, to: now }
   }
   if (config.finish === "repeat") {
-    const next = nextOccurrence(config.date, config.time, config.timezone, config.repeatEvery, now)
+    const next = nextCycle(config.date, config.time, config.timezone, config.repeatEvery, config.repeatDays, now)
     if (next <= now) return null
     return { from: now, to: next }
   }
@@ -600,7 +610,7 @@ export function countdownSeconds(config: WidgetConfig, now: number): { seconds: 
     return { seconds: Math.max(0, Math.floor((now - start) / 1000)), up: true }
   }
   if (config.finish === "repeat") {
-    const next = nextOccurrence(config.date, config.time, config.timezone, config.repeatEvery, now)
+    const next = nextCycle(config.date, config.time, config.timezone, config.repeatEvery, config.repeatDays, now)
     return { seconds: Math.max(0, Math.floor((next - now) / 1000)), up: false }
   }
   if (config.finish === "countup" && now > start) {
