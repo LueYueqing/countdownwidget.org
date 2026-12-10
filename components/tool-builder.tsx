@@ -183,8 +183,6 @@ export function ToolBuilder({
   const [makeError, setMakeError] = useState("")
   const [zoneQuery, setZoneQuery] = useState("")
   const [langQuery, setLangQuery] = useState("")
-  const [imageNotice, setImageNotice] = useState(false)
-  const [imagePinned, setImagePinned] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [imageError, setImageError] = useState("")
   const [editLabels, setEditLabels] = useState(false)
@@ -333,8 +331,6 @@ export function ToolBuilder({
   }, [made])
 
   function chooseBackground(id: string) {
-    setImageNotice(false)
-    setImagePinned(false)
     const preset = BACKGROUNDS.find((item) => item.id === id)
     setConfig((current) => {
       const next = { ...current, background: id, photo: null }
@@ -355,10 +351,7 @@ export function ToolBuilder({
 
   async function uploadImage(file: File | undefined) {
     if (!file) return
-    if (!lifetime) {
-      setImageNotice(true)
-      return
-    }
+    if (!lifetime) return
     if (file.size > 4 * 1024 * 1024) {
       setImageError("Use an image under 4 MB.")
       return
@@ -371,13 +364,11 @@ export function ToolBuilder({
     body.set("height", String(Math.max(1, Math.round(rect?.height || 180))))
     setUploading(true)
     setImageError("")
-    setImageNotice(false)
     const response = await fetch("/api/background", { method: "POST", body })
     setUploading(false)
     const payload = (await response.json().catch(() => null)) as { photo?: WidgetConfig["photo"]; error?: string } | null
     if (!response.ok || !payload?.photo) {
-      if (response.status === 401 || response.status === 402) setImageNotice(true)
-      else setImageError(payload?.error || "Could not upload this image.")
+      setImageError(response.status === 401 || response.status === 402 ? "A custom background image is included with Lifetime." : payload?.error || "Could not upload this image.")
       return
     }
     patch({ photo: payload.photo, background: "none" })
@@ -803,32 +794,13 @@ export function ToolBuilder({
                 />
               </label>
             ) : (
-              <div
-                className="grid gap-2"
-                onMouseEnter={() => setImageNotice(true)}
-                onMouseLeave={() => setImageNotice(false)}
-                onFocus={() => setImageNotice(true)}
-                onBlur={(event) => {
-                  const next = event.relatedTarget
-                  if (!(next instanceof Node) || !event.currentTarget.contains(next)) setImageNotice(false)
-                }}
+              <button
+                type="button"
+                title="A custom background image is included with Lifetime."
+                className="flex h-9 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground"
               >
-                {imageNotice || imagePinned ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
-                    <p className="text-xs leading-5 text-muted-foreground">A custom background image is included with Lifetime.</p>
-                    <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
-                      View pricing
-                    </Button>
-                  </div>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => setImagePinned(true)}
-                  className="flex h-9 items-center justify-center rounded-lg border border-dashed text-sm"
-                >
-                  Upload background image
-                </button>
-              </div>
+                Upload background image
+              </button>
             )}
             {config.photo ? (
               <button type="button" className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => patch({ photo: null })}>
