@@ -18,7 +18,7 @@ export function DeleteCounter({
       className="inline"
       onSubmit={(event) => {
         const label = name.trim() || "this timer"
-        if (!window.confirm(`Delete “${label}”? This cannot be undone.`)) event.preventDefault()
+        if (!window.confirm(`Delete “${label}”? Pages that already embedded it are not listed here. They will stop showing this timer. This cannot be undone.`)) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
