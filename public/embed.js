@@ -38,6 +38,12 @@
       el.setAttribute("data-cw-ready", "1")
       var dataId = el.getAttribute("data-id")
       if (dataId) {
+        el.style.display = "block"
+        el.style.position = "relative"
+        el.style.width = "100%"
+        el.style.height = "180px"
+        el.style.margin = "0 auto"
+        el.style.overflow = "hidden"
         var place = el.getAttribute("data-place") || "inline"
         if (place === "top" || place === "bottom" || place === "float") {
           try {
