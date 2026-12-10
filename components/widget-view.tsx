@@ -101,6 +101,18 @@ function nameFontSize(name: string): string {
   return `clamp(0.75rem, ${cqw.toFixed(2)}cqw, 2rem)`
 }
 
+function fitLineSize(text: string): string {
+  let em = 0
+  for (const char of text.trim()) {
+    const code = char.codePointAt(0) ?? 0
+    if (code <= 32) em += 0.33
+    else if (code > 0xff) em += 1.12
+    else em += 0.62
+  }
+  const cqw = 92 / Math.max(em, 1)
+  return `clamp(0.5rem, ${cqw.toFixed(2)}cqw, 3.25rem)`
+}
+
 export function WidgetView({
   config,
   now,
@@ -265,9 +277,10 @@ export function WidgetView({
     const parts = splitUnits(config, now)
     const line = parts.map((part) => `${part.value} ${unitLabel(config, part.key, part.value)}`).join(" ")
     if (config.skin === "text") {
+      const named = config.showName && config.name ? `${config.name} ` : ""
       body = (
-        <p className="w-full min-w-0 text-center leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(1rem, 4.6cqw, 3.25rem)" }}>
-          {config.showName ? <span style={{ color: config.nameColor }}>{config.name} </span> : null}
+        <p className="w-full min-w-0 overflow-hidden text-center leading-none whitespace-nowrap" style={{ color: config.digitColor, fontSize: fitLineSize(`${named}${line}`) }}>
+          {named ? <span style={{ color: config.nameColor }}>{config.name} </span> : null}
           {line}
         </p>
       )
