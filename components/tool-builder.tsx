@@ -34,7 +34,7 @@ import {
   type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
-import { activeThemeId, stylePatch, themesFor, type SavedLook } from "@/lib/timer-templates"
+import { activeThemeId, stylePatch, stylePreset, themesFor, type SavedLook } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
@@ -779,7 +779,7 @@ export function ToolBuilder({
                       <button
                         key={theme.id}
                         type="button"
-                        onClick={() => patch(theme.patch)}
+                        onClick={() => patch(stylePreset(theme.patch))}
                         className={activeThemeId(config) === theme.id ? "rounded-lg p-1.5 text-center ring-2 ring-foreground" : "rounded-lg p-1.5 text-center ring-1 ring-border"}
                       >
                         <SceneMark patch={theme.patch} />
@@ -789,8 +789,8 @@ export function ToolBuilder({
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">
                     {kind === "countdown"
-                      ? "Pick one style. It sets the colors, type, layout, ending, and button. The date, time, and time zone stay."
-                      : "Pick one style. It sets the colors, type, layout, and button. The date, time, and time zone stay."}
+                      ? "Pick one style. It sets the type, layout, digit colors, ending, and button. The background, date, time, and time zone stay."
+                      : "Pick one style. It sets the type, layout, digit colors, and button. The background, date, time, and time zone stay."}
                   </p>
                   <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
                     Restore default appearance

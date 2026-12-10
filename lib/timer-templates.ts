@@ -348,10 +348,17 @@ export const THEMES: ThemePreset[] = [
   },
 ]
 
+const BACKGROUND_KEYS = ["background", "backgroundColor", "photo", "transparent"] as const
+
+export function stylePreset(patch: Partial<WidgetConfig>): Partial<WidgetConfig> {
+  const next = { ...patch }
+  for (const key of BACKGROUND_KEYS) delete next[key]
+  return next
+}
+
 const SCENE_KEYS = [
   "skin",
   "font",
-  "backgroundColor",
   "digitColor",
   "nameColor",
   "lastColor",
