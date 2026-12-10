@@ -77,7 +77,7 @@ export function WidgetView({
 }) {
   const boxed = config.skin !== "classic" && (config.kind === "countdown" || config.kind === "countup")
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
-  const photo = boxed ? null : photoSources(config.photo)
+  const photo = photoSources(config.photo)
   const href = safeHttpUrl(config.href)
   const figure = "font-semibold tabular-nums leading-none"
   const figureSize = "clamp(0.875rem, 14cqw, 6rem)"
@@ -95,8 +95,8 @@ export function WidgetView({
     overflow: "hidden",
     border: config.borderWidth ? `${config.borderWidth}px solid ${config.borderColor}` : "0",
     position: "relative",
-    backgroundColor: boxed ? "#f6f5f3" : config.transparent ? "transparent" : config.backgroundColor,
-    backgroundImage: boxed || photo ? undefined : preset?.image,
+    backgroundColor: config.transparent ? "transparent" : config.backgroundColor,
+    backgroundImage: photo ? undefined : preset?.image,
     backgroundSize: "cover",
     fontFamily: FONTS[config.font],
     boxSizing: "border-box",

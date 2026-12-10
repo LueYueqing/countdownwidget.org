@@ -541,13 +541,6 @@ export function ToolBuilder({
                 />
               </>
             ) : null}
-            {config.skin !== "classic" && (kind === "countdown" || kind === "countup") ? (
-              <p className="text-xs leading-5 text-muted-foreground">
-                This style uses its own background. The background you already chose stays saved for Classic.
-              </p>
-            ) : null}
-            {config.skin === "classic" || (kind !== "countdown" && kind !== "countup") ? (
-            <>
             <div className="grid grid-cols-2 gap-1.5">
               {backgrounds.map((item) => (
                 <button
@@ -601,8 +594,6 @@ export function ToolBuilder({
               <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
               Transparent background color
             </label>
-            </>
-            ) : null}
             <Choice
               label="Corners"
               value={String(config.radius)}
@@ -616,9 +607,7 @@ export function ToolBuilder({
               ]}
             />
             <div className="grid grid-cols-2 gap-2">
-              {config.skin === "classic" || (kind !== "countdown" && kind !== "countup") ? (
-                <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
-              ) : null}
+              <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
               {kind === "clock" ? (
                 <>
                   <ColorField label="Time color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
@@ -665,7 +654,7 @@ export function ToolBuilder({
         </div>
       ) : null}
 
-      {premium && !lifetime && (config.skin === "classic" || (kind !== "countdown" && kind !== "countup")) ? (
+      {premium && !lifetime ? (
         <div className="px-6">
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
