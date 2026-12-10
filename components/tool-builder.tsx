@@ -487,7 +487,7 @@ export function ToolBuilder({
             >
               Reset
             </button>
-            <PlatformMarks items={builderPlatforms.map((id) => ({ id, title: helpGuide(id)?.title ?? id }))} />
+            <PlatformMarks blank items={builderPlatforms.map((id) => ({ id, title: helpGuide(id)?.title ?? id }))} />
             </div>
           </div>
         </div>
