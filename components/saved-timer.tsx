@@ -39,7 +39,32 @@ export function SavedTimer({
 
   if (now === null) return null
   const attributionHref = slug ? `https://countdownwidget.org${timerPath(config.kind, slug)}` : undefined
-  return <WidgetView config={config} now={now} preview={preview} attribution={attribution} attributionHref={attributionHref} />
+  return (
+    <WidgetView
+      config={config}
+      now={now}
+      preview={preview}
+      attribution={attribution}
+      attributionHref={attributionHref}
+      onButtonClick={slug && !preview ? () => noteButtonClick(slug) : undefined}
+    />
+  )
+}
+
+function noteButtonClick(slug: string) {
+  const body = JSON.stringify({ id: slug })
+  try {
+    const blob = new Blob([body], { type: "application/json" })
+    if (navigator.sendBeacon("/api/clicked", blob)) return
+  } catch {
+    // The button still opens. A failed report is only a missing total.
+  }
+  void fetch("/api/clicked", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+    keepalive: true,
+  }).catch(() => {})
 }
 
 const SHOW_GAP_MS = 60 * 60 * 1000

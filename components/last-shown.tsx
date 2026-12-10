@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-export function LastShown({ at, count }: { at: string | null; count: number }) {
+export function LastShown({ at, count, clicks = 0 }: { at: string | null; count: number; clicks?: number }) {
   const [label, setLabel] = useState<string | null>(null)
 
   useEffect(() => {
@@ -10,17 +10,20 @@ export function LastShown({ at, count }: { at: string | null; count: number }) {
     setLabel(new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))
   }, [at])
 
-  if (!count) return <p className="text-xs text-muted-foreground">Not shown yet</p>
-  const times = count === 1 ? "1 time" : `${count} times`
+  if (!count) return <p className="text-xs text-muted-foreground">Not shown yet. Button clicks: {clicks}.</p>
+  const times = count === 1 ? "1 view" : `${count} views`
+  const clicked = clicks === 1 ? "1 button click" : `${clicks} button clicks`
   return (
     <p className="text-xs text-muted-foreground">
-      Shown {times}
+      {times}
       {at ? (
         <>
           {" "}
-          · Last shown <time dateTime={at}>{label ?? "…"}</time>
+          · Last view <time dateTime={at}>{label ?? "…"}</time>
         </>
       ) : null}
+      {" · "}
+      {clicked}. A view is at most once an hour in that browser, not every request and not a count of people who saw it on screen. Clicks are button presses. These are running totals, not a date range.
     </p>
   )
 }

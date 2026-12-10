@@ -25,6 +25,7 @@ type CounterRow = {
   settings: CounterSettings | null
   last_shown_at?: Date | string | null
   shown_count?: string | number | null
+  click_count?: string | number | null
   user_id?: string | null
   lifetime?: boolean
 }
@@ -36,7 +37,7 @@ export type StoredTimer = {
   config: WidgetConfig
 }
 
-export type MadeTimer = StoredTimer & { path: string; lastShownAt?: string | null; shownCount?: number }
+export type MadeTimer = StoredTimer & { path: string; lastShownAt?: string | null; shownCount?: number; clickCount?: number }
 
 export type WrittenTimer = MadeTimer & { legacyId: string | null }
 
@@ -98,6 +99,7 @@ function storedFrom(row: CounterRow): StoredTimer | null {
 async function migrateSlugs() {
   await query(`alter table public.counters add column if not exists slug text`)
   await query(`alter table public.counters add column if not exists legacy_key boolean not null default false`)
+  await query(`alter table public.counters add column if not exists click_count bigint not null default 0`)
   await query(`update public.counters set legacy_key = true where slug is null`)
   await query(`create unique index if not exists counters_slug_key on public.counters (slug)`)
   for (;;) {
@@ -221,7 +223,7 @@ export async function findTimer(id: string, userId: string): Promise<StoredTimer
 export async function listTimers(userId: string): Promise<MadeTimer[]> {
   await ensureSlugs()
   const rows = await query<CounterRow>(
-    `select slug, kind, name, settings, last_shown_at, shown_count
+    `select slug, kind, name, settings, last_shown_at, shown_count, click_count
      from public.counters
      where user_id = $1
        and kind in ('countdown', 'countup', 'clock', 'ticker')
@@ -238,6 +240,7 @@ export async function listTimers(userId: string): Promise<MadeTimer[]> {
         path: timerPath(stored.kind, stored.slug),
         lastShownAt: shownAt(row.last_shown_at),
         shownCount: shownCount(row.shown_count),
+        clickCount: shownCount(row.click_count),
       },
     ]
   })
@@ -252,6 +255,18 @@ function shownAt(value: Date | string | null | undefined) {
 function shownCount(value: string | number | null | undefined) {
   const count = Number(value ?? 0)
   return Number.isFinite(count) ? count : 0
+}
+
+export async function noteTimerClicked(id: string) {
+  await ensureSlugs()
+  const key = timerKey(id)
+  if (!key) return
+  await query(
+    `update public.counters
+     set click_count = click_count + 1
+     where ${key.sql}`,
+    [id],
+  )
 }
 
 export async function noteTimerShown(id: string) {

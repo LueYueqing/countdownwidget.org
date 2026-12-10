@@ -54,7 +54,7 @@ export function MyCounters({ session, counters }: { session: { email: string } |
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">{counter.kind}</p>
-              <LastShown at={counter.lastShownAt ?? null} count={counter.shownCount ?? 0} />
+              <LastShown at={counter.lastShownAt ?? null} count={counter.shownCount ?? 0} clicks={counter.clickCount ?? 0} />
             </li>
           ))}
         </ul>

@@ -96,6 +96,7 @@ export function WidgetView({
   freeNote = false,
   attribution = true,
   attributionHref,
+  onButtonClick,
 }: {
   config: WidgetConfig
   now: number
@@ -103,6 +104,7 @@ export function WidgetView({
   freeNote?: boolean
   attribution?: boolean
   attributionHref?: string
+  onButtonClick?: () => void
 }) {
   const boxed =
     config.skin !== "classic" &&
@@ -319,6 +321,7 @@ export function WidgetView({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => onButtonClick?.()}
         className="max-w-full truncate px-[1.15em] py-[0.5em] text-center font-semibold leading-none no-underline"
         style={{
           backgroundColor: buttonFill,
