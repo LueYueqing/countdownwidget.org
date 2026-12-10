@@ -14,6 +14,21 @@
     })
   }
 
+  var SHOW_GAP_MS = 60 * 60 * 1000
+
+  function countToken(id) {
+    var key = "cw-shown:" + id
+    var now = Date.now()
+    try {
+      var previous = Number(localStorage.getItem(key) || 0)
+      if (previous && now - previous < SHOW_GAP_MS) return "0"
+      localStorage.setItem(key, String(now))
+      return "1"
+    } catch (error) {
+      return "0"
+    }
+  }
+
   function boot() {
     var nodes = document.querySelectorAll(".countdownwidget")
     for (var i = 0; i < nodes.length; i++) {
@@ -24,7 +39,7 @@
       var dataId = el.getAttribute("data-id")
       if (dataId) {
         var framed = document.createElement("iframe")
-        framed.src = origin + "/embed/" + encodeURIComponent(dataId)
+        framed.src = origin + "/embed/" + encodeURIComponent(dataId) + "?count=" + countToken(dataId)
         framed.title = el.getAttribute("title") || "Countdown"
         framed.style.position = "absolute"
         framed.style.inset = "0"

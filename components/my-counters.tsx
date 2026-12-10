@@ -32,7 +32,7 @@ export function MyCounters({ session, counters }: { session: { email: string } |
                 {counter.name}
               </Link>
               <p className="text-xs text-muted-foreground">{counter.kind}</p>
-              <LastShown at={counter.lastShownAt ?? null} />
+              <LastShown at={counter.lastShownAt ?? null} count={counter.shownCount ?? 0} />
               <p className="mt-1 text-sm">
                 <Link href={`${toolPath(counter.kind)}?edit=${counter.publicId}`} className="hover:underline">
                   Edit
