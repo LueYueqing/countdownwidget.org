@@ -17,7 +17,7 @@ import { sanitizePhoto, type BackgroundPhoto } from "@/lib/background-photo"
 import { unitLanguage, unitWord } from "@/lib/unit-languages"
 
 export type BuilderKind = "countdown" | "countup" | "clock" | "ticker"
-export type FinishMode = "stop" | "countup" | "repeat"
+export type FinishMode = "stop" | "message" | "hide" | "countup" | "repeat"
 export type SizeUnit = "px" | "%"
 export type LayoutMode = "row" | "col"
 export type UnitKey = "years" | "months" | "days" | "hours" | "minutes" | "seconds"
@@ -47,6 +47,7 @@ export type WidgetConfig = {
   time: string
   timezone: string
   finish: FinishMode
+  endMessage: string
   repeatEvery: RepeatEvery
   font: FontId
   href: string
@@ -144,6 +145,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     time: kind === "ticker" || kind === "countup" ? localTime(now) : "00:00",
     timezone: browserTimeZone(),
     finish: "stop",
+    endMessage: "This countdown has ended.",
     repeatEvery: "year",
     font: "system",
     href: "",
@@ -249,7 +251,8 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(raw.date) ?? "") ? str(raw.date)! : base.date,
     time: /^\d{2}:\d{2}$/.test(str(raw.time) ?? "") ? str(raw.time)! : base.time,
     timezone: str(raw.timezone) ? safeZone(str(raw.timezone)!) : base.timezone,
-    finish: oneOf(str(raw.finish), ["stop", "countup", "repeat"] as const, base.finish),
+    finish: oneOf(str(raw.finish), ["stop", "message", "hide", "countup", "repeat"] as const, base.finish),
+    endMessage: shortText(raw.endMessage, base.endMessage, 160),
     repeatEvery: oneOf(str(raw.repeatEvery), ["day", "week", "month", "year"] as const, base.repeatEvery),
     font: oneOf(str(raw.font), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: (typeof raw.href === "string" ? raw.href : "").trim().slice(0, 500),
@@ -316,7 +319,8 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     date: /^\d{4}-\d{2}-\d{2}$/.test(param(sp, "date") ?? "") ? param(sp, "date")! : base.date,
     time: /^\d{2}:\d{2}$/.test(param(sp, "time") ?? "") ? param(sp, "time")! : base.time,
     timezone: param(sp, "tz") ? safeZone(param(sp, "tz")!) : base.timezone,
-    finish: oneOf(param(sp, "finish"), ["stop", "countup", "repeat"] as const, base.finish),
+    finish: oneOf(param(sp, "finish"), ["stop", "message", "hide", "countup", "repeat"] as const, base.finish),
+    endMessage: shortText(param(sp, "end"), base.endMessage, 160),
     repeatEvery: oneOf(param(sp, "every"), ["day", "week", "month", "year"] as const, base.repeatEvery),
     font: oneOf(param(sp, "font"), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: param(sp, "href") ?? "",
@@ -383,6 +387,7 @@ export function configToSearch(config: WidgetConfig, embed = false): string {
   sp.set("tz", config.timezone)
   setIf(sp, "showname", config.showName ? "1" : "0", "1")
   setIf(sp, "finish", config.finish, fresh.finish)
+  setIf(sp, "end", config.endMessage, fresh.endMessage)
   setIf(sp, "every", config.repeatEvery, fresh.repeatEvery)
   setIf(sp, "font", config.font, fresh.font)
   if (config.href) sp.set("href", config.href)
@@ -513,6 +518,11 @@ function countBounds(config: WidgetConfig, now: number): { from: number; to: num
   if (config.finish === "countup" && now > pinned) return { from: pinned, to: now }
   if (now >= pinned) return null
   return { from: now, to: pinned }
+}
+
+export function countdownEnded(config: WidgetConfig, now: number): boolean {
+  if (config.kind !== "countdown" || config.finish === "repeat" || config.finish === "countup") return false
+  return now >= zonedToUtc(config.date, config.time, config.timezone)
 }
 
 function splitBySeconds(totalSeconds: number, shown: UnitKey[]): UnitPart[] {

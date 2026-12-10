@@ -4,6 +4,7 @@ import { formatClock } from "@/lib/time"
 import { photoSources } from "@/lib/background-photo"
 import {
   BACKGROUNDS,
+  countdownEnded,
   safeHttpUrl,
   splitUnits,
   tickerNumber,
@@ -112,6 +113,10 @@ export function WidgetView({
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
   const photo = photoSources(config.photo)
   const href = safeHttpUrl(config.href)
+  if (config.kind === "countdown" && config.finish === "hide" && countdownEnded(config, now)) {
+    if (!preview) return null
+    return <p className="px-6 py-8 text-center text-sm text-muted-foreground">The timer is hidden after it ends.</p>
+  }
   const figure = "font-semibold tabular-nums leading-none"
   const figureSize = "clamp(0.875rem, 14cqw, 6rem)"
   const number = "text-[1em] font-semibold tabular-nums leading-none"
@@ -138,7 +143,20 @@ export function WidgetView({
   }
 
   let body: ReactNode
-  if (config.kind === "clock") {
+  if (config.kind === "countdown" && config.finish === "message" && countdownEnded(config, now)) {
+    body = (
+      <div className="w-full min-w-0 text-center">
+        {config.showName ? (
+          <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
+            {config.name}
+          </div>
+        ) : null}
+        <p className="w-full min-w-0 leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(1rem, 4.5cqw, 1.75rem)" }}>
+          {config.endMessage || "This countdown has ended."}
+        </p>
+      </div>
+    )
+  } else if (config.kind === "clock") {
     const clock = formatClock(now, config.timezone, config.hour12)
     body = (
       <div className="w-full min-w-0 text-center">

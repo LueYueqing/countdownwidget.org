@@ -15,7 +15,7 @@ import { makeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
 import { PlatformMarks } from "@/components/platform-marks"
 import { builderPlatforms, helpGuide } from "@/lib/help-guides"
-import { fixedMoment, listTimeZones } from "@/lib/time"
+import { fixedMoment, listTimeZones, zonedToUtc } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
@@ -141,8 +141,8 @@ export function ToolBuilder({
       try {
         const raw = sessionStorage.getItem(`cw-draft:${kind}:${editId ?? "new"}`)
         if (raw) {
-          const draft = JSON.parse(raw) as WidgetConfig
-          if (draft?.kind === kind) return draft
+          const draft = JSON.parse(raw) as Partial<WidgetConfig>
+          if (draft?.kind === kind) return { ...createConfig(kind), ...draft, kind }
         }
       } catch {
         // A broken draft falls through to the saved timer or the default example.
@@ -151,6 +151,7 @@ export function ToolBuilder({
     return initial ?? fromSearch
   })
   const [now, setNow] = useState(() => Date.now())
+  const [previewEnd, setPreviewEnd] = useState(false)
   const [method, setMethod] = useState("script")
   const [copied, setCopied] = useState("")
   const [made, setMade] = useState<MadeTimer | null>(null)
@@ -401,11 +402,19 @@ export function ToolBuilder({
                   current={config.finish}
                   onChange={(finish) => patch({ finish: finish as WidgetConfig["finish"] })}
                   options={[
-                    { value: "stop", label: "Stop at zero" },
+                    { value: "stop", label: "Stay at zero" },
+                    { value: "message", label: "Show a message" },
+                    { value: "hide", label: "Hide the timer" },
                     { value: "countup", label: "Count up" },
                     { value: "repeat", label: "Repeat" },
                   ]}
                 />
+                <p className="text-xs leading-5 text-muted-foreground">{FINISH_HELP[config.finish]}</p>
+                {config.finish === "message" ? (
+                  <Field label="End message">
+                    <Input className={field} value={config.endMessage} maxLength={160} onChange={(event) => patch({ endMessage: event.target.value })} />
+                  </Field>
+                ) : null}
                 {config.finish === "repeat" ? (
                   <Choice
                     label="Repeat every"
@@ -555,7 +564,19 @@ export function ToolBuilder({
         <div className="order-1 lg:order-2">
           <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
             <p className="px-6 pt-4 text-sm font-medium">Preview</p>
-            <WidgetView preview freeNote={!lifetime} attribution={!lifetime} config={config} now={now} />
+            {kind === "countdown" ? (
+              <label className="flex items-center gap-2 px-6 pt-2 text-xs text-muted-foreground">
+                <input type="checkbox" checked={previewEnd} onChange={(event) => setPreviewEnd(event.target.checked)} />
+                Preview the end
+              </label>
+            ) : null}
+            <WidgetView
+              preview
+              freeNote={!lifetime}
+              attribution={!lifetime}
+              config={config}
+              now={previewEnd && kind === "countdown" ? zonedToUtc(config.date, config.time, config.timezone) + 1000 : now}
+            />
             <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
             <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
@@ -861,6 +882,14 @@ function FixedMomentNote({
       {moment.adjustment === "overlap" ? " That clock time happens twice when daylight saving ends, so the timer uses the earlier one." : null}
     </p>
   )
+}
+
+const FINISH_HELP: Record<WidgetConfig["finish"], string> = {
+  stop: "After the target time, the digits stay at zero. Refreshing the page keeps them there.",
+  message: "After the target time, the digits are replaced by this message. Refreshing the page shows the same message.",
+  hide: "After the target time, the timer is removed on the page and in the embed. Refreshing the page keeps it hidden.",
+  countup: "After the target time, the timer counts up from that moment.",
+  repeat: "When it reaches zero, it starts again on the next repeat.",
 }
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
