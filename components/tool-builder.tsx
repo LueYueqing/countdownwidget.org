@@ -285,7 +285,6 @@ export function ToolBuilder({
         ? activityEmail(made.config, share)
         : activityScript(origin, made.slug, embedPlace)
   const backgrounds = BACKGROUNDS
-  const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
 
   async function copy(value: string, label: string) {
     await navigator.clipboard.writeText(value)
@@ -862,26 +861,6 @@ export function ToolBuilder({
           </CardContent>
         </Card>
       </div>
-
-      {premium && !lifetime ? (
-        <div className="px-6">
-        <Card>
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              This background is included with Lifetime. The countdownwidget.org link stays on the embed until that purchase.
-            </p>
-            <div className="flex gap-2">
-              <Button type="button" variant="secondary" className="rounded-full" onClick={() => chooseBackground("none")}>
-                Reset style
-              </Button>
-              <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
-                View pricing
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-        </div>
-      ) : null}
 
       {made ? (
         <div
