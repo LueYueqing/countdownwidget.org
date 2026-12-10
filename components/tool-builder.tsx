@@ -813,7 +813,9 @@ export function ToolBuilder({
                 </button>
               ) : null}
               {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
-              {config.transparent ? null : <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />}
+              {!config.transparent && !config.photo && config.background === "none" ? (
+                <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+              ) : null}
             </div>
             <div className={panel}>
               <span className="text-sm font-medium">Colors</span>
