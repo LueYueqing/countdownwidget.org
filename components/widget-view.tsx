@@ -31,6 +31,22 @@ function pad(value: number): string {
   return String(value).padStart(2, "0")
 }
 
+function boxFontSize(count: number, stacked: boolean): string {
+  const em = stacked ? 3.4 : Math.max(count, 1) * 2.35
+  return `clamp(0.65rem, ${(68 / em).toFixed(2)}cqw, 7rem)`
+}
+
+function BoxLabel({ beside, label }: { beside: boolean; label: string }) {
+  return (
+    <div
+      className={beside ? "shrink-0 whitespace-nowrap tracking-wide uppercase opacity-80" : "max-w-full truncate text-center tracking-wide uppercase opacity-80"}
+      style={{ fontSize: beside ? "0.32em" : "0.3em", lineHeight: 1 }}
+    >
+      {label}
+    </div>
+  )
+}
+
 function unitFontSize(count: number, stacked: boolean): string {
   const em = stacked ? 2.6 : Math.max(count, 1) * 1.85 + Math.max(count - 1, 0) * 0.5
   return `clamp(0.7rem, ${(82 / em).toFixed(2)}cqw, 12rem)`
@@ -59,8 +75,9 @@ export function WidgetView({
   freeNote?: boolean
   attribution?: boolean
 }) {
+  const boxed = config.skin !== "classic" && (config.kind === "countdown" || config.kind === "countup")
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
-  const photo = photoSources(config.photo)
+  const photo = boxed ? null : photoSources(config.photo)
   const href = safeHttpUrl(config.href)
   const figure = "font-semibold tabular-nums leading-none"
   const figureSize = "clamp(0.875rem, 14cqw, 6rem)"
@@ -78,8 +95,8 @@ export function WidgetView({
     overflow: "hidden",
     border: config.borderWidth ? `${config.borderWidth}px solid ${config.borderColor}` : "0",
     position: "relative",
-    backgroundColor: config.transparent ? "transparent" : config.backgroundColor,
-    backgroundImage: photo ? undefined : preset?.image,
+    backgroundColor: boxed ? "#f6f5f3" : config.transparent ? "transparent" : config.backgroundColor,
+    backgroundImage: boxed || photo ? undefined : preset?.image,
     backgroundSize: "cover",
     fontFamily: FONTS[config.font],
     boxSizing: "border-box",
@@ -125,6 +142,52 @@ export function WidgetView({
             {config.tickerUnit}
           </div>
         ) : null}
+      </div>
+    )
+  } else if (boxed) {
+    const parts = splitUnits(config, now)
+    const circle = config.skin === "circles"
+    const above = config.skin === "tabs"
+    const beside = config.skin === "outline"
+    const stacked = config.layout === "col"
+    const boxRadius = circle ? 9999 : Math.max(6, Math.round(config.radius * 0.55))
+    body = (
+      <div className="w-full min-w-0">
+        {config.showName ? (
+          <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
+            {config.name}
+          </div>
+        ) : null}
+        <div
+          className={stacked ? "flex w-full flex-col items-center gap-[0.45em]" : "flex w-full items-stretch justify-center gap-[0.4em]"}
+          style={{ fontSize: boxFontSize(parts.length, stacked) }}
+        >
+          {parts.map((part) => (
+            <div
+              key={part.key}
+              className={
+                beside
+                  ? "flex min-w-0 items-baseline justify-center gap-[0.3em] px-[0.45em] py-[0.5em]"
+                  : "flex min-w-0 flex-col items-center justify-center overflow-hidden px-[0.15em] py-[0.38em]"
+              }
+              style={{
+                flex: stacked ? "0 0 auto" : "1 1 0",
+                width: stacked ? (circle ? "4.8em" : "100%") : undefined,
+                aspectRatio: circle ? "1" : undefined,
+                backgroundColor: config.lastColor,
+                color: config.digitColor,
+                borderRadius: boxRadius,
+                maxWidth: "100%",
+              }}
+            >
+              {above ? <BoxLabel beside={false} label={unitLabel(config, part.key, part.value)} /> : null}
+              <div className={beside ? `${number} shrink-0` : number} style={beside ? { fontSize: "0.78em" } : undefined}>
+                {pad(part.value)}
+              </div>
+              {above ? null : <BoxLabel beside={beside} label={unitLabel(config, part.key, part.value)} />}
+            </div>
+          ))}
+        </div>
       </div>
     )
   } else {

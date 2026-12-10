@@ -20,6 +20,7 @@ import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
   NEUTRAL,
+  SKINS,
   activityEmail,
   activityIframe,
   activityScript,
@@ -29,6 +30,7 @@ import {
   UNIT_KEYS,
   countdownTitle,
   type BuilderKind,
+  type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
 import { WidgetView } from "@/components/widget-view"
@@ -55,6 +57,21 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <span className="text-sm font-medium">{label}</span>
       {children}
     </label>
+  )
+}
+
+function SkinMark({ id }: { id: SkinId }) {
+  if (id === "classic") return <span className="flex h-8 items-center text-sm font-semibold tracking-tight">12:05</span>
+  const shape = id === "circles" ? "size-2.5 rounded-full" : id === "outline" ? "h-2.5 w-5 rounded-[3px]" : "size-2.5 rounded-[3px]"
+  return (
+    <span className="flex h-8 items-end gap-1">
+      {Array.from({ length: 4 }, (_, index) => (
+        <span key={index} className="flex flex-col items-center gap-0.5">
+          {id === "tabs" ? <span className="h-0.5 w-2.5 bg-foreground/50" /> : null}
+          <span className={`${shape} bg-foreground/80`} />
+        </span>
+      ))}
+    </span>
   )
 }
 
@@ -494,21 +511,43 @@ export function ToolBuilder({
 
         <Card size="sm" className="order-3 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:border-l">
           <CardHeader>
-            <CardTitle>Background</CardTitle>
+            <CardTitle>{kind === "countdown" || kind === "countup" ? "Style" : "Background"}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2.5">
             {kind === "countdown" || kind === "countup" ? (
-              <Choice
-                label="Layout"
-                value={config.layout}
-                current={config.layout}
-                onChange={(layout) => patch({ layout: layout as WidgetConfig["layout"] })}
-                options={[
-                  { value: "row", label: "Horizontal" },
-                  { value: "col", label: "Vertical" },
-                ]}
-              />
+              <>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {SKINS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => patch({ skin: item.id })}
+                      className={config.skin === item.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
+                    >
+                      <SkinMark id={item.id} />
+                      <span className="mt-1 block text-xs">{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <Choice
+                  label="Layout"
+                  value={config.layout}
+                  current={config.layout}
+                  onChange={(layout) => patch({ layout: layout as WidgetConfig["layout"] })}
+                  options={[
+                    { value: "row", label: "Horizontal" },
+                    { value: "col", label: "Vertical" },
+                  ]}
+                />
+              </>
             ) : null}
+            {config.skin !== "classic" && (kind === "countdown" || kind === "countup") ? (
+              <p className="text-xs leading-5 text-muted-foreground">
+                This style uses its own background. The background you already chose stays saved for Classic.
+              </p>
+            ) : null}
+            {config.skin === "classic" || (kind !== "countdown" && kind !== "countup") ? (
+            <>
             <div className="grid grid-cols-2 gap-1.5">
               {backgrounds.map((item) => (
                 <button
@@ -562,6 +601,8 @@ export function ToolBuilder({
               <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
               Transparent background color
             </label>
+            </>
+            ) : null}
             <Choice
               label="Corners"
               value={String(config.radius)}
@@ -575,7 +616,9 @@ export function ToolBuilder({
               ]}
             />
             <div className="grid grid-cols-2 gap-2">
-              <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+              {config.skin === "classic" || (kind !== "countdown" && kind !== "countup") ? (
+                <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+              ) : null}
               {kind === "clock" ? (
                 <>
                   <ColorField label="Time color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
@@ -591,7 +634,11 @@ export function ToolBuilder({
                 <>
                   <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
                   <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                  <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
+                  <ColorField
+                    label={config.skin === "circles" ? "Circle color" : config.skin === "classic" ? "Last unit color" : "Box color"}
+                    value={config.lastColor}
+                    onChange={(lastColor) => patch({ lastColor })}
+                  />
                 </>
               )}
               <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
@@ -618,7 +665,7 @@ export function ToolBuilder({
         </div>
       ) : null}
 
-      {premium && !lifetime ? (
+      {premium && !lifetime && (config.skin === "classic" || (kind !== "countdown" && kind !== "countup")) ? (
         <div className="px-6">
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">

@@ -24,6 +24,15 @@ export type UnitKey = "years" | "months" | "days" | "hours" | "minutes" | "secon
 
 export const UNIT_KEYS: UnitKey[] = ["years", "months", "days", "hours", "minutes", "seconds"]
 export type FontId = "system" | "serif" | "mono" | "rounded"
+export type SkinId = "classic" | "cards" | "tabs" | "circles" | "outline"
+
+export const SKINS: { id: SkinId; label: string }[] = [
+  { id: "classic", label: "Classic" },
+  { id: "cards", label: "Cards" },
+  { id: "tabs", label: "Tabs" },
+  { id: "circles", label: "Circles" },
+  { id: "outline", label: "Outline" },
+]
 
 export type WidgetConfig = {
   kind: BuilderKind
@@ -47,6 +56,7 @@ export type WidgetConfig = {
   heightUnit: SizeUnit
   padUnit: SizeUnit
   layout: LayoutMode
+  skin: SkinId
   background: string
   backgroundColor: string
   transparent: boolean
@@ -143,6 +153,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     heightUnit: "px",
     padUnit: "px",
     layout: "row",
+    skin: "classic",
     background: "none",
     ...NEUTRAL,
     transparent: false,
@@ -262,6 +273,7 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     heightUnit: oneOf(str(raw.heightUnit), ["px", "%"] as const, base.heightUnit),
     padUnit: oneOf(str(raw.padUnit), ["px", "%"] as const, base.padUnit),
     layout: oneOf(str(raw.layout), ["row", "col"] as const, base.layout),
+    skin: oneOf(str(raw.skin), ["classic", "cards", "tabs", "circles", "outline"] as const, base.skin),
     background: BACKGROUNDS.some((item) => item.id === background) ? background! : "none",
     backgroundColor: hex(str(raw.backgroundColor), base.backgroundColor),
     transparent: flag(raw.transparent, false),
@@ -328,6 +340,7 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     heightUnit: oneOf(param(sp, "hu"), ["px", "%"] as const, base.heightUnit),
     padUnit: oneOf(param(sp, "pu"), ["px", "%"] as const, base.padUnit),
     layout: oneOf(param(sp, "layout"), ["row", "col"] as const, base.layout),
+    skin: oneOf(param(sp, "skin"), ["classic", "cards", "tabs", "circles", "outline"] as const, base.skin),
     background: BACKGROUNDS.some((item) => item.id === param(sp, "bg")) ? param(sp, "bg")! : "none",
     backgroundColor: hex(param(sp, "bc"), base.backgroundColor),
     transparent: bool(param(sp, "tr"), false),
@@ -390,6 +403,7 @@ export function configToSearch(config: WidgetConfig, embed = false): string {
   setIf(sp, "pad", String(config.pad), "16")
   setIf(sp, "pu", config.padUnit, "px")
   setIf(sp, "layout", config.layout, "row")
+  setIf(sp, "skin", config.skin, "classic")
   setIf(sp, "bg", config.background, "none")
   setIf(sp, "bc", config.backgroundColor, NEUTRAL.backgroundColor)
   if (config.transparent) sp.set("tr", "1")
