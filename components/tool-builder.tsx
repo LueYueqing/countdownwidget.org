@@ -104,6 +104,7 @@ export function ToolBuilder({
   const [makeError, setMakeError] = useState("")
   const [zoneQuery, setZoneQuery] = useState("")
   const [langQuery, setLangQuery] = useState("")
+  const [editLabels, setEditLabels] = useState(false)
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 250)
@@ -396,17 +397,27 @@ export function ToolBuilder({
                     ))}
                   </select>
                 </Field>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {UNIT_KEYS.map((key) => (
-                    <Field key={key} label={`${key} label`}>
-                      <Input
-                        className={field}
-                        value={config.labels[key]}
-                        onChange={(event) => patch({ labels: { ...config.labels, [key]: event.target.value } })}
-                      />
-                    </Field>
-                  ))}
-                </div>
+                <button
+                  type="button"
+                  className="w-fit text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  aria-expanded={editLabels}
+                  onClick={() => setEditLabels((open) => !open)}
+                >
+                  {editLabels ? "Hide label names" : "Edit label names"}
+                </button>
+                {editLabels ? (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {UNIT_KEYS.map((key) => (
+                      <Field key={key} label={`${key} label`}>
+                        <Input
+                          className={field}
+                          value={config.labels[key]}
+                          onChange={(event) => patch({ labels: { ...config.labels, [key]: event.target.value } })}
+                        />
+                      </Field>
+                    ))}
+                  </div>
+                ) : null}
               </>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-3">
