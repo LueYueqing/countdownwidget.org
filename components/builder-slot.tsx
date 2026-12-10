@@ -21,5 +21,6 @@ export async function BuilderSlot({
   if (timer && timer.kind === kind && edit !== timer.slug) redirect(`${toolPath(kind)}?edit=${timer.slug}`)
   const loaded = timer && timer.kind === kind ? timer : null
   const lifetime = session ? await userHasLifetime(session.id) : false
-  return <ToolBuilder kind={kind} initial={loaded?.config ?? null} editId={loaded?.slug ?? null} lifetime={lifetime} />
+  const initial = loaded ? { ...loaded.config, name: loaded.name || loaded.config.name } : null
+  return <ToolBuilder key={`${kind}:${loaded?.slug ?? "new"}`} kind={kind} initial={initial} editId={loaded?.slug ?? null} lifetime={lifetime} />
 }

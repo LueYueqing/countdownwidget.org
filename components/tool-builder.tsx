@@ -157,12 +157,13 @@ export function ToolBuilder({
 }) {
   use(browser("The builder reads the share link and this browser's time zone."))
   const [config, setConfig] = useState(() => {
+    if (initial && editId) return initial
     const params = new URLSearchParams(window.location.search)
     const fromSearch = configFromSearch(window.location.search, kind)
     const hasSetup = ["date", "time", "tz", "name"].some((key) => params.has(key))
     if (!hasSetup) {
       try {
-        const raw = sessionStorage.getItem(`cw-draft:${kind}:${editId ?? "new"}`)
+        const raw = sessionStorage.getItem(`cw-draft:${kind}:new`)
         if (raw) {
           const draft = JSON.parse(raw) as Partial<WidgetConfig>
           if (draft?.kind === kind) return { ...createConfig(kind), ...draft, kind }
@@ -195,7 +196,7 @@ export function ToolBuilder({
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(`cw-draft:${kind}:${editId ?? "new"}`, JSON.stringify(config))
+      if (!editId) sessionStorage.setItem(`cw-draft:${kind}:new`, JSON.stringify(config))
     } catch {
       // The preview still works when this browser refuses storage.
     }
@@ -691,7 +692,7 @@ export function ToolBuilder({
                 setMade(null)
                 setMakeError("")
                 try {
-                  sessionStorage.removeItem(`cw-draft:${kind}:${editId ?? "new"}`)
+                  sessionStorage.removeItem(`cw-draft:${kind}:new`)
                 } catch {
                   // Reset still replaces the form when storage is blocked.
                 }
