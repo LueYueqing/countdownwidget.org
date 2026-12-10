@@ -38,6 +38,7 @@ import { activeThemeId, stylePreset, themesFor } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
+const panel = "grid gap-2.5 rounded-xl border border-border p-3"
 
 const MAKE: Record<BuilderKind, string> = {
   countdown: "MAKE COUNTDOWN",
@@ -706,27 +707,29 @@ export function ToolBuilder({
 
         <Card size="sm" className="order-3 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:border-l">
           <CardHeader>
-            <CardTitle>{kind === "countdown" || kind === "countup" ? "Appearance" : "Background"}</CardTitle>
+            <CardTitle>Appearance</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-2.5">
+          <CardContent className="grid gap-3">
             {kind === "countdown" || kind === "countup" ? (
-              <>
-                <div className="grid gap-1.5">
-                  <span className="text-sm font-medium">Style</span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {themesFor(kind).map((theme) => (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        onClick={() => patch(stylePreset(theme.patch))}
-                        className={activeThemeId(config) === theme.id ? "rounded-lg p-1.5 text-center ring-2 ring-foreground" : "rounded-lg p-1.5 text-center ring-1 ring-border"}
-                      >
-                        <SceneMark patch={theme.patch} />
-                        <span className="mt-1 block text-center text-xs">{theme.label}</span>
-                      </button>
-                    ))}
-                  </div>
+              <div className={panel}>
+                <span className="text-sm font-medium">Style</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {themesFor(kind).map((theme) => (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      onClick={() => patch(stylePreset(theme.patch))}
+                      className={activeThemeId(config) === theme.id ? "rounded-lg p-1.5 text-center ring-2 ring-foreground" : "rounded-lg p-1.5 text-center ring-1 ring-border"}
+                    >
+                      <SceneMark patch={theme.patch} />
+                      <span className="mt-1 block text-center text-xs">{theme.label}</span>
+                    </button>
+                  ))}
                 </div>
+              </div>
+            ) : null}
+            {kind === "countdown" || kind === "countup" ? (
+              <div className={panel}>
                 <Choice
                   label="Layout"
                   value={config.layout}
@@ -737,99 +740,105 @@ export function ToolBuilder({
                     { value: "col", label: "Vertical" },
                   ]}
                 />
-              </>
+              </div>
             ) : null}
-            <div className="grid grid-cols-2 gap-1.5">
-              {backgrounds.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => chooseBackground(item.id)}
-                  className={config.background === item.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
-                >
-                  <span
-                    className="block h-8 rounded-md border"
-                    style={{
-                      backgroundColor: item.id === "none" ? config.backgroundColor : undefined,
-                      backgroundImage: item.image,
+            <div className={panel}>
+              <span className="text-sm font-medium">Background</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {backgrounds.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => chooseBackground(item.id)}
+                    className={config.background === item.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
+                  >
+                    <span
+                      className="block h-8 rounded-md border"
+                      style={{
+                        backgroundColor: item.id === "none" ? config.backgroundColor : undefined,
+                        backgroundImage: item.image,
+                      }}
+                    />
+                    <span className="mt-1 block text-xs">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+              {lifetime ? (
+                <label className="flex h-9 cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm">
+                  {uploading ? "Uploading…" : config.photo ? "Replace background image" : "Upload background image"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="sr-only"
+                    disabled={uploading}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      event.target.value = ""
+                      void uploadImage(file)
                     }}
                   />
-                  <span className="mt-1 block text-xs">{item.label}</span>
-                </button>
-              ))}
-            </div>
-            {lifetime ? (
-              <label className="flex h-9 cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm">
-                {uploading ? "Uploading…" : config.photo ? "Replace background image" : "Upload background image"}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  className="sr-only"
-                  disabled={uploading}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0]
-                    event.target.value = ""
-                    void uploadImage(file)
-                  }}
-                />
-              </label>
-            ) : (
-              <button
-                type="button"
-                title="A custom background image is included with Lifetime."
-                className="flex h-9 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground"
-              >
-                Upload background image
-              </button>
-            )}
-            {config.photo ? (
-              <button type="button" className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => patch({ photo: null })}>
-                Remove background image
-              </button>
-            ) : null}
-            {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
-            <label className="flex items-center gap-2 text-sm">
-              <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
-              Transparent background color
-            </label>
-            <Choice
-              label="Corners"
-              value={String(config.radius)}
-              current={String(config.radius)}
-              onChange={(radius) => patch({ radius: Number(radius) })}
-              options={[
-                { value: "0", label: "Square" },
-                { value: "8", label: "Small" },
-                { value: "16", label: "Medium" },
-                { value: "32", label: "Large" },
-              ]}
-            />
-            <div className="grid grid-cols-2 gap-2">
-              <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
-              {kind === "clock" ? (
-                <>
-                  <ColorField label="Time color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                  <ColorField label="Date color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
-                </>
-              ) : kind === "ticker" ? (
-                <>
-                  <ColorField label="Value color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                  <ColorField label="Fraction color" value={config.fractionColor} onChange={(fractionColor) => patch({ fractionColor })} />
-                  <ColorField label="Unit color" value={config.tickerUnitColor} onChange={(tickerUnitColor) => patch({ tickerUnitColor })} />
-                </>
+                </label>
               ) : (
-                <>
-                  <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
-                  <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                  {config.skin === "classic" ? (
-                    <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
-                  ) : null}
-                </>
+                <button
+                  type="button"
+                  title="A custom background image is included with Lifetime."
+                  className="flex h-9 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground"
+                >
+                  Upload background image
+                </button>
               )}
-              <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
-              <Field label="Border width">
-                <Input className={field} type="number" min={0} max={40} value={config.borderWidth} onChange={(event) => patch({ borderWidth: Number(event.target.value) || 0 })} />
-              </Field>
+              {config.photo ? (
+                <button type="button" className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => patch({ photo: null })}>
+                  Remove background image
+                </button>
+              ) : null}
+              {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
+              <label className="flex items-center gap-2 text-sm">
+                <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
+                Transparent background color
+              </label>
+              <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+            </div>
+            <div className={panel}>
+              <span className="text-sm font-medium">Colors</span>
+              <Choice
+                label="Corners"
+                value={String(config.radius)}
+                current={String(config.radius)}
+                onChange={(radius) => patch({ radius: Number(radius) })}
+                options={[
+                  { value: "0", label: "Square" },
+                  { value: "8", label: "Small" },
+                  { value: "16", label: "Medium" },
+                  { value: "32", label: "Large" },
+                ]}
+              />
+              <div className="grid grid-cols-2 gap-2">
+                {kind === "clock" ? (
+                  <>
+                    <ColorField label="Time color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                    <ColorField label="Date color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
+                  </>
+                ) : kind === "ticker" ? (
+                  <>
+                    <ColorField label="Value color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                    <ColorField label="Fraction color" value={config.fractionColor} onChange={(fractionColor) => patch({ fractionColor })} />
+                    <ColorField label="Unit color" value={config.tickerUnitColor} onChange={(tickerUnitColor) => patch({ tickerUnitColor })} />
+                  </>
+                ) : (
+                  <>
+                    <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
+                    <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                    {config.skin === "classic" ? (
+                      <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
+                    ) : null}
+                  </>
+                )}
+                <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
+                <Field label="Border width">
+                  <Input className={field} type="number" min={0} max={40} value={config.borderWidth} onChange={(event) => patch({ borderWidth: Number(event.target.value) || 0 })} />
+                </Field>
+              </div>
             </div>
           </CardContent>
         </Card>
