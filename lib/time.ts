@@ -155,14 +155,68 @@ export function daysAcrossMonths(start: WallTime, years: number, months: number)
   return julianDay(addCalendar(start, years, months)) - julianDay(addCalendar(start, years, 0))
 }
 
-export function zonedToUtc(date: string, time: string, timeZone: string): number {
-  const zone = safeZone(timeZone)
+export type MomentAdjustment = "none" | "gap" | "overlap"
+
+export type FixedMoment = {
+  utc: number
+  label: string
+  zone: string
+  adjustment: MomentAdjustment
+}
+
+function askedWall(date: string, time: string): WallTime | null {
   const [year, month, day] = date.split("-").map(Number)
   const [hour, minute] = time.split(":").map(Number)
-  if (!year || !month || !day) return Date.now()
-  const wall = Date.UTC(year, month - 1, day, hour || 0, minute || 0, 0)
+  if (!year || !month || !day) return null
+  return { year, month, day, hour: hour || 0, minute: minute || 0, second: 0 }
+}
+
+function sameClock(left: WallTime, right: WallTime): boolean {
+  return left.year === right.year && left.month === right.month && left.day === right.day && left.hour === right.hour && left.minute === right.minute
+}
+
+export function fixedMoment(date: string, time: string, timeZone: string): FixedMoment {
+  const zone = safeZone(timeZone)
+  const asked = askedWall(date, time)
+  if (!asked) {
+    const utc = Date.now()
+    return { utc, label: formatWhen(utc, zone), zone, adjustment: "none" }
+  }
+  const wall = Date.UTC(asked.year, asked.month - 1, asked.day, asked.hour, asked.minute, 0)
   const first = wall - timeZoneOffset(wall, zone)
-  return wall - timeZoneOffset(first, zone)
+  let utc = wall - timeZoneOffset(first, zone)
+  const back = wallParts(utc, zone)
+  let adjustment: MomentAdjustment = "none"
+  if (!sameClock(back, asked)) {
+    adjustment = "gap"
+    const delta =
+      Date.UTC(asked.year, asked.month - 1, asked.day, asked.hour, asked.minute) -
+      Date.UTC(back.year, back.month - 1, back.day, back.hour, back.minute)
+    if (delta > 0 && delta <= 3 * 60 * 60 * 1000) utc += delta
+  } else {
+    for (const minutes of [120, 90, 60, 30]) {
+      const prev = utc - minutes * 60 * 1000
+      if (sameClock(wallParts(prev, zone), asked)) {
+        utc = prev
+        adjustment = "overlap"
+        break
+      }
+    }
+    if (adjustment === "none") {
+      for (const minutes of [30, 60, 90, 120]) {
+        const next = utc + minutes * 60 * 1000
+        if (sameClock(wallParts(next, zone), asked)) {
+          adjustment = "overlap"
+          break
+        }
+      }
+    }
+  }
+  return { utc, label: formatWhen(utc, zone), zone, adjustment }
+}
+
+export function zonedToUtc(date: string, time: string, timeZone: string): number {
+  return fixedMoment(date, time, timeZone).utc
 }
 
 export type RepeatEvery = "day" | "week" | "month" | "year"

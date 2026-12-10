@@ -15,7 +15,7 @@ import { makeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
 import { PlatformMarks } from "@/components/platform-marks"
 import { builderPlatforms, helpGuide } from "@/lib/help-guides"
-import { listTimeZones } from "@/lib/time"
+import { fixedMoment, listTimeZones } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
@@ -390,6 +390,9 @@ export function ToolBuilder({
                 </select>
               </span>
             </Field>
+            {kind === "countdown" || kind === "countup" ? (
+              <FixedMomentNote date={config.date} time={config.time} timeZone={config.timezone} kind={kind} />
+            ) : null}
             {kind === "countdown" ? (
               <>
                 <Choice
@@ -835,6 +838,28 @@ function SizeField({
         </label>
       </RadioGroup>
     </div>
+  )
+}
+
+function FixedMomentNote({
+  date,
+  time,
+  timeZone,
+  kind,
+}: {
+  date: string
+  time: string
+  timeZone: string
+  kind: "countdown" | "countup"
+}) {
+  const moment = fixedMoment(date, time, timeZone)
+  const reach = kind === "countdown" ? "reach zero" : "share the same elapsed time"
+  return (
+    <p className="text-xs leading-5 text-muted-foreground">
+      {moment.label} is one fixed moment. Visitors in every country {reach} together. The time zone above is the one you chose, not the visitor&apos;s device zone.
+      {moment.adjustment === "gap" ? " That clock time is skipped when daylight saving starts, so the timer uses the next valid time." : null}
+      {moment.adjustment === "overlap" ? " That clock time happens twice when daylight saving ends, so the timer uses the earlier one." : null}
+    </p>
   )
 }
 
