@@ -516,7 +516,7 @@ export function activityScript(origin: string, id: string): string {
 
 export function activityIframe(origin: string, id: string): string {
   const src = escapeAttr(`${origin}/embed/${id}`)
-  return `<iframe src="${src}" title="Countdown" style="border:0; width:100%; height:180px"></iframe>\n<script>window.addEventListener("message",function(e){var d=e.data;if(!d||d.source!=="countdownwidget"||typeof d.height!=="number")return;var list=document.getElementsByTagName("iframe");for(var i=0;i<list.length;i++){if(list[i].contentWindow===e.source)list[i].style.height=Math.ceil(d.height)+"px";}});</script>`
+  return `<iframe src="${src}" title="Countdown" style="border:0; width:100%; height:180px"></iframe>`
 }
 
 export function activityEmail(config: WidgetConfig, shareUrl: string): string {

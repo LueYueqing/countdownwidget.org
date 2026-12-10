@@ -153,7 +153,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "Paste the iframe, apply the block, and save.",
           "Open the published page.",
         ],
-        limit: "If the timer vanishes when you move between pages, and the site still has Enable Ajax Loading under Design, turn that off. The iframe starts at 180 pixels tall. If the host removes the height helper script, raise the block height.",
+        limit: "If the timer vanishes when you move between pages, and the site still has Enable Ajax Loading under Design, turn that off. The iframe is 180 pixels tall. Raise the block height if the numbers are cut off.",
         links: [{ href: "/info/help/squarespace", label: "Squarespace embedding guide" }],
       },
       {
@@ -162,7 +162,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         lead: "Both load the same saved timer. Paste either one where the timer should appear. The width follows that block, and the height follows the timer.",
         points: [
           "Script: paste it in the block. It uses the container width, and the height follows the timer.",
-          "iframe: paste it when the site removes script tags. A short script after the iframe sets the height. If that script is removed too, set the block height yourself.",
+          "iframe: paste it when the site removes script tags. It is 180 pixels tall and fills the block width. Raise the block height if the numbers are cut off.",
         ],
         limit: "Neither embed is a live timer inside an email. Email is a separate copy.",
         links: [{ href: "/info/help", label: "Embed example" }],
@@ -249,7 +249,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         points: [
           "The Banner style is a wide look in the page. It is not a separate embed.",
           "The same script or iframe is used in a banner, a column, or a full-width section. The width follows the block.",
-          "The iframe stays in the page. Set the block height if the host removes the height helper.",
+          "The iframe stays in the page. Raise the block height if the numbers are cut off.",
         ],
         limit: "A narrow banner shows smaller numbers. Check the phone preview before you publish.",
         links: [{ href: "#script-or-iframe", label: "Script and iframe" }],
@@ -387,7 +387,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         points: [
           "The host stripped the script. Paste the iframe into the HTML or embed block.",
           "The block is still a draft. Publish and open the public URL, not only the editor.",
-          "The frame is too short. The iframe grows after it loads. If the height script was also removed, raise the block height. It starts at 180 pixels.",
+          "The frame is too short. The iframe is 180 pixels tall. Raise the block height if the numbers are cut off.",
           "An old copy of the page is cached. Reload without cache.",
           "On Squarespace, Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design when that setting is still there.",
         ],

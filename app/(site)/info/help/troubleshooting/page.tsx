@@ -22,7 +22,7 @@ export default function Page() {
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
           <li>The site removed the script. Paste the iframe into the block that accepts HTML or an embed.</li>
           <li>The page is still a draft. Publish it and open the public URL.</li>
-          <li>The frame is too short. It starts at 180 pixels and grows after it loads. If the host also removed the height script, raise the block height.</li>
+          <li>The frame is too short. The iframe is 180 pixels tall. If the numbers are cut off, raise the block height.</li>
           <li>The browser or the host is showing an old page. Reload without cache.</li>
           <li>
             Squarespace Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design when that setting is still there. The{" "}

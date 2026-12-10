@@ -35,7 +35,7 @@ export default function Page() {
       </ol>
       <h2 className="mt-8 text-lg font-semibold">Example code</h2>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        This is the same generator the builder uses. Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. Paste it into the block where the timer should appear. The width follows that block, and the height follows the timer. A later edit on this site updates embeds that already have the code. You do not paste a new snippet for a color or date change.
+        This is the same generator the builder uses. Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. Paste it into the block where the timer should appear. The script follows the timer height. The iframe is 180 pixels tall. A later edit on this site updates embeds that already have the code. You do not paste a new snippet for a color or date change.
       </p>
       <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityScript(exampleOrigin, exampleId)}</pre>
       <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityIframe(exampleOrigin, exampleId)}</pre>
@@ -58,7 +58,7 @@ export default function Page() {
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         <li>The site stripped the code. Paste the iframe instead of the script.</li>
         <li>The block is still a draft. Publish the page and open the public URL.</li>
-        <li>The frame is too short. The iframe grows after it loads. If it stays cut off, raise the block height.</li>
+        <li>The frame is too short. The iframe is 180 pixels tall. If the numbers are cut off, raise the block height.</li>
         <li>An old page is cached. Reload without cache, or wait for the host cache to expire.</li>
         <li>On a phone, the timer stays inside the column. Hide a unit in More settings if the numbers feel tight.</li>
       </ul>

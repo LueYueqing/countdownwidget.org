@@ -891,7 +891,7 @@ export function ToolBuilder({
                 </TabsContent>
               </Tabs>
               <p className="text-sm text-muted-foreground">
-                Saving is already done. Choose Script, iframe, or Email, then copy. The code matches the preview you saved. The script only stores this timer&apos;s code, so a later save updates sites that already have it. Paste it where the timer should appear. It uses that block&apos;s width, and the height follows the timer.
+                Saving is already done. Choose Script, iframe, or Email, then copy. The code matches the preview you saved. The script only stores this timer&apos;s code, so a later save updates sites that already have it. Paste it where the timer should appear. The script follows the timer height. The iframe is 180 pixels tall and fills the block width.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => copy(code, "code")}>
