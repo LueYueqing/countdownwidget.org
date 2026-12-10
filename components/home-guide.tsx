@@ -1,0 +1,87 @@
+import Link from "next/link"
+
+const types = [
+  ["Countdown", "/"],
+  ["Count up", "/countup"],
+  ["Clock", "/clock"],
+  ["Ticker", "/ticker"],
+  ["Stopwatch", "/stopwatch"],
+  ["Timer", "/timer"],
+]
+
+export function HomeGuide() {
+  return (
+    <div className="mx-auto mt-12 w-full max-w-3xl space-y-8 px-6 pb-10 text-sm leading-6 text-muted-foreground">
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Choose a timer type</h2>
+        <p className="mt-2">The builder above makes a countdown. The other tools are separate pages.</p>
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          {types.map(([label, href]) => (
+            <li key={href}>
+              <Link href={href} className="text-foreground underline underline-offset-4">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Customize the countdown</h2>
+        <p className="mt-2">
+          Layouts you can switch without clearing the date are Minimal, Blocks, Horizontal, Text, Banner, Tabs, Circles, Outline, and Rings. Colors, font, corner radius, border, and background change in the preview before you save. Official looks and looks saved in this browser do not replace the date, time, or time zone.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Use it for</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Sales and promotions, with a button such as Shop Now.</li>
+          <li>Product launches that reach zero at one pinned moment.</li>
+          <li>Events and webinars, including a repeat on selected weekdays.</li>
+          <li>Holidays and other dates you type in yourself.</li>
+        </ul>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">How to embed</h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>Set the date, time, and time zone, then save.</li>
+          <li>Copy the script, the iframe, or the email link from Share and embed.</li>
+          <li>Paste the script where the timer should appear, or once near the end of the page for a top bar, bottom bar, or corner card.</li>
+          <li>Paste the iframe when the site removes script tags. The email link is the fixed time plus a link. Mail does not run the live seconds.</li>
+        </ol>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Site builders</h2>
+        <p className="mt-2">
+          <Link href="/info/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link> takes the iframe in a Custom HTML block. Use the script only if the site keeps script tags.{" "}
+          <Link href="/info/help/wix" className="text-foreground underline underline-offset-4">Wix</Link> uses Embed Code, then HTML iframe.{" "}
+          <Link href="/info/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link> Code blocks usually drop script tags, so paste the iframe. More builders are on the{" "}
+          <Link href="/info/help" className="text-foreground underline underline-offset-4">help page</Link>.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">What it does and what it does not</h2>
+        <p className="mt-2">
+          The time zone you pick is one fixed moment. Visitors reach zero together. Their own clocks show a different local time. After zero, a countdown can stay at zero, show a message, hide, count up, or repeat. The preview can be checked at desktop, tablet, and phone widths. Saving updates embeds that already use the code. You can create and copy without an account. Editing later needs that account.{" "}
+          <Link href="/pricing" className="text-foreground underline underline-offset-4">Pricing</Link> lists the free link and the $19 Lifetime payment.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Questions</h2>
+        <dl className="mt-2 space-y-3">
+          <div>
+            <dt className="font-medium text-foreground">Do I need an account to start?</dt>
+            <dd>No. Save and copy the embed first. Log in when you want to edit that timer later or buy Lifetime.</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-foreground">Does a later edit change a site that already has the code?</dt>
+            <dd>Yes. The script and iframe load the saved timer. You do not paste a new snippet for a color or date change.</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-foreground">Can the email show a live countdown?</dt>
+            <dd>No. The email shows the fixed time and a link to the live timer.</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  )
+}

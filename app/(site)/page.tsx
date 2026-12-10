@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { BuilderSlot } from "@/components/builder-slot"
 import { PageHeading } from "@/components/page-heading"
-import { SeoBlurb } from "@/components/seo-blurb"
+import { HomeGuide } from "@/components/home-guide"
 import { ToolFallback } from "@/components/tool-fallback"
 import { toolCopy } from "@/lib/content"
 
@@ -12,14 +12,13 @@ export const metadata = {
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<{ edit?: string | string[] }> }) {
-  const copy = toolCopy.countdown
   return (
     <>
-      <PageHeading title={copy.title} lede={copy.lede} />
+      <PageHeading title="Create a Countdown Widget for Your Website" lede="Set the date, time, and time zone in the builder, then copy a script or an iframe for your page." />
       <Suspense fallback={<ToolFallback />}>
         <BuilderSlot kind="countdown" searchParams={searchParams} />
       </Suspense>
-      <SeoBlurb tool="countdown" />
+      <HomeGuide />
     </>
   )
 }
