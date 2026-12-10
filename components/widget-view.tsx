@@ -60,16 +60,13 @@ function pad(value: number): string {
   return String(value).padStart(2, "0")
 }
 
-function boxFontSize(count: number, stacked: boolean): string {
-  const em = stacked ? 3.4 : Math.max(count, 1) * 2.35
-  return `clamp(0.65rem, ${(68 / em).toFixed(2)}cqw, 7rem)`
-}
+const unitLabelSize = "clamp(0.55rem, 0.36em, 2.25rem)"
 
 function BoxLabel({ beside, label }: { beside: boolean; label: string }) {
   return (
     <div
-      className={beside ? "shrink-0 whitespace-nowrap tracking-wide uppercase opacity-80" : "max-w-full truncate text-center tracking-wide uppercase opacity-80"}
-      style={{ fontSize: beside ? "0.32em" : "0.3em", lineHeight: 1 }}
+      className={beside ? "shrink-0 whitespace-nowrap tracking-wide uppercase opacity-70" : "mt-[0.15em] max-w-full truncate text-center tracking-wide uppercase opacity-70"}
+      style={{ fontSize: unitLabelSize, lineHeight: 1 }}
     >
       {label}
     </div>
@@ -195,7 +192,7 @@ export function WidgetView({
         ) : null}
         <div
           className={stacked ? "flex w-full flex-col items-center gap-[0.45em]" : "flex w-full items-stretch justify-center gap-[0.4em]"}
-          style={{ fontSize: boxFontSize(parts.length, stacked) }}
+          style={{ fontSize: unitFontSize(parts.length, stacked) }}
         >
           {parts.map((part) => (
             <div
@@ -203,7 +200,7 @@ export function WidgetView({
               className={
                 beside
                   ? "flex min-w-0 items-baseline justify-center gap-[0.3em] px-[0.45em] py-[0.5em]"
-                  : "flex min-w-0 flex-col items-center justify-center overflow-hidden px-[0.15em] py-[0.38em]"
+                  : "flex min-w-0 flex-col items-center justify-center px-[0.15em] py-[0.38em]"
               }
               style={{
                 flex: stacked ? "0 0 auto" : "1 1 0",
@@ -218,9 +215,7 @@ export function WidgetView({
               }}
             >
               {above ? <BoxLabel beside={false} label={unitLabel(config, part.key, part.value)} /> : null}
-              <div className={beside ? `${number} shrink-0` : number} style={beside ? { fontSize: "0.78em" } : undefined}>
-                {pad(part.value)}
-              </div>
+              <div className={beside ? `${number} shrink-0` : number}>{pad(part.value)}</div>
               {above ? null : <BoxLabel beside={beside} label={unitLabel(config, part.key, part.value)} />}
             </div>
           ))}
@@ -255,7 +250,7 @@ export function WidgetView({
                   </div>
                   <div
                     className="mt-[0.15em] max-w-full truncate tracking-wide uppercase opacity-70"
-                    style={{ color: config.digitColor, fontSize: "clamp(0.55rem, 0.36em, 2.25rem)" }}
+                    style={{ color: config.digitColor, fontSize: unitLabelSize }}
                   >
                     {unitLabel(config, part.key, part.value)}
                   </div>
