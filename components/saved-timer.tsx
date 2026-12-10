@@ -15,10 +15,12 @@ export function SavedTimer({
   preview?: boolean
   attribution?: boolean
 }) {
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState<number | null>(null)
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 250)
+    const tick = () => setNow(Date.now())
+    tick()
+    const timer = window.setInterval(tick, 250)
     return () => window.clearInterval(timer)
   }, [])
 
@@ -35,6 +37,7 @@ export function SavedTimer({
     })
   }, [publicId])
 
+  if (now === null) return null
   return <WidgetView config={config} now={now} preview={preview} attribution={attribution} />
 }
 
