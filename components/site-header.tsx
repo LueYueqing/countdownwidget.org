@@ -65,14 +65,26 @@ export function HeaderView({ pathname, session }: { pathname: string; session: {
               <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="rounded-full" />}>
                 {session.name}
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem render={<Link href="/pricing" />}>Upgrade now</DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/my" />}>My counters</DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/pricing" />}>Switch plan</DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/billing-update" />}>Update billing details</DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/accounts/password/change" />}>Change password</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem render={<Link href="/accounts/logout" />}>Log out</DropdownMenuItem>
+              <DropdownMenuContent align="end" className="min-w-60">
+                <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/pricing" />}>
+                  Upgrade now
+                </DropdownMenuItem>
+                <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/my" />}>
+                  My counters
+                </DropdownMenuItem>
+                <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/pricing" />}>
+                  Switch plan
+                </DropdownMenuItem>
+                <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/billing-update" />}>
+                  Update billing details
+                </DropdownMenuItem>
+                <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/accounts/password/change" />}>
+                  Change password
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="my-1.5" />
+                <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/accounts/logout" />}>
+                  Log out
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
