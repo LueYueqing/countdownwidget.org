@@ -152,6 +152,8 @@ export function ToolBuilder({
   })
   const [now, setNow] = useState(() => Date.now())
   const [previewEnd, setPreviewEnd] = useState(false)
+  const [previewDevice, setPreviewDevice] = useState<(typeof PREVIEW_FRAMES)[number]["id"] | "custom">("desktop")
+  const [previewCustom, setPreviewCustom] = useState(640)
   const [method, setMethod] = useState("script")
   const [copied, setCopied] = useState("")
   const [made, setMade] = useState<MadeTimer | null>(null)
@@ -564,19 +566,54 @@ export function ToolBuilder({
         <div className="order-1 lg:order-2">
           <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
             <p className="px-6 pt-4 text-sm font-medium">Preview</p>
+            <div className="flex flex-wrap items-center gap-1.5 px-6 pt-2">
+              {PREVIEW_FRAMES.map((frame) => (
+                <button
+                  key={frame.id}
+                  type="button"
+                  onClick={() => setPreviewDevice(frame.id)}
+                  className={previewDevice === frame.id ? "rounded-md bg-foreground px-2 py-1 text-xs text-background" : "rounded-md bg-muted px-2 py-1 text-xs"}
+                >
+                  {frame.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setPreviewDevice("custom")}
+                className={previewDevice === "custom" ? "rounded-md bg-foreground px-2 py-1 text-xs text-background" : "rounded-md bg-muted px-2 py-1 text-xs"}
+              >
+                Custom
+              </button>
+              {previewDevice === "custom" ? (
+                <Input
+                  className={`${field} h-7 w-24`}
+                  type="number"
+                  min={280}
+                  max={1600}
+                  aria-label="Preview width in pixels"
+                  value={previewCustom}
+                  onChange={(event) => setPreviewCustom(Number(event.target.value) || 280)}
+                />
+              ) : null}
+            </div>
+            <p className="px-6 pt-2 text-xs leading-5 text-muted-foreground">
+              This frame is the page column ({previewFrameWidth(previewDevice, previewCustom)} px). Widget width is set in More settings. Percent follows this column. Pixels are the preferred size and still stay inside the column. Hide units there when the column is narrow.
+            </p>
             {kind === "countdown" ? (
               <label className="flex items-center gap-2 px-6 pt-2 text-xs text-muted-foreground">
                 <input type="checkbox" checked={previewEnd} onChange={(event) => setPreviewEnd(event.target.checked)} />
                 Preview the end
               </label>
             ) : null}
-            <WidgetView
-              preview
-              freeNote={!lifetime}
-              attribution={!lifetime}
-              config={config}
-              now={previewEnd && kind === "countdown" ? zonedToUtc(config.date, config.time, config.timezone) + 1000 : now}
-            />
+            <div className="mx-auto w-full overflow-x-hidden" style={{ maxWidth: previewFrameWidth(previewDevice, previewCustom) }}>
+              <WidgetView
+                preview
+                freeNote={!lifetime}
+                attribution={!lifetime}
+                config={config}
+                now={previewEnd && kind === "countdown" ? zonedToUtc(config.date, config.time, config.timezone) + 1000 : now}
+              />
+            </div>
             <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
             <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
@@ -882,6 +919,17 @@ function FixedMomentNote({
       {moment.adjustment === "overlap" ? " That clock time happens twice when daylight saving ends, so the timer uses the earlier one." : null}
     </p>
   )
+}
+
+const PREVIEW_FRAMES = [
+  { id: "desktop", label: "Desktop", width: 1120 },
+  { id: "tablet", label: "Tablet", width: 768 },
+  { id: "mobile", label: "Mobile", width: 390 },
+] as const
+
+function previewFrameWidth(device: (typeof PREVIEW_FRAMES)[number]["id"] | "custom", custom: number) {
+  if (device === "custom") return Math.min(1600, Math.max(280, Math.round(custom) || 280))
+  return PREVIEW_FRAMES.find((frame) => frame.id === device)?.width ?? 1120
 }
 
 const FINISH_HELP: Record<WidgetConfig["finish"], string> = {

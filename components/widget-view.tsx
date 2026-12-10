@@ -120,12 +120,12 @@ export function WidgetView({
   const figure = "font-semibold tabular-nums leading-none"
   const figureSize = "clamp(0.875rem, 14cqw, 6rem)"
   const number = "text-[1em] font-semibold tabular-nums leading-none"
-  const nameClass = `${preview ? "mb-2" : "mb-1"} w-full min-w-0 max-w-full truncate text-center leading-tight`
+  const nameClass = "mb-1 w-full min-w-0 max-w-full truncate text-center leading-tight"
   const nameSize = nameFontSize(config.name)
   const frame: CSSProperties = {
-    width: preview ? "100%" : `${config.width}${config.widthUnit}`,
+    width: `${config.width}${config.widthUnit}`,
     maxWidth: "100%",
-    padding: preview ? "0.375rem 0.25rem" : `${config.pad}${config.padUnit}`,
+    padding: `${config.pad}${config.padUnit}`,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
