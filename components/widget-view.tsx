@@ -31,11 +31,13 @@ export function WidgetView({
   now,
   preview = false,
   freeNote = false,
+  attribution = true,
 }: {
   config: WidgetConfig
   now: number
   preview?: boolean
   freeNote?: boolean
+  attribution?: boolean
 }) {
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
   const href = safeHttpUrl(config.href)
@@ -151,9 +153,11 @@ export function WidgetView({
       ) : (
         body
       )}
-      <a href="https://countdownwidget.org" className="mt-1 block text-center text-[10px] leading-none no-underline opacity-60" style={{ color: config.digitColor }}>
-        countdownwidget.org
-      </a>
+      {attribution ? (
+        <a href="https://countdownwidget.org" className="mt-1 block text-center text-[10px] leading-none no-underline opacity-60" style={{ color: config.digitColor }}>
+          countdownwidget.org
+        </a>
+      ) : null}
       {freeNote ? (
         <p className="mt-2 max-w-sm px-4 text-center text-sm leading-5" style={{ color: config.digitColor }}>
           Your widget will contain a link to countdownwidget.org.

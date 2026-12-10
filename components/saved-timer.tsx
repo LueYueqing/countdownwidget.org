@@ -4,7 +4,15 @@ import { useEffect, useState } from "react"
 import { WidgetView } from "@/components/widget-view"
 import type { WidgetConfig } from "@/lib/widget"
 
-export function SavedTimer({ config, preview = false }: { config: WidgetConfig; preview?: boolean }) {
+export function SavedTimer({
+  config,
+  preview = false,
+  attribution = true,
+}: {
+  config: WidgetConfig
+  preview?: boolean
+  attribution?: boolean
+}) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -12,5 +20,5 @@ export function SavedTimer({ config, preview = false }: { config: WidgetConfig; 
     return () => window.clearInterval(timer)
   }, [])
 
-  return <WidgetView config={config} now={now} preview={preview} />
+  return <WidgetView config={config} now={now} preview={preview} attribution={attribution} />
 }
