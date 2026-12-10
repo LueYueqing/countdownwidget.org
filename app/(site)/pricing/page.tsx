@@ -75,9 +75,9 @@ function Plans({
           <CardContent className="grid gap-3">
             <p className="text-3xl font-semibold">$0</p>
             <ul className="space-y-1 text-sm text-muted-foreground">
-              <li>Unlimited counters and views</li>
-              <li>Script, iframe, and email link</li>
+              <li>Save and copy the script, iframe, and email link without an account</li>
               <li>The countdownwidget.org link stays on the embed</li>
+              <li>No view cap and no site allowlist</li>
             </ul>
             <Button className="w-full rounded-full" render={<Link href="/" />}>
               Make a countdown
@@ -91,9 +91,10 @@ function Plans({
           <CardContent className="grid gap-3">
             <p className="text-3xl font-semibold">$19</p>
             <ul className="space-y-1 text-sm text-muted-foreground">
-              <li>One payment, not a subscription</li>
-              <li>Removes the countdownwidget.org link on this account</li>
-              <li>A Stripe refund removes Lifetime</li>
+              <li>One payment of $19, not a subscription</li>
+              <li>Removes the countdownwidget.org link on timers saved to this account</li>
+              <li>Lets this account upload a background image</li>
+              <li>A Stripe refund removes Lifetime and brings the link back. Timers stay.</li>
             </ul>
             {lifetime ? (
               <Button className="w-full rounded-full" variant="secondary" render={<Link href="/billing-update" />}>
@@ -116,6 +117,48 @@ function Plans({
           </CardContent>
         </Card>
       </div>
+      <section className="mt-10 max-w-3xl space-y-3 text-sm leading-6 text-muted-foreground">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Is the countdown widget free?</h2>
+        <p>Making a timer, previewing it, and copying the script, iframe, or email link are free. The email is the fixed time plus a link. It does not run the live seconds. The free embed shows a small countdownwidget.org link.</p>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Do I need an account?</h2>
+        <p>No account is required to create a timer or copy its embed. An account is required to edit that timer later, to see it under My counters, to buy Lifetime, and to upload your own background image. A visitor can open a public timer with no account. A timer saved while logged out is stored, but you cannot edit it afterward. Copy the code before you close the page.</p>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Free vs Lifetime</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b text-foreground">
+                <th className="py-2 pr-4 font-medium"> </th>
+                <th className="py-2 pr-4 font-medium">Free</th>
+                <th className="py-2 font-medium">Lifetime</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b">
+                <th className="py-2 pr-4 font-medium text-foreground">Create and copy the embed</th>
+                <td className="py-2 pr-4">Yes, no account</td>
+                <td className="py-2">Yes</td>
+              </tr>
+              <tr className="border-b">
+                <th className="py-2 pr-4 font-medium text-foreground">Edit later and My counters</th>
+                <td className="py-2 pr-4">Free account</td>
+                <td className="py-2">Included</td>
+              </tr>
+              <tr className="border-b">
+                <th className="py-2 pr-4 font-medium text-foreground">countdownwidget.org link</th>
+                <td className="py-2 pr-4">Shown</td>
+                <td className="py-2">Removed on this account</td>
+              </tr>
+              <tr>
+                <th className="py-2 pr-4 font-medium text-foreground">Your own background image</th>
+                <td className="py-2 pr-4">No</td>
+                <td className="py-2">Yes, after you log in</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Limits</h2>
+        <p>There is no view cap and no list of allowed websites. My counters shows the 100 most recently updated timers on the account. A background image must be a JPEG, PNG, or WebP under 4 MB. There is no subscription to cancel. A Stripe refund removes Lifetime. The timers remain, and the site link returns on embeds for that account.</p>
+      </section>
     </>
   )
 }

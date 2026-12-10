@@ -9,7 +9,7 @@ export const toolCopy: Record<
     lede: "Set a date, preview the days, hours, minutes, and seconds, then copy the code.",
     paragraphs: [
       "This is a countdown timer for your website, and a countdown widget you embed on a page. Use it for a sale, a launch, or a holiday. The time zone is pinned, so visitors reach zero together.",
-      "Paste the script or iframe into WordPress, Wix, or Squarespace. You can copy the code before you create an account.",
+      "Paste the script or iframe into WordPress, Wix, or Squarespace. You can save and copy the code without an account. Editing that saved timer later requires the account that created it.",
     ],
     steps: [
       "Choose the date, time, and time zone.",

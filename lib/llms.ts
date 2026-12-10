@@ -4,7 +4,7 @@ const origin = "https://countdownwidget.org"
 
 const intro = `# Countdown Widget
 
-> Make a countdown timer for your website. Set the date, preview the days, hours, minutes, and seconds, then copy a script or an iframe. No account is required to make or embed a timer.
+> Make a countdown timer for your website. Set the date, preview the days, hours, minutes, and seconds, then copy a script or an iframe. Saving and copying the embed do not require an account. Editing that timer later, listing it under My counters, and buying Lifetime do.
 
 Countdown Widget is a countdown, count-up, clock, and ticker you embed on a page. The time zone is pinned, so visitors reach zero together. A made timer is shared by a letter code.`
 
