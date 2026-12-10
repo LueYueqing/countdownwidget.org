@@ -11,7 +11,7 @@ export async function makeCounter(config: WidgetConfig, publicId?: string): Prom
   const session = await currentSession()
   let made: MadeTimer | undefined
   try {
-    made = publicId ? await updateTimer(publicId, config) : await insertTimer(session?.id ?? null, config)
+    made = publicId ? (await updateTimer(publicId, config)) ?? undefined : await insertTimer(session?.id ?? null, config)
   } catch {
     return { error: "Could not save this timer. Try again." }
   }
