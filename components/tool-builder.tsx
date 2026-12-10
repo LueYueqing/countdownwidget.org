@@ -317,7 +317,7 @@ export function ToolBuilder({
   function chooseBackground(id: string) {
     const preset = BACKGROUNDS.find((item) => item.id === id)
     setConfig((current) => {
-      const next = { ...current, background: id, photo: null }
+      const next = { ...current, background: id, photo: null, transparent: false }
       const stillNeutral = current.digitColor === NEUTRAL.digitColor && current.nameColor === NEUTRAL.nameColor
       const stillLight = current.digitColor === "#fafafa"
       if (preset?.dark && stillNeutral) {
@@ -355,7 +355,7 @@ export function ToolBuilder({
       setImageError(response.status === 401 || response.status === 402 ? "A custom background image is included with Lifetime." : payload?.error || "Could not upload this image.")
       return
     }
-    patch({ photo: payload.photo, background: "none" })
+    patch({ photo: payload.photo, background: "none", transparent: false })
   }
 
   return (
@@ -745,23 +745,46 @@ export function ToolBuilder({
             <div className={panel}>
               <span className="text-sm font-medium">Background</span>
               <div className="grid grid-cols-2 gap-1.5">
-                {backgrounds.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => chooseBackground(item.id)}
-                    className={config.background === item.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
-                  >
-                    <span
-                      className="block h-8 rounded-md border"
-                      style={{
-                        backgroundColor: item.id === "none" ? config.backgroundColor : undefined,
-                        backgroundImage: item.image,
-                      }}
-                    />
-                    <span className="mt-1 block text-xs">{item.label}</span>
-                  </button>
-                ))}
+                {backgrounds.flatMap((item) => {
+                  const selected = !config.transparent && config.background === item.id
+                  const tile = (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => chooseBackground(item.id)}
+                      className={selected ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
+                    >
+                      <span
+                        className="block h-8 rounded-md border"
+                        style={{
+                          backgroundColor: item.id === "none" ? config.backgroundColor : undefined,
+                          backgroundImage: item.image,
+                        }}
+                      />
+                      <span className="mt-1 block text-xs">{item.label}</span>
+                    </button>
+                  )
+                  if (item.id !== "none") return [tile]
+                  return [
+                    tile,
+                    <button
+                      key="transparent"
+                      type="button"
+                      onClick={() => patch({ transparent: true, background: "none", photo: null })}
+                      className={config.transparent ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
+                    >
+                      <span
+                        className="block h-8 rounded-md border"
+                        style={{
+                          backgroundColor: "#ffffff",
+                          backgroundImage: "repeating-conic-gradient(#d4d4d4 0% 25%, #ffffff 0% 50%)",
+                          backgroundSize: "10px 10px",
+                        }}
+                      />
+                      <span className="mt-1 block text-xs">Transparent</span>
+                    </button>,
+                  ]
+                })}
               </div>
               {lifetime ? (
                 <label className="flex h-9 cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm">
@@ -793,11 +816,7 @@ export function ToolBuilder({
                 </button>
               ) : null}
               {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
-              <label className="flex items-center gap-2 text-sm">
-                <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
-                Transparent background color
-              </label>
-              <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+              {config.transparent ? null : <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />}
             </div>
             <div className={panel}>
               <span className="text-sm font-medium">Colors</span>
