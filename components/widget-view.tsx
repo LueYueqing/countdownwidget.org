@@ -67,13 +67,13 @@ function pad(value: number): string {
   return String(value).padStart(2, "0")
 }
 
-const unitLabelSize = "clamp(0.55rem, 0.36em, 2.25rem)"
+const unitLabelSize = "clamp(0.5rem, 0.26em, 1.25rem)"
 
 function BoxLabel({ beside, label }: { beside: boolean; label: string }) {
   return (
     <div
-      className={beside ? "shrink-0 whitespace-nowrap tracking-wide uppercase opacity-70" : "mt-[0.15em] max-w-full truncate text-center tracking-wide uppercase opacity-70"}
-      style={{ fontSize: unitLabelSize, lineHeight: 1 }}
+      className={beside ? "min-w-0 truncate tracking-wide uppercase opacity-70" : "mt-[0.15em] max-w-full truncate text-center tracking-wide uppercase opacity-70"}
+      style={{ fontSize: beside ? "clamp(0.55rem, 0.42em, 1.35rem)" : unitLabelSize, lineHeight: 1 }}
     >
       {label}
     </div>
@@ -81,12 +81,14 @@ function BoxLabel({ beside, label }: { beside: boolean; label: string }) {
 }
 
 function unitFontSize(count: number, stacked: boolean, beside = false): string {
+  const n = Math.max(count, 1)
+  if (stacked) return "clamp(1.15rem, 32cqw, 8rem)"
   if (beside) {
-    const em = stacked ? 8 : Math.max(count, 1) * 3.7 + Math.max(count - 1, 0) * 0.45
-    return `clamp(0.7rem, ${(88 / em).toFixed(2)}cqw, 4.5rem)`
+    const em = n * 3.05 + Math.max(n - 1, 0) * 0.35
+    return `clamp(0.8rem, ${(94 / em).toFixed(2)}cqw, 4.5rem)`
   }
-  const em = stacked ? 2.6 : Math.max(count, 1) * 1.85 + Math.max(count - 1, 0) * 0.5
-  return `clamp(0.7rem, ${(82 / em).toFixed(2)}cqw, 12rem)`
+  const em = n * 1.45 + Math.max(n - 1, 0) * 0.35
+  return `clamp(0.85rem, ${(96 / em).toFixed(2)}cqw, 8rem)`
 }
 
 function nameFontSize(name: string): string {
@@ -228,7 +230,7 @@ export function WidgetView({
           </div>
         ) : null}
         <div
-          className={stacked ? "flex w-full flex-col items-center gap-[0.45em]" : beside ? "flex w-full flex-wrap items-center justify-center gap-[0.4em]" : "flex w-full items-stretch justify-center gap-[0.4em]"}
+          className={stacked ? "flex w-full flex-col items-stretch gap-[0.35em]" : "flex w-full min-w-0 flex-nowrap items-stretch gap-[0.35em]"}
           style={{ fontSize: unitFontSize(parts.length, stacked, beside) }}
         >
           {parts.map((part) => (
@@ -236,12 +238,12 @@ export function WidgetView({
               key={part.key}
               className={
                 beside
-                  ? "flex w-max max-w-full flex-wrap items-baseline justify-center gap-x-[0.35em] gap-y-[0.15em] px-[0.5em] py-[0.5em]"
-                  : "flex min-w-0 flex-col items-center justify-center px-[0.15em] py-[0.38em]"
+                  ? "flex min-w-0 flex-wrap items-baseline justify-center gap-x-[0.3em] gap-y-[0.1em] px-[0.35em] py-[0.4em]"
+                  : "flex min-w-0 flex-col items-center justify-center px-[0.12em] py-[0.3em]"
               }
               style={{
-                flex: beside || stacked ? "0 0 auto" : "1 1 0",
-                width: stacked ? (round || beside ? "auto" : "100%") : undefined,
+                flex: stacked ? "0 0 auto" : "1 1 0%",
+                width: stacked ? "100%" : undefined,
                 aspectRatio: round ? "1" : undefined,
                 backgroundColor: ring ? "transparent" : fill,
                 color: ink,
@@ -264,7 +266,7 @@ export function WidgetView({
     const line = parts.map((part) => `${part.value} ${unitLabel(config, part.key, part.value)}`).join(" ")
     if (config.skin === "text") {
       body = (
-        <p className="w-full min-w-0 text-center leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(1rem, 4.5cqw, 1.75rem)" }}>
+        <p className="w-full min-w-0 text-center leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(1rem, 4.6cqw, 3.25rem)" }}>
           {config.showName ? <span style={{ color: config.nameColor }}>{config.name} </span> : null}
           {line}
         </p>
@@ -277,7 +279,7 @@ export function WidgetView({
               {config.name}
             </div>
           ) : null}
-          <div className="ml-auto min-w-0 text-right leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(0.95rem, 4cqw, 1.6rem)" }}>
+          <div className="ml-auto min-w-0 text-right leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(1rem, 4.4cqw, 2.75rem)" }}>
             {line}
           </div>
         </div>
@@ -293,19 +295,20 @@ export function WidgetView({
           </div>
         ) : null}
         <div
-          className={config.skin === "horizontal" || config.layout !== "col" ? "flex w-full min-w-0 flex-nowrap items-start justify-evenly" : "flex w-full flex-col items-center gap-[0.35em]"}
+          className={config.skin === "horizontal" || config.layout !== "col" ? "flex w-full min-w-0 flex-nowrap items-start justify-between" : "flex w-full flex-col items-stretch gap-[0.35em]"}
           style={{ fontSize: unitFontSize(parts.length, config.skin !== "horizontal" && config.layout === "col") }}
         >
           {parts.map((part, index) => {
             const last = index === parts.length - 1
+            const row = config.skin === "horizontal" || config.layout !== "col"
             return (
               <Fragment key={part.key}>
-                {config.skin !== "horizontal" && config.layout === "col" ? null : index > 0 ? (
-                  <div className={number} style={{ color: config.digitColor }} aria-hidden="true">
+                {row && index > 0 ? (
+                  <div className={`${number} shrink-0`} style={{ color: config.digitColor }} aria-hidden="true">
                     :
                   </div>
                 ) : null}
-                <div className="min-w-0 max-w-[1.85em] text-center">
+                <div className={row ? "min-w-0 flex-1 text-center" : "w-full min-w-0 text-center"}>
                   <div className={number} style={{ color: last ? config.lastColor : config.digitColor }}>
                     {pad(part.value)}
                   </div>
