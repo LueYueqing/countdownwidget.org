@@ -103,7 +103,12 @@ export function WidgetView({
   attribution?: boolean
   attributionHref?: string
 }) {
-  const boxed = config.skin !== "classic" && (config.kind === "countdown" || config.kind === "countup")
+  const boxed =
+    config.skin !== "classic" &&
+    config.skin !== "horizontal" &&
+    config.skin !== "text" &&
+    config.skin !== "banner" &&
+    (config.kind === "countdown" || config.kind === "countup")
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
   const photo = photoSources(config.photo)
   const href = safeHttpUrl(config.href)
@@ -224,6 +229,30 @@ export function WidgetView({
         </div>
       </div>
     )
+  } else if ((config.skin === "text" || config.skin === "banner") && (config.kind === "countdown" || config.kind === "countup")) {
+    const parts = splitUnits(config, now)
+    const line = parts.map((part) => `${part.value} ${unitLabel(config, part.key, part.value)}`).join(" ")
+    if (config.skin === "text") {
+      body = (
+        <p className="w-full min-w-0 text-center leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(1rem, 4.5cqw, 1.75rem)" }}>
+          {config.showName ? <span style={{ color: config.nameColor }}>{config.name} </span> : null}
+          {line}
+        </p>
+      )
+    } else {
+      body = (
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          {config.showName ? (
+            <div className="min-w-0 truncate text-left font-semibold" style={{ color: config.nameColor, fontSize: nameSize }}>
+              {config.name}
+            </div>
+          ) : null}
+          <div className="ml-auto min-w-0 text-right leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(0.95rem, 4cqw, 1.6rem)" }}>
+            {line}
+          </div>
+        </div>
+      )
+    }
   } else {
     const parts = splitUnits(config, now)
     body = (
@@ -234,14 +263,14 @@ export function WidgetView({
           </div>
         ) : null}
         <div
-          className={config.layout === "col" ? "flex w-full flex-col items-center gap-[0.35em]" : "flex w-full flex-nowrap items-start justify-evenly"}
-          style={{ fontSize: unitFontSize(parts.length, config.layout === "col") }}
+          className={config.skin === "horizontal" || config.layout !== "col" ? "flex w-full min-w-0 flex-nowrap items-start justify-evenly" : "flex w-full flex-col items-center gap-[0.35em]"}
+          style={{ fontSize: unitFontSize(parts.length, config.skin !== "horizontal" && config.layout === "col") }}
         >
           {parts.map((part, index) => {
             const last = index === parts.length - 1
             return (
               <Fragment key={part.key}>
-                {config.layout !== "col" && index > 0 ? (
+                {config.skin !== "horizontal" && config.layout === "col" ? null : index > 0 ? (
                   <div className={number} style={{ color: config.digitColor }} aria-hidden="true">
                     :
                   </div>

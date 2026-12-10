@@ -61,7 +61,16 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function SkinMark({ id }: { id: SkinId }) {
-  if (id === "classic") return <span className="flex h-8 items-center text-sm font-semibold tracking-tight">12:05</span>
+  if (id === "classic" || id === "horizontal") return <span className="flex h-8 items-center text-sm font-semibold tracking-tight">12:05</span>
+  if (id === "text") return <span className="flex h-8 items-center text-xs leading-tight">12 days 4 hours</span>
+  if (id === "banner") {
+    return (
+      <span className="flex h-8 w-full items-center justify-between gap-2 text-xs font-semibold">
+        <span className="truncate">Sale</span>
+        <span>12:05</span>
+      </span>
+    )
+  }
   if (id === "rings") {
     return (
       <span className="flex h-8 items-end gap-1">

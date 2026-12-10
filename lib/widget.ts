@@ -24,12 +24,15 @@ export type UnitKey = "years" | "months" | "days" | "hours" | "minutes" | "secon
 
 export const UNIT_KEYS: UnitKey[] = ["years", "months", "days", "hours", "minutes", "seconds"]
 export type FontId = "system" | "serif" | "mono" | "rounded"
-const SKIN_IDS = ["classic", "cards", "tabs", "circles", "outline", "rings"] as const
+const SKIN_IDS = ["classic", "cards", "horizontal", "text", "banner", "tabs", "circles", "outline", "rings"] as const
 export type SkinId = (typeof SKIN_IDS)[number]
 
 export const SKINS: { id: SkinId; label: string }[] = [
-  { id: "classic", label: "Classic" },
-  { id: "cards", label: "Cards" },
+  { id: "classic", label: "Minimal" },
+  { id: "cards", label: "Blocks" },
+  { id: "horizontal", label: "Horizontal" },
+  { id: "text", label: "Text" },
+  { id: "banner", label: "Banner" },
   { id: "tabs", label: "Tabs" },
   { id: "circles", label: "Circles" },
   { id: "outline", label: "Outline" },
