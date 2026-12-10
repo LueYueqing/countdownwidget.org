@@ -2,7 +2,7 @@ import Link from "next/link"
 
 const links = [
   ["Help", "/info/help"],
-  ["FAQ", "/info/faq"],
+  ["FAQ", "/faq"],
   ["Contact", "/info/contact"],
   ["API", "/api"],
   ["Terms", "/info/tos"],

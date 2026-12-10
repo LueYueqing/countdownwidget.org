@@ -62,6 +62,12 @@ export default function Page() {
         <li>An old page is cached. Reload without cache, or wait for the host cache to expire.</li>
         <li>On a phone, the timer stays inside the column. Hide a unit in More settings if the numbers feel tight.</li>
       </ul>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        Longer checks are on the{" "}
+        <Link href="/info/help/troubleshooting" className="text-foreground underline underline-offset-4">troubleshooting page</Link>.
+        The pinned time zone is explained on the{" "}
+        <Link href="/info/help/time-zones" className="text-foreground underline underline-offset-4">time zone page</Link>.
+      </p>
       <div className="mt-8">
         <PlatformMarks align="start" items={builders.map((guide) => ({ id: guide.id, title: guide.title }))} />
       </div>

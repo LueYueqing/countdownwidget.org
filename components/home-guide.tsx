@@ -78,7 +78,7 @@ export function HomeGuide() {
           </div>
           <div>
             <dt className="font-medium text-foreground">Can the email show a live countdown?</dt>
-            <dd>No. The email shows the fixed time and a link to the live timer. More answers are on the <Link href="/info/faq" className="text-foreground underline underline-offset-4">FAQ</Link>.</dd>
+            <dd>No. The email shows the fixed time and a link to the live timer. More answers are on the <Link href="/faq" className="text-foreground underline underline-offset-4">FAQ</Link>.</dd>
           </div>
         </dl>
       </section>

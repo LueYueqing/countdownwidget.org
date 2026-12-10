@@ -9,6 +9,7 @@ const pages = new Set([
   "stopwatch",
   "timer",
   "pricing",
+  "faq",
   "my",
   "api",
   "billing-update",
