@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { helpGuide, helpGuides, platformIcon, type HelpGuide } from "@/lib/help-guides"
@@ -13,11 +14,27 @@ export async function generateMetadata({ params }: { params: Promise<{ platform:
   return { title: guide.heading, description: guide.description }
 }
 
-export default async function Page({ params }: { params: Promise<{ platform: string }> }) {
+export default function Page({ params }: { params: Promise<{ platform: string }> }) {
+  return (
+    <Suspense fallback={<GuideFallback />}>
+      <Guide params={params} />
+    </Suspense>
+  )
+}
+
+async function Guide({ params }: { params: Promise<{ platform: string }> }) {
   const { platform } = await params
   const guide = helpGuide(platform)
   if (!guide) notFound()
   return <GuideArticle guide={guide} />
+}
+
+function GuideFallback() {
+  return (
+    <article className="mx-auto w-full max-w-2xl px-6 py-8">
+      <p className="text-sm text-muted-foreground">Loading the guide.</p>
+    </article>
+  )
 }
 
 function GuideArticle({ guide }: { guide: HelpGuide }) {
