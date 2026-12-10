@@ -158,6 +158,7 @@ function Plans({
         </div>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Limits</h2>
         <p>There is no view cap and no list of allowed websites. My counters shows the 100 most recently updated timers on the account. A background image must be a JPEG, PNG, or WebP under 4 MB. There is no subscription to cancel. A Stripe refund removes Lifetime. The timers remain, and the site link returns on embeds for that account.</p>
+        <p>There is no monthly or yearly Pro plan. Repeat countdowns, buttons, the layouts, looks saved in this browser, and the view and click totals stay available without Lifetime. Lifetime does not unlock those. It removes the site link and allows your own background image. Email does not include an animated countdown, and there is no server API.</p>
       </section>
     </>
   )
