@@ -124,7 +124,23 @@ export function ToolBuilder({
   lifetime?: boolean
 }) {
   use(browser("The builder reads the share link and this browser's time zone."))
-  const [config, setConfig] = useState(() => initial ?? configFromSearch(window.location.search, kind))
+  const [config, setConfig] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    const fromSearch = configFromSearch(window.location.search, kind)
+    const hasSetup = ["date", "time", "tz", "name"].some((key) => params.has(key))
+    if (!hasSetup) {
+      try {
+        const raw = sessionStorage.getItem(`cw-draft:${kind}:${editId ?? "new"}`)
+        if (raw) {
+          const draft = JSON.parse(raw) as WidgetConfig
+          if (draft?.kind === kind) return draft
+        }
+      } catch {
+        // A broken draft falls through to the saved timer or the default example.
+      }
+    }
+    return initial ?? fromSearch
+  })
   const [now, setNow] = useState(() => Date.now())
   const [method, setMethod] = useState("script")
   const [copied, setCopied] = useState("")
@@ -142,6 +158,14 @@ export function ToolBuilder({
     const timer = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(timer)
   }, [])
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(`cw-draft:${kind}:${editId ?? "new"}`, JSON.stringify(config))
+    } catch {
+      // The preview still works when this browser refuses storage.
+    }
+  }, [config, kind, editId])
 
   useEffect(() => {
     if (kind !== "countdown") return
@@ -311,7 +335,7 @@ export function ToolBuilder({
       <div className="grid lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]">
         <Card size="sm" className="order-2 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:order-1 lg:border-r">
           <CardHeader>
-            <CardTitle>Settings</CardTitle>
+            <CardTitle>Time and name</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2.5">
             {kind !== "clock" ? (
@@ -416,6 +440,9 @@ export function ToolBuilder({
               <Switch checked={config.showName} onCheckedChange={(checked) => patch({ showName: checked })} />
               Show name
             </label>
+            <details className="grid gap-2.5 rounded-lg border px-3 py-2">
+              <summary className="cursor-pointer text-sm font-medium">More settings</summary>
+              <div className="grid gap-2.5 pt-2">
             <Field label="Font">
               <select className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm" value={config.font} onChange={(event) => patch({ font: event.target.value as WidgetConfig["font"] })}>
                 <option value="system">System</option>
@@ -491,17 +518,22 @@ export function ToolBuilder({
               <SizeField label="Height" amount={config.height} unit={config.heightUnit} onAmount={(height) => patch({ height })} onUnit={(heightUnit) => patch({ heightUnit })} />
               <SizeField label="Padding" amount={config.pad} unit={config.padUnit} onAmount={(pad) => patch({ pad })} onUnit={(padUnit) => patch({ padUnit })} />
             </div>
+              </div>
+            </details>
           </CardContent>
         </Card>
 
         <div className="order-1 lg:order-2">
           <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
+            <p className="px-6 pt-4 text-sm font-medium">Preview</p>
             <WidgetView preview freeNote={!lifetime} attribution={!lifetime} config={config} now={now} />
             <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
             <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
             </Button>
-            {makeError ? <p className="text-sm text-destructive">{makeError}</p> : null}
+            <p className="max-w-sm text-center text-sm text-muted-foreground">
+              This preview matches the settings. The button saves the timer. Copy the script or iframe after it is saved. Nothing is stored before that. This browser keeps the draft if you refresh.
+            </p>
             <button
               type="button"
               className="text-sm text-muted-foreground underline-offset-4 hover:underline"
@@ -509,6 +541,11 @@ export function ToolBuilder({
                 setConfig(createConfig(kind))
                 setMade(null)
                 setMakeError("")
+                try {
+                  sessionStorage.removeItem(`cw-draft:${kind}:${editId ?? "new"}`)
+                } catch {
+                  // Reset still replaces the form when storage is blocked.
+                }
               }}
             >
               Reset
@@ -520,7 +557,7 @@ export function ToolBuilder({
 
         <Card size="sm" className="order-3 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:border-l">
           <CardHeader>
-            <CardTitle>{kind === "countdown" || kind === "countup" ? "Style" : "Background"}</CardTitle>
+            <CardTitle>{kind === "countdown" || kind === "countup" ? "Appearance" : "Background"}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2.5">
             {kind === "countdown" || kind === "countup" ? (
@@ -707,7 +744,7 @@ export function ToolBuilder({
                 </TabsContent>
               </Tabs>
               <p className="text-sm text-muted-foreground">
-                The script only stores this timer&apos;s code. Style, colors, and size load from that code, so a later save updates sites that already have this code.
+                Saving is already done. Choose Script, iframe, or Email, then copy. The code matches the preview you saved. The script only stores this timer&apos;s code, so a later save updates sites that already have it.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => copy(code, "code")}>
