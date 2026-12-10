@@ -53,6 +53,7 @@ export type WidgetConfig = {
   lastColor: string
   borderColor: string
   borderWidth: number
+  radius: number
   hour12: boolean
   showDate: boolean
   tickerValue: number
@@ -142,6 +143,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     ...NEUTRAL,
     transparent: false,
     borderWidth: 0,
+    radius: 16,
     hour12: true,
     showDate: true,
     tickerValue: 0,
@@ -262,6 +264,7 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     lastColor: hex(str(raw.lastColor), base.lastColor),
     borderColor: hex(str(raw.borderColor), base.borderColor),
     borderWidth: num(numberText(raw.borderWidth), 0, 0, 40),
+    radius: num(numberText(raw.radius), base.radius, 0, 48),
     hour12: flag(raw.hour12, true),
     showDate: flag(raw.showDate, true),
     tickerValue: num(numberText(raw.tickerValue), 0, -1e12, 1e12),
@@ -325,6 +328,7 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     lastColor: hex(param(sp, "lc"), base.lastColor),
     borderColor: hex(param(sp, "brc"), base.borderColor),
     borderWidth: num(param(sp, "bw"), 0, 0, 40),
+    radius: num(param(sp, "rad"), base.radius, 0, 48),
     hour12: bool(param(sp, "h12"), true),
     showDate: bool(param(sp, "showdate"), true),
     tickerValue: num(param(sp, "value"), 0, -1e12, 1e12),
@@ -385,6 +389,7 @@ export function configToSearch(config: WidgetConfig, embed = false): string {
   setIf(sp, "lc", config.lastColor, NEUTRAL.lastColor)
   setIf(sp, "brc", config.borderColor, NEUTRAL.borderColor)
   if (config.borderWidth) sp.set("bw", String(config.borderWidth))
+  setIf(sp, "rad", String(config.radius), "16")
   setIf(sp, "h12", config.hour12 ? "1" : "0", "1")
   setIf(sp, "showdate", config.showDate ? "1" : "0", "1")
   if (config.tickerValue) sp.set("value", String(config.tickerValue))

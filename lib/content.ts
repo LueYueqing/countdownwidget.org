@@ -99,6 +99,7 @@ export const apiRows: { name: string; meaning: string }[] = [
   { name: "bg", meaning: "Background preset id, or none." },
   { name: "bc, nc, dc, lc, brc", meaning: "Background, name, digit, last unit, and border colors as #rrggbb." },
   { name: "bw", meaning: "Border width in pixels." },
+  { name: "rad", meaning: "Corner radius in pixels. 0 is square." },
   { name: "tr", meaning: "1 for a transparent background color." },
   { name: "href", meaning: "Optional http or https link when the timer is clicked." },
   { name: "h12, showdate", meaning: "Clock only. 1 or 0." },

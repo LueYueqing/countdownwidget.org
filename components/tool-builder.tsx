@@ -496,6 +496,18 @@ export function ToolBuilder({
               <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
               Transparent background color
             </label>
+            <Choice
+              label="Corners"
+              value={String(config.radius)}
+              current={String(config.radius)}
+              onChange={(radius) => patch({ radius: Number(radius) })}
+              options={[
+                { value: "0", label: "Square" },
+                { value: "8", label: "Small" },
+                { value: "16", label: "Medium" },
+                { value: "32", label: "Large" },
+              ]}
+            />
             <div className="grid grid-cols-2 gap-2">
               <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
               {kind === "clock" ? (
