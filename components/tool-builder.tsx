@@ -107,6 +107,7 @@ export function ToolBuilder({
   const [makeError, setMakeError] = useState("")
   const [zoneQuery, setZoneQuery] = useState("")
   const [langQuery, setLangQuery] = useState("")
+  const [imageNotice, setImageNotice] = useState(false)
   const [editLabels, setEditLabels] = useState(false)
 
   useEffect(() => {
@@ -228,6 +229,7 @@ export function ToolBuilder({
   }, [made])
 
   function chooseBackground(id: string) {
+    setImageNotice(false)
     const preset = BACKGROUNDS.find((item) => item.id === id)
     setConfig((current) => {
       const next = { ...current, background: id }
@@ -492,6 +494,13 @@ export function ToolBuilder({
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => setImageNotice(true)}
+              className="flex h-9 items-center justify-center rounded-lg border border-dashed text-sm"
+            >
+              Upload image
+            </button>
             <label className="flex items-center gap-2 text-sm">
               <Switch checked={config.transparent} onCheckedChange={(checked) => patch({ transparent: checked })} />
               Transparent background color
@@ -536,6 +545,25 @@ export function ToolBuilder({
           </CardContent>
         </Card>
       </div>
+
+      {imageNotice ? (
+        <div className="px-6">
+          <Card>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                {lifetime
+                  ? "Custom background images are not available yet."
+                  : "A custom background image is included with Lifetime. Upgrade to upload one."}
+              </p>
+              {lifetime ? null : (
+                <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
+                  View pricing
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
 
       {premium && !lifetime ? (
         <div className="px-6">
