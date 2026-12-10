@@ -184,6 +184,7 @@ export function ToolBuilder({
   const [zoneQuery, setZoneQuery] = useState("")
   const [langQuery, setLangQuery] = useState("")
   const [imageNotice, setImageNotice] = useState(false)
+  const [imagePinned, setImagePinned] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [imageError, setImageError] = useState("")
   const [editLabels, setEditLabels] = useState(false)
@@ -333,6 +334,7 @@ export function ToolBuilder({
 
   function chooseBackground(id: string) {
     setImageNotice(false)
+    setImagePinned(false)
     const preset = BACKGROUNDS.find((item) => item.id === id)
     setConfig((current) => {
       const next = { ...current, background: id, photo: null }
@@ -787,7 +789,7 @@ export function ToolBuilder({
             </div>
             {lifetime ? (
               <label className="flex h-9 cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm">
-                {uploading ? "Uploading…" : config.photo ? "Replace image" : "Upload image"}
+                {uploading ? "Uploading…" : config.photo ? "Replace background image" : "Upload background image"}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/gif"
@@ -801,17 +803,36 @@ export function ToolBuilder({
                 />
               </label>
             ) : (
-              <button
-                type="button"
-                onClick={() => setImageNotice(true)}
-                className="flex h-9 items-center justify-center rounded-lg border border-dashed text-sm"
+              <div
+                className="grid gap-2"
+                onMouseEnter={() => setImageNotice(true)}
+                onMouseLeave={() => setImageNotice(false)}
+                onFocus={() => setImageNotice(true)}
+                onBlur={(event) => {
+                  const next = event.relatedTarget
+                  if (!(next instanceof Node) || !event.currentTarget.contains(next)) setImageNotice(false)
+                }}
               >
-                Upload image
-              </button>
+                {imageNotice || imagePinned ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
+                    <p className="text-xs leading-5 text-muted-foreground">A custom background image is included with Lifetime.</p>
+                    <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
+                      View pricing
+                    </Button>
+                  </div>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setImagePinned(true)}
+                  className="flex h-9 items-center justify-center rounded-lg border border-dashed text-sm"
+                >
+                  Upload background image
+                </button>
+              </div>
             )}
             {config.photo ? (
               <button type="button" className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => patch({ photo: null })}>
-                Remove image
+                Remove background image
               </button>
             ) : null}
             {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
@@ -861,21 +882,6 @@ export function ToolBuilder({
           </CardContent>
         </Card>
       </div>
-
-      {imageNotice ? (
-        <div className="px-6">
-          <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">
-                A custom background image is included with Lifetime. Upgrade to upload one.
-              </p>
-              <Button variant="outline" className="rounded-full" render={<Link href="/pricing" />}>
-                View pricing
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      ) : null}
 
       {premium && !lifetime ? (
         <div className="px-6">
