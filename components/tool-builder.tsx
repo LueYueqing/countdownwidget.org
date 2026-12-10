@@ -367,6 +367,9 @@ export function ToolBuilder({
             <Field label="Click-through link">
               <Input className={field} type="url" placeholder="https://" value={config.href} onChange={(event) => patch({ href: event.target.value })} />
             </Field>
+            <Field label="Button text">
+              <Input className={field} placeholder="Buy now" value={config.button} onChange={(event) => patch({ button: event.target.value })} />
+            </Field>
             {kind === "countdown" || kind === "countup" ? (
               <>
                 <div className="grid gap-1.5">

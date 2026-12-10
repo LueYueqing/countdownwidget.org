@@ -17,6 +17,15 @@ const FONTS: Record<WidgetConfig["font"], string> = {
   rounded: "ui-rounded, 'Segoe UI', sans-serif",
 }
 
+function buttonInk(hexColor: string): string {
+  const value = Number.parseInt(hexColor.slice(1), 16)
+  if (!Number.isFinite(value)) return "#ffffff"
+  const red = (value >> 16) & 255
+  const green = (value >> 8) & 255
+  const blue = value & 255
+  return (red * 299 + green * 587 + blue * 114) / 1000 > 160 ? "#171717" : "#ffffff"
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, "0")
 }
@@ -166,6 +175,22 @@ export function WidgetView({
       ) : (
         body
       )}
+      {href && config.button ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="max-w-full truncate rounded-full px-[1.15em] py-[0.5em] text-center font-semibold leading-none no-underline"
+          style={{
+            backgroundColor: config.lastColor,
+            color: buttonInk(config.lastColor),
+            fontSize: "clamp(0.75rem, 4.2cqw, 1.05rem)",
+            marginTop: "clamp(0.5rem, 2.5cqw, 1.25rem)",
+          }}
+        >
+          {config.button}
+        </a>
+      ) : null}
       {attribution ? (
         <a
           href="https://countdownwidget.org"

@@ -35,6 +35,7 @@ export type WidgetConfig = {
   repeatEvery: RepeatEvery
   font: FontId
   href: string
+  button: string
   units: Record<UnitKey, boolean>
   labels: Record<UnitKey, string>
   lang: string
@@ -129,6 +130,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     repeatEvery: "year",
     font: "system",
     href: "",
+    button: "",
     units: { years: false, months: false, days: true, hours: true, minutes: true, seconds: true },
     labels: defaultLabels(lang),
     lang,
@@ -232,6 +234,7 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     repeatEvery: oneOf(str(raw.repeatEvery), ["day", "week", "month", "year"] as const, base.repeatEvery),
     font: oneOf(str(raw.font), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: (typeof raw.href === "string" ? raw.href : "").trim().slice(0, 500),
+    button: shortText(raw.button, "", 40),
     units: {
       years: flag(units.years, false),
       months: flag(units.months, false),
@@ -296,6 +299,7 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     repeatEvery: oneOf(param(sp, "every"), ["day", "week", "month", "year"] as const, base.repeatEvery),
     font: oneOf(param(sp, "font"), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: param(sp, "href") ?? "",
+    button: (param(sp, "btn") ?? "").trim().slice(0, 40),
     units: {
       years: bool(param(sp, "uy"), false),
       months: bool(param(sp, "umo"), false),
@@ -360,6 +364,7 @@ export function configToSearch(config: WidgetConfig, embed = false): string {
   setIf(sp, "every", config.repeatEvery, fresh.repeatEvery)
   setIf(sp, "font", config.font, fresh.font)
   if (config.href) sp.set("href", config.href)
+  if (config.button) sp.set("btn", config.button)
   if (config.units.years) sp.set("uy", "1")
   if (config.units.months) sp.set("umo", "1")
   if (!config.units.days) sp.set("ud", "0")
