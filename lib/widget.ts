@@ -525,7 +525,10 @@ export function activityIframe(origin: string, id: string): string {
 }
 
 export function activityEmail(config: WidgetConfig, shareUrl: string): string {
-  return `<p><strong>${escapeAttr(config.name)}</strong></p>\n<p><a href="${escapeAttr(shareUrl)}">Open the live timer</a></p>\n<p>Email cannot run the live seconds. The link opens the timer on the web.</p>`
+  const when = formatWhen(zonedToUtc(config.date, config.time, config.timezone), config.timezone)
+  const title =
+    config.kind === "countup" ? "Counting since" : config.kind === "clock" ? "Clock" : config.kind === "ticker" ? "Ticker from" : "Ends"
+  return `<p><strong>${escapeAttr(config.name)}</strong></p>\n<p>${escapeAttr(title)} ${escapeAttr(when)} (${escapeAttr(config.timezone)}).</p>\n<p><a href="${escapeAttr(shareUrl)}">Open the live timer</a></p>\n<p>Email cannot run the live seconds or show an animated countdown. The time above is the fixed moment, and the link opens the live timer.</p>`
 }
 
 export function emailEmbed(config: WidgetConfig, shareUrl: string): string {

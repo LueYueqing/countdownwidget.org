@@ -909,6 +909,11 @@ export function ToolBuilder({
                   <TabsTrigger value="iframe">iframe</TabsTrigger>
                   <TabsTrigger value="email">Email</TabsTrigger>
                 </TabsList>
+                {method === "email" ? (
+                  <p className="pt-3 text-xs leading-5 text-muted-foreground">
+                    This is not the web embed. Mail apps do not run the live countdown, and this message does not include an animated image. It shows the fixed time and a link to the live timer.
+                  </p>
+                ) : null}
                 {method === "script" ? (
                   <div className="grid gap-2 pt-3">
                     <div className="flex flex-wrap gap-1.5">
