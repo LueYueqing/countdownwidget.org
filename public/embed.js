@@ -7,7 +7,16 @@
     origin = "https://countdownwidget.org"
   }
 
+  function hideFallbackText() {
+    if (document.getElementById("countdownwidget-hide")) return
+    var style = document.createElement("style")
+    style.id = "countdownwidget-hide"
+    style.textContent = ".countdownwidget{overflow:hidden!important;color:transparent!important;font-size:0!important;line-height:0!important;text-decoration:none!important}"
+    ;(document.head || document.documentElement).appendChild(style)
+  }
+
   function boot() {
+    hideFallbackText()
     var nodes = document.querySelectorAll(".countdownwidget")
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i]

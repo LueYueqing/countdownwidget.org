@@ -446,10 +446,11 @@ export function timerPath(kind: BuilderKind, id: string): string {
 }
 
 function embedBoxStyle(config: WidgetConfig): string {
+  const hidden = "overflow:hidden; color:transparent; font-size:0; line-height:0; text-decoration:none;"
   if (config.heightUnit === "%") {
-    return `display:block; left:0; width:100%; height:0; position:relative; padding-bottom:${config.height}%; margin:0 auto;`
+    return `display:block; left:0; width:100%; height:0; position:relative; padding-bottom:${config.height}%; margin:0 auto; ${hidden}`
   }
-  return `display:block; left:0; width:100%; height:${config.height}px; position:relative; margin:0 auto;`
+  return `display:block; left:0; width:100%; height:${config.height}px; position:relative; margin:0 auto; ${hidden}`
 }
 
 export function activityScript(origin: string, config: WidgetConfig, id: string, path: string): string {
