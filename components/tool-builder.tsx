@@ -254,23 +254,6 @@ export function ToolBuilder({
     setConfig((current) => ({ ...current, ...partial }))
   }
 
-  function restoreAppearance() {
-    patch({
-      skin: "classic",
-      font: "system",
-      background: "none",
-      photo: null,
-      transparent: false,
-      backgroundColor: NEUTRAL.backgroundColor,
-      nameColor: NEUTRAL.nameColor,
-      digitColor: NEUTRAL.digitColor,
-      lastColor: NEUTRAL.lastColor,
-      borderColor: NEUTRAL.borderColor,
-      borderWidth: 0,
-      radius: 16,
-    })
-  }
-
   const languages = useMemo(() => {
     const query = langQuery.trim().toLowerCase()
     const filtered = query
@@ -743,9 +726,6 @@ export function ToolBuilder({
                       </button>
                     ))}
                   </div>
-                  <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
-                    Restore default appearance
-                  </button>
                 </div>
                 <Choice
                   label="Layout"
