@@ -509,12 +509,9 @@ export function timerPath(kind: BuilderKind, id: string): string {
   return `/${segment}/${id}`
 }
 
-export type EmbedPlace = "inline" | "top" | "bottom" | "float" | "section"
-
-export function activityScript(origin: string, id: string, place: EmbedPlace = "inline"): string {
+export function activityScript(origin: string, id: string): string {
   const safeId = escapeAttr(id)
-  const placeAttr = place === "inline" ? "" : ` data-place="${escapeAttr(place)}"`
-  return `<a class="countdownwidget" data-id="${safeId}"${placeAttr} href="${origin}/embed/${safeId}">Countdown</a>\n<script async src="${origin}/embed.js"></script>`
+  return `<a class="countdownwidget" data-id="${safeId}" href="${origin}/embed/${safeId}">Countdown</a>\n<script async src="${origin}/embed.js"></script>`
 }
 
 export function activityIframe(origin: string, id: string): string {

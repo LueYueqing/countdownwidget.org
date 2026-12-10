@@ -60,7 +60,7 @@ export default function Page() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold">It looks different on a phone</h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          The timer stays inside the column, and the type size follows the width. A button beside the timer wraps underneath. Hide a unit in More settings if the row feels tight. A top bar, bottom bar, or corner card can cover a menu or button. The visitor can close it until that tab closes.
+          The timer stays inside the column, and the type size follows the width. A button beside the timer wraps underneath. Hide a unit in More settings if the row feels tight. On the published page, the timer uses the width of the block you pasted it into.
         </p>
       </section>
       <p className="mt-8 text-sm leading-6 text-muted-foreground">

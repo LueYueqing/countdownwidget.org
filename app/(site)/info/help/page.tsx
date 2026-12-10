@@ -35,7 +35,7 @@ export default function Page() {
       </ol>
       <h2 className="mt-8 text-lg font-semibold">Example code</h2>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        This is the same generator the builder uses. Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. A later edit on this site updates embeds that already have the code. You do not paste a new snippet for a color or date change.
+        This is the same generator the builder uses. Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. Paste it into the block where the timer should appear. The width follows that block, and the height follows the timer. A later edit on this site updates embeds that already have the code. You do not paste a new snippet for a color or date change.
       </p>
       <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityScript(exampleOrigin, exampleId)}</pre>
       <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityIframe(exampleOrigin, exampleId)}</pre>
