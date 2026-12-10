@@ -41,6 +41,13 @@ const MAKE: Record<BuilderKind, string> = {
   ticker: "MAKE TICKER",
 }
 
+const SAVE: Record<BuilderKind, string> = {
+  countdown: "SAVE COUNTDOWN",
+  countup: "SAVE COUNT UP",
+  clock: "SAVE CLOCK",
+  ticker: "SAVE TICKER",
+}
+
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="grid gap-1.5">
@@ -78,7 +85,15 @@ function Choice({
   )
 }
 
-export function ToolBuilder({ kind, initial = null }: { kind: BuilderKind; initial?: WidgetConfig | null }) {
+export function ToolBuilder({
+  kind,
+  initial = null,
+  editId = null,
+}: {
+  kind: BuilderKind
+  initial?: WidgetConfig | null
+  editId?: string | null
+}) {
   use(browser("The builder reads the share link and this browser's time zone."))
   const [config, setConfig] = useState(() => initial ?? configFromSearch(window.location.search, kind))
   const [now, setNow] = useState(() => Date.now())
@@ -189,7 +204,7 @@ export function ToolBuilder({ kind, initial = null }: { kind: BuilderKind; initi
   async function make() {
     setMaking(true)
     setMakeError("")
-    const result = await makeCounter(config)
+    const result = await makeCounter(config, editId ?? undefined)
     setMaking(false)
     if (!result.made) {
       setMakeError(result.error || "Could not save this timer. Try again.")
@@ -406,7 +421,7 @@ export function ToolBuilder({ kind, initial = null }: { kind: BuilderKind; initi
           <WidgetView preview freeNote config={config} now={now} />
           <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
             <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
-              {making ? "Making..." : MAKE[kind]}
+              {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
             </Button>
             {makeError ? <p className="text-sm text-destructive">{makeError}</p> : null}
             <button

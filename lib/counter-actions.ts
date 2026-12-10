@@ -1,14 +1,15 @@
 "use server"
 
 import { redirect } from "next/navigation"
-import { deleteTimer, insertTimer, type MadeTimer } from "@/lib/counters"
+import { deleteTimer, insertTimer, updateTimer, type MadeTimer } from "@/lib/counters"
 import { currentSession } from "@/lib/session"
 import type { WidgetConfig } from "@/lib/widget"
 
-export async function makeCounter(config: WidgetConfig): Promise<{ made?: MadeTimer; error?: string }> {
+export async function makeCounter(config: WidgetConfig, publicId?: string): Promise<{ made?: MadeTimer; error?: string }> {
   const session = await currentSession()
   try {
-    const made = await insertTimer(session?.id ?? null, config)
+    const made = publicId ? await updateTimer(publicId, config) : await insertTimer(session?.id ?? null, config)
+    if (!made) return { error: "Could not save this timer. Try again." }
     return { made }
   } catch {
     return { error: "Could not save this timer. Try again." }

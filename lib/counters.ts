@@ -59,6 +59,24 @@ export async function insertTimer(userId: string | null, input: WidgetConfig): P
   return { publicId, kind, name, config: clean, path: timerPath(kind, publicId) }
 }
 
+export async function updateTimer(publicId: string, input: WidgetConfig): Promise<MadeTimer | null> {
+  if (!/^\d{1,18}$/.test(publicId)) return null
+  const kind = asKind(input.kind) ?? "countdown"
+  const clean = sanitizeConfig({ ...input, kind }, kind)
+  const name = clean.name.trim().slice(0, 80) || "Timer"
+  clean.name = name
+  const rows = await query<{ public_id: string }>(
+    `update public.counters
+     set kind = $2, name = $3, settings = $4::jsonb, updated_at = now()
+     where public_id = $1::bigint
+     returning public_id::text`,
+    [publicId, kind, name, JSON.stringify({ config: clean })],
+  )
+  const saved = rows[0]?.public_id
+  if (!saved) return null
+  return { publicId: saved, kind, name, config: clean, path: timerPath(kind, saved) }
+}
+
 export async function findTimer(id: string): Promise<StoredTimer | null> {
   if (!/^\d{1,18}$/.test(id)) return null
   const rows = await query<CounterRow>(
