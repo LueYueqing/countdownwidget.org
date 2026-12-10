@@ -2,8 +2,8 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { BuyLifetimeButton } from "@/components/buy-lifetime"
 import { confirmCheckoutSession, stripeConfigured, userHasLifetime } from "@/lib/billing"
-import { startLifetimeCheckout } from "@/lib/billing-actions"
 import { currentSession } from "@/lib/session"
 
 export const metadata = {
@@ -101,11 +101,7 @@ function Plans({
                 You have Lifetime
               </Button>
             ) : configured ? (
-              <form action={startLifetimeCheckout} className="w-full">
-                <Button type="submit" className="w-full rounded-full">
-                  {loggedIn ? "Buy Lifetime" : "Log in to buy Lifetime"}
-                </Button>
-              </form>
+              <BuyLifetimeButton loggedIn={loggedIn} />
             ) : (
               <Button type="button" className="w-full rounded-full" disabled>
                 Checkout is not configured

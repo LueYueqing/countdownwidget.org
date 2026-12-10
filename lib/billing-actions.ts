@@ -1,34 +1,35 @@
 "use server"
 
-import { redirect } from "next/navigation"
 import { billingPortalUrl, startCheckout, stripeConfigured, userHasLifetime } from "@/lib/billing"
 import { currentSession } from "@/lib/session"
 
-export async function startLifetimeCheckout() {
+export type BillingActionResult = { url?: string; error?: "login" | "lifetime" | "unconfigured" | "none" | "failed" }
+
+export async function startLifetimeCheckout(): Promise<BillingActionResult> {
   const session = await currentSession()
-  if (!session) redirect("/accounts/login?next=/pricing")
-  if (await userHasLifetime(session.id)) redirect("/pricing")
-  if (!stripeConfigured()) redirect("/pricing?checkout=unconfigured")
-  let url: string | null = null
+  if (!session) return { error: "login" }
+  if (await userHasLifetime(session.id)) return { error: "lifetime" }
+  if (!stripeConfigured()) return { error: "unconfigured" }
   try {
-    url = await startCheckout(session.id, session.email)
-  } catch {
-    redirect("/pricing?checkout=error")
+    const url = await startCheckout(session.id, session.email)
+    if (!url) return { error: "failed" }
+    return { url }
+  } catch (error) {
+    console.error("checkout failed", error instanceof Error ? error.message : "unknown")
+    return { error: "failed" }
   }
-  if (!url) redirect("/pricing?checkout=error")
-  redirect(url)
 }
 
-export async function openBillingPortal() {
+export async function openBillingPortal(): Promise<BillingActionResult> {
   const session = await currentSession()
-  if (!session) redirect("/accounts/login?next=/billing-update")
-  if (!stripeConfigured()) redirect("/billing-update?billing=unconfigured")
-  let url: string | null = null
+  if (!session) return { error: "login" }
+  if (!stripeConfigured()) return { error: "unconfigured" }
   try {
-    url = await billingPortalUrl(session.id)
-  } catch {
-    redirect("/billing-update?billing=error")
+    const url = await billingPortalUrl(session.id)
+    if (!url) return { error: "none" }
+    return { url }
+  } catch (error) {
+    console.error("billing portal failed", error instanceof Error ? error.message : "unknown")
+    return { error: "failed" }
   }
-  if (!url) redirect("/billing-update?billing=none")
-  redirect(url)
 }

@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { openBillingPortal } from "@/lib/billing-actions"
+import { OpenBillingPortalButton } from "@/components/open-billing-portal"
 import { stripeConfigured, userHasLifetime } from "@/lib/billing"
 import { currentSession } from "@/lib/session"
 
@@ -39,11 +39,7 @@ async function Billing({ searchParams }: { searchParams: Promise<{ billing?: str
       {lifetime ? <p className="mt-4 text-sm text-foreground">This account has Lifetime.</p> : null}
       <div className="mt-6 flex flex-wrap gap-3">
         {session && stripeConfigured() ? (
-          <form action={openBillingPortal}>
-            <Button type="submit" className="rounded-full">
-              Open billing portal
-            </Button>
-          </form>
+          <OpenBillingPortalButton />
         ) : (
           <Button className="rounded-full" render={<Link href={session ? "/pricing" : "/accounts/login?next=/billing-update"} />}>
             {session ? "View pricing" : "Log in"}
