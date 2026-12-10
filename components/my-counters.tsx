@@ -33,7 +33,7 @@ export function MyCounters({ session, counters }: { session: { email: string } |
               </Link>
               <p className="text-xs text-muted-foreground">{counter.kind}</p>
               <LastShown at={counter.lastShownAt ?? null} count={counter.shownCount ?? 0} />
-              <p className="mt-1 text-sm">
+              <div className="mt-1 text-sm">
                 <Link href={`${toolPath(counter.kind)}?edit=${counter.publicId}`} className="hover:underline">
                   Edit
                 </Link>
@@ -55,7 +55,7 @@ export function MyCounters({ session, counters }: { session: { email: string } |
                 <Link href={counter.path} target="_blank" rel="noreferrer" className="hover:underline">
                   Open link
                 </Link>
-              </p>
+              </div>
             </li>
           ))}
         </ul>
