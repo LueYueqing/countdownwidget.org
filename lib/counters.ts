@@ -143,3 +143,21 @@ export async function deleteTimer(userId: string, id: string) {
   if (!/^\d{1,18}$/.test(id)) return
   await query(`delete from public.counters where public_id = $1::bigint and user_id = $2`, [id, userId])
 }
+
+export async function cloneTimer(userId: string, id: string): Promise<MadeTimer | null> {
+  if (!/^\d{1,18}$/.test(id)) return null
+  const rows = await query<CounterRow>(
+    `select public_id::text, kind, name, settings
+     from public.counters
+     where public_id = $1::bigint and user_id = $2`,
+    [id, userId],
+  )
+  const row = rows[0]
+  if (!row) return null
+  const kind = asKind(row.kind)
+  if (!kind) return null
+  const config = readConfig(kind, row.settings)
+  const name = row.name || config.name
+  config.name = `${name} copy`.trim().slice(0, 80) || "Timer"
+  return insertTimer(userId, config)
+}

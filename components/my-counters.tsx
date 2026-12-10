@@ -1,8 +1,9 @@
 import Link from "next/link"
 import { LastShown } from "@/components/last-shown"
 import { Button } from "@/components/ui/button"
-import { removeCounter } from "@/lib/counter-actions"
+import { cloneCounter, removeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
+import { toolPath } from "@/lib/widget"
 
 export function MyCounters({ session, counters }: { session: { email: string } | null; counters: MadeTimer[] }) {
   if (!session) {
@@ -26,20 +27,35 @@ export function MyCounters({ session, counters }: { session: { email: string } |
       ) : (
         <ul className="mt-6 divide-y">
           {counters.map((counter) => (
-            <li key={counter.publicId} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
-                <Link href={counter.path} className="font-medium hover:underline">
-                  {counter.name}
+            <li key={counter.publicId} className="py-3">
+              <Link href={counter.path} className="font-medium hover:underline">
+                {counter.name}
+              </Link>
+              <p className="text-xs text-muted-foreground">{counter.kind}</p>
+              <LastShown at={counter.lastShownAt ?? null} />
+              <p className="mt-1 text-sm">
+                <Link href={`${toolPath(counter.kind)}?edit=${counter.publicId}`} className="hover:underline">
+                  Edit
                 </Link>
-                <p className="text-xs text-muted-foreground">{counter.kind}</p>
-                <LastShown at={counter.lastShownAt ?? null} />
-              </div>
-              <form action={removeCounter}>
-                <input type="hidden" name="id" value={counter.publicId} />
-                <Button type="submit" variant="ghost" size="sm">
-                  Delete
-                </Button>
-              </form>
+                <span className="text-muted-foreground"> | </span>
+                <form action={cloneCounter} className="inline">
+                  <input type="hidden" name="id" value={counter.publicId} />
+                  <button type="submit" className="hover:underline">
+                    Clone
+                  </button>
+                </form>
+                <span className="text-muted-foreground"> | </span>
+                <form action={removeCounter} className="inline">
+                  <input type="hidden" name="id" value={counter.publicId} />
+                  <button type="submit" className="hover:underline">
+                    Delete
+                  </button>
+                </form>
+                <span className="text-muted-foreground"> | </span>
+                <Link href={counter.path} target="_blank" rel="noreferrer" className="hover:underline">
+                  Open link
+                </Link>
+              </p>
             </li>
           ))}
         </ul>
