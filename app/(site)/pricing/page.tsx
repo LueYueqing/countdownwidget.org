@@ -79,7 +79,7 @@ function Plans({
               <li>Script, iframe, and email link</li>
               <li>The countdownwidget.org link stays on the embed</li>
             </ul>
-            <Button className="rounded-full" render={<Link href="/" />}>
+            <Button className="w-full rounded-full" render={<Link href="/" />}>
               Make a countdown
             </Button>
           </CardContent>
@@ -96,17 +96,17 @@ function Plans({
               <li>A Stripe refund removes Lifetime</li>
             </ul>
             {lifetime ? (
-              <Button className="rounded-full" variant="secondary" render={<Link href="/billing-update" />}>
+              <Button className="w-full rounded-full" variant="secondary" render={<Link href="/billing-update" />}>
                 You have Lifetime
               </Button>
             ) : configured ? (
-              <form action={startLifetimeCheckout}>
-                <Button type="submit" className="rounded-full">
+              <form action={startLifetimeCheckout} className="w-full">
+                <Button type="submit" className="w-full rounded-full">
                   {loggedIn ? "Buy Lifetime" : "Log in to buy Lifetime"}
                 </Button>
               </form>
             ) : (
-              <Button type="button" className="rounded-full" disabled>
+              <Button type="button" className="w-full rounded-full" disabled>
                 Checkout is not configured
               </Button>
             )}
