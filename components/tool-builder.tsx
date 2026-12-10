@@ -20,7 +20,6 @@ import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
   NEUTRAL,
-  SKINS,
   activityEmail,
   activityIframe,
   activityScript,
@@ -35,7 +34,7 @@ import {
   type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
-import { stylePatch, themesFor, type SavedLook } from "@/lib/timer-templates"
+import { activeThemeId, stylePatch, themesFor, type SavedLook } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
@@ -69,7 +68,7 @@ function SkinMark({ id }: { id: SkinId }) {
   if (id === "banner") {
     return (
       <span className="flex h-8 w-full items-center justify-between gap-2 text-xs font-semibold">
-        <span className="truncate">Sale</span>
+        <span className="truncate">Name</span>
         <span>12:05</span>
       </span>
     )
@@ -78,7 +77,7 @@ function SkinMark({ id }: { id: SkinId }) {
     return (
       <span className="flex h-8 items-end gap-1">
         {Array.from({ length: 4 }, (_, index) => (
-          <span key={index} className="size-2.5 rounded-full border-2 border-foreground/80" />
+          <span key={index} className="size-2.5 rounded-full border-2 border-current" />
         ))}
       </span>
     )
@@ -88,10 +87,19 @@ function SkinMark({ id }: { id: SkinId }) {
     <span className="flex h-8 items-end gap-1">
       {Array.from({ length: 4 }, (_, index) => (
         <span key={index} className="flex flex-col items-center gap-0.5">
-          {id === "tabs" ? <span className="h-0.5 w-2.5 bg-foreground/50" /> : null}
-          <span className={`${shape} bg-foreground/80`} />
+          {id === "tabs" ? <span className="h-0.5 w-2.5 bg-current opacity-50" /> : null}
+          <span className={`${shape} bg-current`} />
         </span>
       ))}
+    </span>
+  )
+}
+
+function SceneMark({ patch }: { patch: Partial<WidgetConfig> }) {
+  const skin = patch.skin ?? "classic"
+  return (
+    <span className="flex h-8 w-full items-center overflow-hidden rounded-md px-1.5" style={{ background: patch.backgroundColor ?? "#ffffff", color: patch.digitColor ?? "#171717" }}>
+      <SkinMark id={skin} />
     </span>
   )
 }
@@ -184,7 +192,7 @@ export function ToolBuilder({
       const parsed = JSON.parse(raw) as SavedLook[]
       if (Array.isArray(parsed)) setSavedLooks(parsed.filter((look) => look && typeof look.id === "string" && typeof look.name === "string" && look.patch))
     } catch {
-      // Themes still apply when stored looks cannot be read.
+      // Styles still apply when stored looks cannot be read.
     }
   }, [])
 
@@ -746,23 +754,24 @@ export function ToolBuilder({
             {kind === "countdown" || kind === "countup" ? (
               <>
                 <div className="grid gap-1.5">
-                  <span className="text-sm font-medium">Themes</span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <span className="text-sm font-medium">Style</span>
+                  <div className="grid grid-cols-2 gap-1.5">
                     {themesFor(kind).map((theme) => (
                       <button
                         key={theme.id}
                         type="button"
                         onClick={() => patch(theme.patch)}
-                        className="rounded-md border border-border bg-muted px-2 py-1 text-xs"
+                        className={activeThemeId(config) === theme.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
                       >
-                        {theme.label}
+                        <SceneMark patch={theme.patch} />
+                        <span className="mt-1 block text-xs">{theme.label}</span>
                       </button>
                     ))}
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">
                     {kind === "countdown"
-                      ? "Every theme sets the style, colors, type, ending, and button. The date, time, and time zone stay."
-                      : "Every theme sets the style, colors, type, and button. The date, time, and time zone stay."}
+                      ? "Pick one style. It sets the colors, type, layout, ending, and button. The date, time, and time zone stay."
+                      : "Pick one style. It sets the colors, type, layout, and button. The date, time, and time zone stay."}
                   </p>
                   <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
                     Restore default appearance
@@ -770,8 +779,8 @@ export function ToolBuilder({
                 </div>
                 {kind === "countdown" ? (
                   <div className="grid gap-2">
-                    <span className="text-sm font-medium">Looks on this browser</span>
-                    <p className="text-xs leading-5 text-muted-foreground">A look keeps the style, units, and end behavior. It does not change the date, time, time zone, name, or link.</p>
+                    <span className="text-sm font-medium">Saved on this browser</span>
+                    <p className="text-xs leading-5 text-muted-foreground">A saved setup keeps the current colors, layout, units, and ending. It does not change the date, time, time zone, name, or link.</p>
                     <div className="flex flex-wrap gap-1.5">
                       {savedLooks.map((look) => (
                         <span key={look.id} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs">
@@ -792,19 +801,6 @@ export function ToolBuilder({
                     </span>
                   </div>
                 ) : null}
-                <div className="grid grid-cols-2 gap-1.5">
-                  {SKINS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => patch({ skin: item.id })}
-                      className={config.skin === item.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
-                    >
-                      <SkinMark id={item.id} />
-                      <span className="mt-1 block text-xs">{item.label}</span>
-                    </button>
-                  ))}
-                </div>
                 <Choice
                   label="Layout"
                   value={config.layout}
