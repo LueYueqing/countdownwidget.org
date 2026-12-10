@@ -706,9 +706,6 @@ export function ToolBuilder({
         </div>
 
         <Card size="sm" className="order-3 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:border-l">
-          <CardHeader>
-            <CardTitle>Appearance</CardTitle>
-          </CardHeader>
           <CardContent className="grid gap-3">
             {kind === "countdown" || kind === "countup" ? (
               <div className={panel}>
