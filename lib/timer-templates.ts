@@ -1,27 +1,5 @@
 import type { BuilderKind, WidgetConfig } from "@/lib/widget"
 
-export type SavedLook = {
-  id: string
-  name: string
-  patch: Partial<WidgetConfig>
-}
-
-const KEPT = [
-  "date",
-  "time",
-  "timezone",
-  "name",
-  "href",
-  "photo",
-] as const
-
-export function stylePatch(config: WidgetConfig): Partial<WidgetConfig> {
-  const patch = structuredClone(config) as Partial<WidgetConfig>
-  delete patch.kind
-  for (const key of KEPT) delete patch[key]
-  return patch
-}
-
 export type ThemePreset = {
   id: string
   label: string
