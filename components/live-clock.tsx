@@ -29,6 +29,8 @@ export function LiveClock() {
       </p>
       <a
         href="https://countdownwidget.org"
+        target="_blank"
+        rel="noopener noreferrer"
         className="block text-center text-[10px] leading-none no-underline opacity-40"
         style={{ marginTop: "clamp(0.375rem, 2cqw, 1.5rem)" }}
       >

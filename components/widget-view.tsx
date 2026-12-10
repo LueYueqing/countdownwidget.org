@@ -94,12 +94,14 @@ export function WidgetView({
   preview = false,
   freeNote = false,
   attribution = true,
+  attributionHref,
 }: {
   config: WidgetConfig
   now: number
   preview?: boolean
   freeNote?: boolean
   attribution?: boolean
+  attributionHref?: string
 }) {
   const boxed = config.skin !== "classic" && (config.kind === "countdown" || config.kind === "countup")
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
@@ -295,7 +297,9 @@ export function WidgetView({
       ) : null}
       {attribution ? (
         <a
-          href="https://countdownwidget.org"
+          href={attributionHref || "https://countdownwidget.org"}
+          target="_blank"
+          rel="noopener noreferrer"
           className="block text-center text-[10px] leading-none no-underline opacity-40"
           style={{ color: config.digitColor, marginTop: "clamp(0.375rem, 2cqw, 1.5rem)" }}
         >

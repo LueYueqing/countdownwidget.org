@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { WidgetView } from "@/components/widget-view"
-import type { WidgetConfig } from "@/lib/widget"
+import { timerPath, type WidgetConfig } from "@/lib/widget"
 
 export function SavedTimer({
   config,
@@ -38,7 +38,8 @@ export function SavedTimer({
   }, [slug])
 
   if (now === null) return null
-  return <WidgetView config={config} now={now} preview={preview} attribution={attribution} />
+  const attributionHref = slug ? `https://countdownwidget.org${timerPath(config.kind, slug)}` : undefined
+  return <WidgetView config={config} now={now} preview={preview} attribution={attribution} attributionHref={attributionHref} />
 }
 
 const SHOW_GAP_MS = 60 * 60 * 1000
