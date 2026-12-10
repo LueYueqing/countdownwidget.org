@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 import { grantLifetimeFromCheckout, revokeLifetimeForPaymentIntent, stripeClient } from "@/lib/billing"
 
 export async function POST(request: Request) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET
+  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim()
   if (!secret || !process.env.STRIPE_SECRET_KEY) {
     return NextResponse.json({ error: "Stripe webhook is not configured" }, { status: 500 })
   }

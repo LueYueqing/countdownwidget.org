@@ -9,18 +9,19 @@ export const LIFETIME_CENTS = 1900
 export const LIFETIME_CURRENCY = "usd"
 const ORIGIN = "https://countdownwidget.org"
 
+function stripeSecret() {
+  return (process.env.STRIPE_SECRET_KEY || "").replace(/^\uFEFF/, "").trim()
+}
+
 export function stripeConfigured() {
-  return Boolean(process.env.STRIPE_SECRET_KEY)
+  return Boolean(stripeSecret())
 }
 
 export function stripeClient() {
-  const key = process.env.STRIPE_SECRET_KEY
+  const key = stripeSecret()
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set")
-  // Vercel freezes the function between requests. Stripe's default agent
-  // keeps the socket open, then the next click writes to a socket Stripe
-  // already closed. A fresh connection avoids that.
   return new Stripe(key, {
-    httpAgent: new https.Agent({ keepAlive: false, family: 4 }),
+    httpAgent: new https.Agent({ keepAlive: false }),
   })
 }
 
