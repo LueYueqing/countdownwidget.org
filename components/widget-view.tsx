@@ -40,38 +40,22 @@ export function WidgetView({
   const digits = preview
     ? "text-[clamp(5.5rem,9vw,12rem)] font-semibold tabular-nums leading-none"
     : "text-[clamp(4rem,10vw,7rem)] font-semibold tabular-nums leading-none"
-  const nameClass = preview ? "mb-6 text-center text-xl" : "mb-3 text-center text-sm"
-  const frame: CSSProperties = preview
-    ? {
-        width: "100%",
-        minHeight: "100%",
-        flex: "1 1 auto",
-        padding: "2.5rem",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: 0,
-        border: config.borderWidth ? `${config.borderWidth}px solid ${config.borderColor}` : "0",
-        backgroundColor: config.transparent ? "transparent" : config.backgroundColor,
-        backgroundImage: preset?.image,
-        backgroundSize: "cover",
-        fontFamily: FONTS[config.font],
-        boxSizing: "border-box",
-      }
-    : {
-        width: `${config.width}${config.widthUnit}`,
-        maxWidth: "100%",
-        minHeight: `${config.height}${config.heightUnit}`,
-        padding: `${config.pad}${config.padUnit}`,
-        borderRadius: 16,
-        border: config.borderWidth ? `${config.borderWidth}px solid ${config.borderColor}` : "0",
-        backgroundColor: config.transparent ? "transparent" : config.backgroundColor,
-        backgroundImage: preset?.image,
-        backgroundSize: "cover",
-        fontFamily: FONTS[config.font],
-        boxSizing: "border-box",
-      }
+  const nameClass = preview ? "mb-2 text-center text-xl" : "mb-1 text-center text-sm"
+  const frame: CSSProperties = {
+    width: preview ? "100%" : `${config.width}${config.widthUnit}`,
+    maxWidth: "100%",
+    padding: preview ? "0.375rem 0.25rem" : `${config.pad}${config.padUnit}`,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    borderRadius: preview ? 0 : 16,
+    border: config.borderWidth ? `${config.borderWidth}px solid ${config.borderColor}` : "0",
+    backgroundColor: config.transparent ? "transparent" : config.backgroundColor,
+    backgroundImage: preset?.image,
+    backgroundSize: "cover",
+    fontFamily: FONTS[config.font],
+    boxSizing: "border-box",
+  }
 
   let body: ReactNode
   if (config.kind === "clock") {
@@ -137,7 +121,7 @@ export function WidgetView({
                     {pad(part.value)}
                   </div>
                   <div
-                    className={preview ? "mt-3 text-sm tracking-wide uppercase opacity-70" : "mt-1 text-[11px] tracking-wide uppercase opacity-70"}
+                    className={preview ? "mt-1 text-sm tracking-wide uppercase opacity-70" : "mt-0.5 text-[11px] tracking-wide uppercase opacity-70"}
                     style={{ color: config.digitColor }}
                   >
                     {unitLabel(config, part.key, part.value)}
@@ -152,7 +136,7 @@ export function WidgetView({
   }
 
   return (
-    <div className={preview ? "h-full w-full" : undefined} style={frame}>
+    <div className="w-full" style={frame}>
       {href ? (
         <a href={href} target="_blank" rel="noopener noreferrer" className="block w-full text-inherit no-underline">
           {body}
@@ -160,11 +144,11 @@ export function WidgetView({
       ) : (
         body
       )}
-      <a href="https://countdownwidget.org" className="mt-3 block text-center text-[10px] no-underline opacity-60" style={{ color: config.digitColor }}>
+      <a href="https://countdownwidget.org" className="mt-1 block text-center text-[10px] leading-none no-underline opacity-60" style={{ color: config.digitColor }}>
         countdownwidget.org
       </a>
       {freeNote ? (
-        <p className="mt-4 max-w-sm px-4 text-center text-sm leading-5" style={{ color: config.digitColor }}>
+        <p className="mt-2 max-w-sm px-4 text-center text-sm leading-5" style={{ color: config.digitColor }}>
           Your widget will contain a link to countdownwidget.org.
           <br />
           <Link href="/pricing" className="underline underline-offset-4">

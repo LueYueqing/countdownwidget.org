@@ -47,6 +47,21 @@
     }
   }
 
+  window.addEventListener("message", function (event) {
+    var data = event.data
+    if (!data || data.source !== "countdownwidget" || typeof data.height !== "number") return
+    var frames = document.querySelectorAll(".countdownwidget iframe")
+    for (var i = 0; i < frames.length; i++) {
+      if (frames[i].contentWindow !== event.source) continue
+      var height = Math.ceil(data.height) + "px"
+      frames[i].style.height = height
+      var parent = frames[i].parentElement
+      if (!parent) continue
+      parent.style.height = height
+      parent.style.paddingBottom = "0"
+    }
+  })
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot)
   else boot()
 })()

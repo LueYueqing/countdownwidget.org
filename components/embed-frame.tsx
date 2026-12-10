@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react"
 import { browser } from "react-dom"
 import { configFromSearch } from "@/lib/widget"
+import { EmbedFit } from "@/components/embed-fit"
 import { WidgetView } from "@/components/widget-view"
 
 export function EmbedFrame() {
@@ -16,8 +17,8 @@ export function EmbedFrame() {
   }, [])
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-2">
+    <EmbedFit>
       <WidgetView config={config} now={now} />
-    </div>
+    </EmbedFit>
   )
 }

@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
+import { EmbedFit } from "@/components/embed-fit"
 import { SavedTimer } from "@/components/saved-timer"
 import { findTimer } from "@/lib/counters"
 
@@ -21,8 +22,8 @@ async function EmbedTimer({ params }: { params: Promise<{ id: string }> }) {
   const timer = await findTimer(id)
   if (!timer) notFound()
   return (
-    <div className="flex h-screen items-center justify-center overflow-hidden">
+    <EmbedFit>
       <SavedTimer config={timer.config} preview />
-    </div>
+    </EmbedFit>
   )
 }
