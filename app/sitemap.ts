@@ -10,6 +10,7 @@ const paths = [
   "/timer",
   "/pricing",
   "/info/help",
+  "/info/faq",
   ...helpGuides.map((guide) => `/info/help/${guide.id}`),
   "/info/contact",
   "/info/tos",
