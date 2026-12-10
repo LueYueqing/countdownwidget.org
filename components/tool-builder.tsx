@@ -155,24 +155,7 @@ export function ToolBuilder({
   lifetime?: boolean
 }) {
   use(browser("The builder reads the share link and this browser's time zone."))
-  const [config, setConfig] = useState(() => {
-    if (initial && editId) return initial
-    const params = new URLSearchParams(window.location.search)
-    const fromSearch = configFromSearch(window.location.search, kind)
-    const hasSetup = ["date", "time", "tz", "name"].some((key) => params.has(key))
-    if (!hasSetup) {
-      try {
-        const raw = sessionStorage.getItem(`cw-draft:${kind}:new`)
-        if (raw) {
-          const draft = JSON.parse(raw) as Partial<WidgetConfig>
-          if (draft?.kind === kind) return { ...createConfig(kind), ...draft, kind }
-        }
-      } catch {
-        // A broken draft falls through to the saved timer or the default example.
-      }
-    }
-    return initial ?? fromSearch
-  })
+  const [config, setConfig] = useState(() => (initial && editId ? initial : (initial ?? configFromSearch(window.location.search, kind))))
   const [now, setNow] = useState(() => Date.now())
   const [previewDevice, setPreviewDevice] = useState<(typeof PREVIEW_FRAMES)[number]["id"] | "custom">("desktop")
   const [previewCustom, setPreviewCustom] = useState(640)
@@ -194,11 +177,16 @@ export function ToolBuilder({
 
   useEffect(() => {
     try {
-      if (!editId) sessionStorage.setItem(`cw-draft:${kind}:new`, JSON.stringify(config))
+      const stale: string[] = []
+      for (let index = 0; index < sessionStorage.length; index += 1) {
+        const key = sessionStorage.key(index)
+        if (key?.startsWith("cw-draft:")) stale.push(key)
+      }
+      for (const key of stale) sessionStorage.removeItem(key)
     } catch {
-      // The preview still works when this browser refuses storage.
+      // Leaving an old draft unread is enough when storage is blocked.
     }
-  }, [config, kind, editId])
+  }, [])
 
   useEffect(() => {
     if (kind !== "countdown") return
@@ -680,7 +668,7 @@ export function ToolBuilder({
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
             </Button>
             <p className="max-w-sm text-center text-sm text-muted-foreground">
-              This preview matches the settings. The button saves the timer. Copy the script or iframe after it is saved. Nothing is stored before that. This browser keeps the draft if you refresh.
+              This preview matches the settings. The button saves the timer. Copy the script or iframe after it is saved. Nothing is stored before that. Refreshing this page starts from the example again.
             </p>
             <button
               type="button"
@@ -689,11 +677,6 @@ export function ToolBuilder({
                 setConfig(createConfig(kind))
                 setMade(null)
                 setMakeError("")
-                try {
-                  sessionStorage.removeItem(`cw-draft:${kind}:new`)
-                } catch {
-                  // Reset still replaces the form when storage is blocked.
-                }
               }}
             >
               Reset
