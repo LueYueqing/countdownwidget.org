@@ -165,7 +165,11 @@ export function WidgetView({
         body
       )}
       {attribution ? (
-        <a href="https://countdownwidget.org" className="mt-1 block text-center text-[10px] leading-none no-underline opacity-60" style={{ color: config.digitColor }}>
+        <a
+          href="https://countdownwidget.org"
+          className="block text-center text-[10px] leading-none no-underline opacity-40"
+          style={{ color: config.digitColor, marginTop: "clamp(0.375rem, 2cqw, 1.5rem)" }}
+        >
           countdownwidget.org
         </a>
       ) : null}
