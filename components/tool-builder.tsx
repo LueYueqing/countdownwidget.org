@@ -35,6 +35,7 @@ import {
   type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
+import { OFFICIAL_LOOKS, stylePatch, type SavedLook } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
@@ -156,6 +157,8 @@ export function ToolBuilder({
   const [previewEnd, setPreviewEnd] = useState(false)
   const [previewDevice, setPreviewDevice] = useState<(typeof PREVIEW_FRAMES)[number]["id"] | "custom">("desktop")
   const [previewCustom, setPreviewCustom] = useState(640)
+  const [savedLooks, setSavedLooks] = useState<SavedLook[]>([])
+  const [lookName, setLookName] = useState("")
   const [method, setMethod] = useState("script")
   const [embedPlace, setEmbedPlace] = useState<EmbedPlace>("inline")
   const [copied, setCopied] = useState("")
@@ -172,6 +175,17 @@ export function ToolBuilder({
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("cw-looks")
+      if (!raw) return
+      const parsed = JSON.parse(raw) as SavedLook[]
+      if (Array.isArray(parsed)) setSavedLooks(parsed.filter((look) => look && typeof look.id === "string" && typeof look.name === "string" && look.patch))
+    } catch {
+      // Official looks still apply when stored looks cannot be read.
+    }
   }, [])
 
   useEffect(() => {
@@ -251,6 +265,23 @@ export function ToolBuilder({
       borderWidth: 0,
       radius: 16,
     })
+  }
+
+  function rememberLooks(next: SavedLook[]) {
+    setSavedLooks(next)
+    try {
+      localStorage.setItem("cw-looks", JSON.stringify(next))
+    } catch {
+      // The current timer stays changed even if the look cannot be stored.
+    }
+  }
+
+  function saveLook() {
+    const name = lookName.trim().slice(0, 40)
+    if (!name) return
+    const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : String(Date.now())
+    rememberLooks([{ id, name, patch: stylePatch(config) }, ...savedLooks].slice(0, 20))
+    setLookName("")
   }
 
   const languages = useMemo(() => {
@@ -732,6 +763,38 @@ export function ToolBuilder({
                     Restore default appearance
                   </button>
                 </div>
+                {kind === "countdown" ? (
+                  <div className="grid gap-2">
+                    <span className="text-sm font-medium">Official looks</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {OFFICIAL_LOOKS.map((look) => (
+                        <button key={look.id} type="button" className="rounded-md border border-border bg-muted px-2 py-1 text-xs" onClick={() => patch(look.patch)}>
+                          {look.name}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-sm font-medium">Looks on this browser</span>
+                    <p className="text-xs leading-5 text-muted-foreground">A look keeps the style, units, and end behavior. It does not change the date, time, time zone, name, or link.</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {savedLooks.map((look) => (
+                        <span key={look.id} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs">
+                          <button type="button" onClick={() => patch(look.patch)}>
+                            {look.name}
+                          </button>
+                          <button type="button" aria-label={`Delete ${look.name}`} onClick={() => rememberLooks(savedLooks.filter((item) => item.id !== look.id))}>
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <span className="flex gap-2">
+                      <Input className={field} value={lookName} maxLength={40} placeholder="Name this look" onChange={(event) => setLookName(event.target.value)} />
+                      <button type="button" className="rounded-md bg-muted px-2 text-xs" onClick={saveLook}>
+                        Save look
+                      </button>
+                    </span>
+                  </div>
+                ) : null}
                 <div className="grid grid-cols-2 gap-1.5">
                   {SKINS.map((item) => (
                     <button
