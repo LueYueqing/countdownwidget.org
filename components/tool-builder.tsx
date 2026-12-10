@@ -230,6 +230,23 @@ export function ToolBuilder({
     setConfig((current) => ({ ...current, ...partial }))
   }
 
+  function restoreAppearance() {
+    patch({
+      skin: "classic",
+      font: "system",
+      background: "none",
+      photo: null,
+      transparent: false,
+      backgroundColor: NEUTRAL.backgroundColor,
+      nameColor: NEUTRAL.nameColor,
+      digitColor: NEUTRAL.digitColor,
+      lastColor: NEUTRAL.lastColor,
+      borderColor: NEUTRAL.borderColor,
+      borderWidth: 0,
+      radius: 16,
+    })
+  }
+
   const languages = useMemo(() => {
     const query = langQuery.trim().toLowerCase()
     const filtered = query
@@ -571,6 +588,24 @@ export function ToolBuilder({
           <CardContent className="grid gap-2.5">
             {kind === "countdown" || kind === "countup" ? (
               <>
+                <div className="grid gap-1.5">
+                  <span className="text-sm font-medium">Themes</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {THEMES.map((theme) => (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => patch(theme.patch)}
+                        className="rounded-md border border-border bg-muted px-2 py-1 text-xs"
+                      >
+                        {theme.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
+                    Restore default appearance
+                  </button>
+                </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {SKINS.map((item) => (
                     <button
@@ -804,13 +839,22 @@ function SizeField({
 }
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  const safe = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000"
+  const valid = /^#[0-9a-fA-F]{6}$/.test(value)
   return (
     <Field label={label}>
       <span className="flex items-center gap-2">
-        <input type="color" aria-label={label} value={safe} onChange={(event) => onChange(event.target.value)} className="size-8 rounded-md border bg-muted" />
-        <Input className={field} value={value} onChange={(event) => onChange(event.target.value)} />
+        <input type="color" aria-label={label} value={valid ? value : "#000000"} onChange={(event) => onChange(event.target.value)} className="size-8 rounded-md border bg-muted" />
+        <Input className={field} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={!valid} />
       </span>
+      {valid ? null : <span className="text-xs text-destructive">Use a 6-digit color such as #171717.</span>}
     </Field>
   )
 }
+
+const THEMES: { id: string; label: string; patch: Partial<WidgetConfig> }[] = [
+  { id: "minimal", label: "Minimal", patch: { skin: "classic", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#171717", nameColor: "#525252", lastColor: "#171717", borderWidth: 0, radius: 16 } },
+  { id: "modern", label: "Modern", patch: { skin: "cards", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#f4f4f5", digitColor: "#18181b", nameColor: "#3f3f46", lastColor: "#18181b", borderWidth: 0, radius: 16 } },
+  { id: "dark", label: "Dark", patch: { skin: "cards", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#18181b", digitColor: "#fafafa", nameColor: "#d4d4d8", lastColor: "#fde68a", borderWidth: 0, radius: 16 } },
+  { id: "elegant", label: "Elegant", patch: { skin: "classic", font: "serif", background: "none", photo: null, transparent: false, backgroundColor: "#faf7f2", digitColor: "#3f2a1d", nameColor: "#7c5b4a", lastColor: "#9f1239", borderWidth: 0, radius: 8 } },
+  { id: "shop", label: "E-commerce", patch: { skin: "cards", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#111827", nameColor: "#374151", lastColor: "#e10600", borderColor: "#e5e7eb", borderWidth: 1, radius: 12 } },
+]
