@@ -176,10 +176,12 @@ export function WidgetView({
   } else if (boxed) {
     const parts = splitUnits(config, now)
     const circle = config.skin === "circles"
+    const ring = config.skin === "rings"
+    const round = circle || ring
     const above = config.skin === "tabs"
     const beside = config.skin === "outline"
     const stacked = config.layout === "col"
-    const boxRadius = circle ? 9999 : Math.max(6, Math.round(config.radius * 0.55))
+    const boxRadius = round ? 9999 : Math.max(6, Math.round(config.radius * 0.55))
     const imaged = Boolean(photo || preset?.image)
     const darkStage = Boolean(preset?.dark && !photo)
     const fill = imaged ? (darkStage ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.78)") : blockFill(config.transparent ? "#f4f4f5" : config.backgroundColor)
@@ -205,11 +207,13 @@ export function WidgetView({
               }
               style={{
                 flex: stacked ? "0 0 auto" : "1 1 0",
-                width: stacked ? (circle ? "4.8em" : "100%") : undefined,
-                aspectRatio: circle ? "1" : undefined,
-                backgroundColor: fill,
+                width: stacked ? (round ? "4.8em" : "100%") : undefined,
+                aspectRatio: round ? "1" : undefined,
+                backgroundColor: ring ? "transparent" : fill,
                 color: ink,
                 borderRadius: boxRadius,
+                boxSizing: "border-box",
+                border: ring ? "clamp(2px, 0.06em, 4px) solid currentColor" : undefined,
                 maxWidth: "100%",
               }}
             >

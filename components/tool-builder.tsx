@@ -62,6 +62,15 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function SkinMark({ id }: { id: SkinId }) {
   if (id === "classic") return <span className="flex h-8 items-center text-sm font-semibold tracking-tight">12:05</span>
+  if (id === "rings") {
+    return (
+      <span className="flex h-8 items-end gap-1">
+        {Array.from({ length: 4 }, (_, index) => (
+          <span key={index} className="size-2.5 rounded-full border-2 border-foreground/80" />
+        ))}
+      </span>
+    )
+  }
   const shape = id === "circles" ? "size-2.5 rounded-full" : id === "outline" ? "h-2.5 w-5 rounded-[3px]" : "size-2.5 rounded-[3px]"
   return (
     <span className="flex h-8 items-end gap-1">

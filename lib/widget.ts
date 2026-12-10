@@ -24,7 +24,8 @@ export type UnitKey = "years" | "months" | "days" | "hours" | "minutes" | "secon
 
 export const UNIT_KEYS: UnitKey[] = ["years", "months", "days", "hours", "minutes", "seconds"]
 export type FontId = "system" | "serif" | "mono" | "rounded"
-export type SkinId = "classic" | "cards" | "tabs" | "circles" | "outline"
+const SKIN_IDS = ["classic", "cards", "tabs", "circles", "outline", "rings"] as const
+export type SkinId = (typeof SKIN_IDS)[number]
 
 export const SKINS: { id: SkinId; label: string }[] = [
   { id: "classic", label: "Classic" },
@@ -32,6 +33,7 @@ export const SKINS: { id: SkinId; label: string }[] = [
   { id: "tabs", label: "Tabs" },
   { id: "circles", label: "Circles" },
   { id: "outline", label: "Outline" },
+  { id: "rings", label: "Rings" },
 ]
 
 export type WidgetConfig = {
@@ -273,7 +275,7 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     heightUnit: oneOf(str(raw.heightUnit), ["px", "%"] as const, base.heightUnit),
     padUnit: oneOf(str(raw.padUnit), ["px", "%"] as const, base.padUnit),
     layout: oneOf(str(raw.layout), ["row", "col"] as const, base.layout),
-    skin: oneOf(str(raw.skin), ["classic", "cards", "tabs", "circles", "outline"] as const, base.skin),
+    skin: oneOf(str(raw.skin), SKIN_IDS, base.skin),
     background: BACKGROUNDS.some((item) => item.id === background) ? background! : "none",
     backgroundColor: hex(str(raw.backgroundColor), base.backgroundColor),
     transparent: flag(raw.transparent, false),
@@ -340,7 +342,7 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     heightUnit: oneOf(param(sp, "hu"), ["px", "%"] as const, base.heightUnit),
     padUnit: oneOf(param(sp, "pu"), ["px", "%"] as const, base.padUnit),
     layout: oneOf(param(sp, "layout"), ["row", "col"] as const, base.layout),
-    skin: oneOf(param(sp, "skin"), ["classic", "cards", "tabs", "circles", "outline"] as const, base.skin),
+    skin: oneOf(param(sp, "skin"), SKIN_IDS, base.skin),
     background: BACKGROUNDS.some((item) => item.id === param(sp, "bg")) ? param(sp, "bg")! : "none",
     backgroundColor: hex(param(sp, "bc"), base.backgroundColor),
     transparent: bool(param(sp, "tr"), false),
