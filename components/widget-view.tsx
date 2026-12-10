@@ -156,6 +156,7 @@ export function WidgetView({
   }
 
   return (
+    <>
     <div className="w-full" style={frame}>
       {href ? (
         <a href={href} target="_blank" rel="noopener noreferrer" className="block w-full text-inherit no-underline">
@@ -173,16 +174,17 @@ export function WidgetView({
           countdownwidget.org
         </a>
       ) : null}
-      {freeNote ? (
-        <p className="mt-2 max-w-sm px-4 text-center text-sm leading-5" style={{ color: config.digitColor }}>
-          Your widget will contain a link to countdownwidget.org.
-          <br />
-          <Link href="/pricing" className="underline underline-offset-4">
-            Upgrade to premium
-          </Link>{" "}
-          to remove it.
-        </p>
-      ) : null}
     </div>
+    {freeNote ? (
+      <p className="mx-auto mt-3 max-w-sm px-4 text-center text-sm leading-5 text-muted-foreground">
+        Your widget will contain a link to countdownwidget.org.
+        <br />
+        <Link href="/pricing" className="underline underline-offset-4">
+          Upgrade to premium
+        </Link>{" "}
+        to remove it.
+      </p>
+    ) : null}
+  </>
   )
 }
