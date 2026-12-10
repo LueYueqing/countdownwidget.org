@@ -29,6 +29,7 @@ import {
   defaultLabels,
   UNIT_KEYS,
   countdownTitle,
+  safeHttpUrl,
   type BuilderKind,
   type SkinId,
   type WidgetConfig,
@@ -494,9 +495,45 @@ export function ToolBuilder({
             <Field label="Click-through link">
               <Input className={field} type="url" placeholder="https://" value={config.href} onChange={(event) => patch({ href: event.target.value })} />
             </Field>
+            {config.href ? (
+              <p className="text-xs leading-5 text-muted-foreground">
+                {safeHttpUrl(config.href) ? `The timer and button open ${safeHttpUrl(config.href)} in a new tab.` : "Use a full http or https link."}
+              </p>
+            ) : null}
             <Field label="Button text">
               <Input className={field} placeholder="Buy now" value={config.button} onChange={(event) => patch({ button: event.target.value })} />
             </Field>
+            <div className="flex flex-wrap gap-1.5">
+              {["Shop Now", "Register Now", "Get Started", "Learn More"].map((label) => (
+                <button key={label} type="button" className="rounded-md bg-muted px-2 py-1 text-xs" onClick={() => patch({ button: label })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {config.button ? (
+              <>
+                <Choice
+                  label="Button place"
+                  value={config.buttonPlace}
+                  current={config.buttonPlace}
+                  onChange={(buttonPlace) => patch({ buttonPlace: buttonPlace as WidgetConfig["buttonPlace"] })}
+                  options={[
+                    { value: "below", label: "Below" },
+                    { value: "above", label: "Above" },
+                    { value: "beside", label: "Beside" },
+                  ]}
+                />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <ColorField label="Button color" value={config.buttonColor || config.lastColor} onChange={(buttonColor) => patch({ buttonColor })} />
+                  <ColorField
+                    label="Button text"
+                    value={config.buttonTextColor || "#ffffff"}
+                    onChange={(buttonTextColor) => patch({ buttonTextColor })}
+                  />
+                </div>
+                <p className="text-xs leading-5 text-muted-foreground">Button corners follow the corner radius. On a narrow column, a beside button wraps under the timer.</p>
+              </>
+            ) : null}
             {kind === "countdown" || kind === "countup" ? (
               <>
                 <div className="grid gap-1.5">

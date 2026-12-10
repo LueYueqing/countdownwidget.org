@@ -312,43 +312,49 @@ export function WidgetView({
     )
   }
 
+  const buttonFill = config.buttonColor || config.lastColor
+  const buttonLink =
+    href && config.button ? (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="max-w-full truncate px-[1.15em] py-[0.5em] text-center font-semibold leading-none no-underline"
+        style={{
+          backgroundColor: buttonFill,
+          color: config.buttonTextColor || buttonInk(buttonFill),
+          borderRadius: config.radius,
+          fontSize: "clamp(0.75rem, 4.2cqw, 1.05rem)",
+        }}
+      >
+        {config.button}
+      </a>
+    ) : null
+  const timerBody = href ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="block min-w-0 max-w-full text-inherit no-underline">
+      {body}
+    </a>
+  ) : (
+    body
+  )
+
   return (
     <>
     <div className="w-full" data-widget-frame style={frame}>
       {photo ? (
         <img alt="" src={photo.src} srcSet={photo.srcSet} sizes="100vw" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       ) : null}
-      <div className="relative flex w-full flex-col items-center">
-      {href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="block w-full text-inherit no-underline">
-          {body}
-        </a>
-      ) : (
-        body
-      )}
-      {href && config.button ? (
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="max-w-full truncate rounded-full px-[1.15em] py-[0.5em] text-center font-semibold leading-none no-underline"
-          style={{
-            backgroundColor: config.lastColor,
-            color: buttonInk(config.lastColor),
-            fontSize: "clamp(0.75rem, 4.2cqw, 1.05rem)",
-            marginTop: "clamp(0.5rem, 2.5cqw, 1.25rem)",
-          }}
-        >
-          {config.button}
-        </a>
-      ) : null}
+      <div className={config.buttonPlace === "beside" ? "relative flex w-full min-w-0 flex-wrap items-center justify-center gap-3" : "relative flex w-full min-w-0 flex-col items-center gap-3"}>
+      {config.buttonPlace === "below" ? null : buttonLink}
+      {timerBody}
+      {config.buttonPlace === "below" ? buttonLink : null}
       {attribution ? (
         <a
           href={attributionHref || "https://countdownwidget.org"}
           target="_blank"
           rel="noopener noreferrer"
-          className="block text-center text-[10px] leading-none no-underline opacity-40"
-          style={{ color: config.digitColor, marginTop: "clamp(0.375rem, 2cqw, 1.5rem)" }}
+          className="basis-full text-center text-[10px] leading-none no-underline opacity-40"
+          style={{ color: config.digitColor }}
         >
           countdownwidget.org
         </a>

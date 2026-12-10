@@ -18,6 +18,7 @@ import { unitLanguage, unitWord } from "@/lib/unit-languages"
 
 export type BuilderKind = "countdown" | "countup" | "clock" | "ticker"
 export type FinishMode = "stop" | "message" | "hide" | "countup" | "repeat"
+export type ButtonPlace = "below" | "above" | "beside"
 export type SizeUnit = "px" | "%"
 export type LayoutMode = "row" | "col"
 export type UnitKey = "years" | "months" | "days" | "hours" | "minutes" | "seconds"
@@ -52,6 +53,9 @@ export type WidgetConfig = {
   font: FontId
   href: string
   button: string
+  buttonPlace: ButtonPlace
+  buttonColor: string
+  buttonTextColor: string
   units: Record<UnitKey, boolean>
   labels: Record<UnitKey, string>
   lang: string
@@ -150,6 +154,9 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     font: "system",
     href: "",
     button: "",
+    buttonPlace: "below",
+    buttonColor: "",
+    buttonTextColor: "",
     units: { years: false, months: false, days: true, hours: true, minutes: true, seconds: true },
     labels: defaultLabels(lang),
     lang,
@@ -230,6 +237,10 @@ function numberText(value: unknown): string | null {
   return null
 }
 
+function hexOrBlank(value: string | null): string {
+  return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : ""
+}
+
 function shortText(value: unknown, fallback: string, max: number): string {
   if (typeof value !== "string") return fallback
   const trimmed = value.trim().slice(0, max)
@@ -257,6 +268,9 @@ export function sanitizeConfig(input: unknown, kind: BuilderKind): WidgetConfig 
     font: oneOf(str(raw.font), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: (typeof raw.href === "string" ? raw.href : "").trim().slice(0, 500),
     button: shortText(raw.button, "", 40),
+    buttonPlace: oneOf(str(raw.buttonPlace), ["below", "above", "beside"] as const, "below"),
+    buttonColor: hexOrBlank(str(raw.buttonColor)),
+    buttonTextColor: hexOrBlank(str(raw.buttonTextColor)),
     units: {
       years: flag(units.years, false),
       months: flag(units.months, false),
@@ -325,6 +339,9 @@ export function configFromSearch(search: string, kind: BuilderKind): WidgetConfi
     font: oneOf(param(sp, "font"), ["system", "serif", "mono", "rounded"] as const, base.font),
     href: param(sp, "href") ?? "",
     button: (param(sp, "btn") ?? "").trim().slice(0, 40),
+    buttonPlace: oneOf(param(sp, "bplace"), ["below", "above", "beside"] as const, "below"),
+    buttonColor: hexOrBlank(param(sp, "bcol")),
+    buttonTextColor: hexOrBlank(param(sp, "btxt")),
     units: {
       years: bool(param(sp, "uy"), false),
       months: bool(param(sp, "umo"), false),
@@ -392,6 +409,9 @@ export function configToSearch(config: WidgetConfig, embed = false): string {
   setIf(sp, "font", config.font, fresh.font)
   if (config.href) sp.set("href", config.href)
   if (config.button) sp.set("btn", config.button)
+  setIf(sp, "bplace", config.buttonPlace, "below")
+  if (config.buttonColor) sp.set("bcol", config.buttonColor)
+  if (config.buttonTextColor) sp.set("btxt", config.buttonTextColor)
   if (config.units.years) sp.set("uy", "1")
   if (config.units.months) sp.set("umo", "1")
   if (!config.units.days) sp.set("ud", "0")
