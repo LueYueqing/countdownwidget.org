@@ -7,19 +7,18 @@
     origin = "https://countdownwidget.org"
   }
 
-  function hideFallbackText() {
-    if (document.getElementById("countdownwidget-hide")) return
-    var style = document.createElement("style")
-    style.id = "countdownwidget-hide"
-    style.textContent = ".countdownwidget{overflow:hidden!important;color:transparent!important;font-size:0!important;line-height:0!important;text-decoration:none!important}"
-    ;(document.head || document.documentElement).appendChild(style)
+  function hideFallbackText(el) {
+    ;["overflow:hidden", "color:transparent", "font-size:0", "line-height:0", "text-decoration:none"].forEach(function (rule) {
+      var parts = rule.split(":")
+      el.style.setProperty(parts[0], parts[1], "important")
+    })
   }
 
   function boot() {
-    hideFallbackText()
     var nodes = document.querySelectorAll(".countdownwidget")
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i]
+      hideFallbackText(el)
       if (el.getAttribute("data-cw-ready")) continue
       el.setAttribute("data-cw-ready", "1")
       var dataId = el.getAttribute("data-id")
