@@ -21,6 +21,11 @@ function pad(value: number): string {
   return String(value).padStart(2, "0")
 }
 
+function unitFontSize(count: number, stacked: boolean): string {
+  const em = stacked ? 2.6 : Math.max(count, 1) * 1.85 + Math.max(count - 1, 0) * 0.5
+  return `clamp(0.7rem, ${(82 / em).toFixed(2)}cqw, 12rem)`
+}
+
 export function WidgetView({
   config,
   now,
@@ -34,13 +39,11 @@ export function WidgetView({
 }) {
   const preset = BACKGROUNDS.find((item) => item.id === config.background)
   const href = safeHttpUrl(config.href)
-  const figure = preview
-    ? "text-[clamp(2.75rem,4.5vw,6rem)] font-semibold tabular-nums leading-none"
-    : "text-[clamp(2rem,5vw,3.5rem)] font-semibold tabular-nums leading-none"
-  const digits = preview
-    ? "text-[clamp(5.5rem,9vw,12rem)] font-semibold tabular-nums leading-none"
-    : "text-[clamp(4rem,10vw,7rem)] font-semibold tabular-nums leading-none"
-  const nameClass = preview ? "mb-2 text-center text-xl" : "mb-1 text-center text-sm"
+  const figure = "font-semibold tabular-nums leading-none"
+  const figureSize = "clamp(0.875rem, 14cqw, 6rem)"
+  const number = "text-[1em] font-semibold tabular-nums leading-none"
+  const nameClass = preview ? "mb-2 text-center leading-tight" : "mb-1 text-center leading-tight"
+  const nameSize = preview ? "clamp(0.8rem, 4cqw, 1.25rem)" : "clamp(0.7rem, 3.5cqw, 0.875rem)"
   const frame: CSSProperties = {
     width: preview ? "100%" : `${config.width}${config.widthUnit}`,
     maxWidth: "100%",
@@ -55,6 +58,7 @@ export function WidgetView({
     backgroundSize: "cover",
     fontFamily: FONTS[config.font],
     boxSizing: "border-box",
+    containerType: "inline-size",
   }
 
   let body: ReactNode
@@ -63,15 +67,15 @@ export function WidgetView({
     body = (
       <div className="text-center">
         {config.showName ? (
-          <div className={nameClass} style={{ color: config.nameColor }}>
+          <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
           </div>
         ) : null}
-        <div className={figure} style={{ color: config.digitColor }}>
+        <div className={figure} style={{ color: config.digitColor, fontSize: figureSize }}>
           {clock.time}
         </div>
         {config.showDate ? (
-          <div className="mt-2 text-sm" style={{ color: config.nameColor }}>
+          <div className="mt-2 text-sm" style={{ color: config.nameColor, fontSize: nameSize }}>
             {clock.date}
           </div>
         ) : null}
@@ -82,11 +86,11 @@ export function WidgetView({
     body = (
       <div className="text-center">
         {config.showName ? (
-          <div className={nameClass} style={{ color: config.nameColor }}>
+          <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
           </div>
         ) : null}
-        <div className={figure}>
+        <div className={figure} style={{ fontSize: figureSize }}>
           <span style={{ color: config.digitColor }}>{ticker.whole}</span>
           <span style={{ color: config.fractionColor }}>{ticker.fraction}</span>
         </div>
@@ -102,27 +106,30 @@ export function WidgetView({
     body = (
       <div className="w-full">
         {config.showName ? (
-          <div className={nameClass} style={{ color: config.nameColor }}>
+          <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
           </div>
         ) : null}
-        <div className={config.layout === "col" ? "flex w-full flex-col items-center gap-6" : "flex w-full flex-wrap items-start justify-evenly"}>
+        <div
+          className={config.layout === "col" ? "flex w-full flex-col items-center gap-[0.35em]" : "flex w-full flex-nowrap items-start justify-evenly"}
+          style={{ fontSize: unitFontSize(parts.length, config.layout === "col") }}
+        >
           {parts.map((part, index) => {
             const last = index === parts.length - 1
             return (
               <Fragment key={part.key}>
                 {config.layout !== "col" && index > 0 ? (
-                  <div className={digits} style={{ color: config.digitColor }} aria-hidden="true">
+                  <div className={number} style={{ color: config.digitColor }} aria-hidden="true">
                     :
                   </div>
                 ) : null}
-                <div className="text-center">
-                  <div className={digits} style={{ color: last ? config.lastColor : config.digitColor }}>
+                <div className="min-w-0 text-center">
+                  <div className={number} style={{ color: last ? config.lastColor : config.digitColor }}>
                     {pad(part.value)}
                   </div>
                   <div
-                    className={preview ? "mt-1 text-sm tracking-wide uppercase opacity-70" : "mt-0.5 text-[11px] tracking-wide uppercase opacity-70"}
-                    style={{ color: config.digitColor }}
+                    className="mt-[0.12em] tracking-wide uppercase opacity-70"
+                    style={{ color: config.digitColor, fontSize: "clamp(0.4rem, 0.16em, 0.875rem)" }}
                   >
                     {unitLabel(config, part.key, part.value)}
                   </div>
