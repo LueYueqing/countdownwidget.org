@@ -14,6 +14,7 @@ export default function Page() {
           A timer you make is shared by a letter code. The embed script stores only that code in <code className="text-foreground">data-id</code> and loads <code className="text-foreground">/embed.js</code>. Style, colors, and size come from the saved timer, so updating it on this site changes embeds that already use the script. There is no secret key.
         </p>
         <p>Use kind countdown, countup, clock, or ticker. The countdownwidget.org link stays on the embed until the account buys Lifetime. These attributes match the share link.</p>
+        <p>This page is the embed attribute list. It is not a server API for creating, reading, or updating timers, and the site does not send webhooks.</p>
       </div>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full text-left text-sm">
