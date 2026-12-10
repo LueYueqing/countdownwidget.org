@@ -27,6 +27,35 @@ function buttonInk(hexColor: string): string {
   return (red * 299 + green * 587 + blue * 114) / 1000 > 160 ? "#171717" : "#ffffff"
 }
 
+function tone(channel: number, toward: number, amount: number) {
+  return Math.round(channel + (toward - channel) * amount)
+}
+
+function blockFill(backgroundColor: string) {
+  const value = Number.parseInt(backgroundColor.slice(1), 16)
+  if (!Number.isFinite(value) || backgroundColor.length < 7) return "#f4f4f5"
+  const red = (value >> 16) & 255
+  const green = (value >> 8) & 255
+  const blue = value & 255
+  const light = (red * 299 + green * 587 + blue * 114) / 1000 > 160
+  const toward = light ? 0 : 255
+  const amount = light ? 0.08 : 0.22
+  return `#${[tone(red, toward, amount), tone(green, toward, amount), tone(blue, toward, amount)].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`
+}
+
+function blockInk(preferred: string, surface: string) {
+  const pref = Number.parseInt(preferred.slice(1), 16)
+  const surf = Number.parseInt(surface.slice(1), 16)
+  if (!Number.isFinite(pref) || !Number.isFinite(surf)) return buttonInk(surface)
+  const lum = (hex: number) => {
+    const red = (hex >> 16) & 255
+    const green = (hex >> 8) & 255
+    const blue = hex & 255
+    return (red * 299 + green * 587 + blue * 114) / 1000
+  }
+  return Math.abs(lum(pref) - lum(surf)) > 90 ? preferred : buttonInk(surface)
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, "0")
 }
@@ -151,6 +180,10 @@ export function WidgetView({
     const beside = config.skin === "outline"
     const stacked = config.layout === "col"
     const boxRadius = circle ? 9999 : Math.max(6, Math.round(config.radius * 0.55))
+    const imaged = Boolean(photo || preset?.image)
+    const darkStage = Boolean(preset?.dark && !photo)
+    const fill = imaged ? (darkStage ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.78)") : blockFill(config.transparent ? "#f4f4f5" : config.backgroundColor)
+    const ink = darkStage ? "#ffffff" : blockInk(config.digitColor, fill.startsWith("#") ? fill : "#ffffff")
     body = (
       <div className="w-full min-w-0">
         {config.showName ? (
@@ -174,8 +207,8 @@ export function WidgetView({
                 flex: stacked ? "0 0 auto" : "1 1 0",
                 width: stacked ? (circle ? "4.8em" : "100%") : undefined,
                 aspectRatio: circle ? "1" : undefined,
-                backgroundColor: config.lastColor,
-                color: config.digitColor,
+                backgroundColor: fill,
+                color: ink,
                 borderRadius: boxRadius,
                 maxWidth: "100%",
               }}

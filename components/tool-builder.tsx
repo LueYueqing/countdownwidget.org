@@ -623,11 +623,9 @@ export function ToolBuilder({
                 <>
                   <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
                   <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                  <ColorField
-                    label={config.skin === "circles" ? "Circle color" : config.skin === "classic" ? "Last unit color" : "Box color"}
-                    value={config.lastColor}
-                    onChange={(lastColor) => patch({ lastColor })}
-                  />
+                  {config.skin === "classic" ? (
+                    <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
+                  ) : null}
                 </>
               )}
               <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
