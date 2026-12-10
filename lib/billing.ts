@@ -84,7 +84,7 @@ export async function startCheckout(userId: string, email: string) {
   await query(
     `insert into public.orders (user_id, stripe_checkout_session_id, amount_cents, currency, status)
      values ($1, $2, $3, $4, 'pending')
-     on conflict (stripe_checkout_session_id) do nothing`,
+     on conflict (stripe_checkout_session_id) where stripe_checkout_session_id is not null do nothing`,
     [userId, checkout.id, LIFETIME_CENTS, LIFETIME_CURRENCY],
   )
   return checkout.url
@@ -103,7 +103,7 @@ export async function grantLifetimeFromCheckout(session: Stripe.Checkout.Session
   await query(
     `insert into public.orders (user_id, stripe_checkout_session_id, stripe_payment_intent_id, amount_cents, currency, status, paid_at)
      values ($1, $2, $3, $4, $5, 'paid', now())
-     on conflict (stripe_checkout_session_id) do update
+     on conflict (stripe_checkout_session_id) where stripe_checkout_session_id is not null do update
        set status = 'paid',
            paid_at = coalesce(public.orders.paid_at, now()),
            stripe_payment_intent_id = coalesce(excluded.stripe_payment_intent_id, public.orders.stripe_payment_intent_id),
