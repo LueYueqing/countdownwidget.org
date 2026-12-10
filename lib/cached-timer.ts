@@ -1,13 +1,28 @@
 import { cacheLife, cacheTag } from "next/cache"
-import { findTimer, type StoredTimer } from "@/lib/counters"
+import { findPublishedTimer, type StoredTimer } from "@/lib/counters"
+
+export type CachedTimer = StoredTimer & { lifetime: boolean }
 
 export function timerCacheTag(id: string) {
   return `timer-${id}`
 }
 
-export async function cachedTimer(id: string): Promise<StoredTimer | null> {
+export function ownerCacheTag(userId: string) {
+  return `owner-${userId}`
+}
+
+export async function cachedTimer(id: string): Promise<CachedTimer | null> {
   "use cache"
-  cacheLife("hours")
+  cacheLife("max")
   cacheTag(timerCacheTag(id))
-  return findTimer(id)
+  const timer = await findPublishedTimer(id)
+  if (!timer) return null
+  if (timer.userId) cacheTag(ownerCacheTag(timer.userId))
+  return {
+    publicId: timer.publicId,
+    kind: timer.kind,
+    name: timer.name,
+    config: timer.config,
+    lifetime: timer.lifetime,
+  }
 }

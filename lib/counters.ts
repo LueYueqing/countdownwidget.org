@@ -79,6 +79,32 @@ export async function updateTimer(publicId: string, input: WidgetConfig): Promis
   return { publicId: saved, kind, name, config: clean, path: timerPath(kind, saved) }
 }
 
+export type PublishedTimer = StoredTimer & { userId: string | null; lifetime: boolean }
+
+export async function findPublishedTimer(id: string): Promise<PublishedTimer | null> {
+  if (!/^\d{1,18}$/.test(id)) return null
+  const rows = await query<CounterRow & { user_id: string | null; lifetime: boolean }>(
+    `select c.public_id::text, c.kind, c.name, c.settings, c.user_id::text, (u.lifetime_at is not null) as lifetime
+     from public.counters c
+     left join public.users u on u.id = c.user_id
+     where c.public_id = $1::bigint`,
+    [id],
+  )
+  const row = rows[0]
+  if (!row) return null
+  const kind = asKind(row.kind)
+  if (!kind) return null
+  const config = readConfig(kind, row.settings)
+  return {
+    publicId: row.public_id,
+    kind,
+    name: row.name || config.name,
+    config,
+    userId: row.user_id,
+    lifetime: row.lifetime === true,
+  }
+}
+
 export async function findTimer(id: string): Promise<StoredTimer | null> {
   if (!/^\d{1,18}$/.test(id)) return null
   const rows = await query<CounterRow>(

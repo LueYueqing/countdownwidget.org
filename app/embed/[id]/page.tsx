@@ -2,7 +2,6 @@ import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import { EmbedFit } from "@/components/embed-fit"
 import { SavedTimer } from "@/components/saved-timer"
-import { timerOwnerHasLifetime } from "@/lib/billing"
 import { cachedTimer } from "@/lib/cached-timer"
 
 export const metadata = {
@@ -22,10 +21,9 @@ async function EmbedTimer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const timer = await cachedTimer(id)
   if (!timer) notFound()
-  const lifetime = await timerOwnerHasLifetime(timer.publicId)
   return (
     <EmbedFit>
-      <SavedTimer config={timer.config} publicId={timer.publicId} preview attribution={!lifetime} />
+      <SavedTimer config={timer.config} publicId={timer.publicId} preview attribution={!timer.lifetime} />
     </EmbedFit>
   )
 }

@@ -1,4 +1,7 @@
+import { revalidateTag } from "next/cache"
+import { after } from "next/server"
 import Stripe from "stripe"
+import { ownerCacheTag } from "@/lib/cached-timer"
 import { query } from "@/lib/db"
 
 export const LIFETIME_CENTS = 1900
@@ -21,18 +24,6 @@ export async function userHasLifetime(userId: string) {
     [userId],
   )
   return Boolean(rows[0]?.lifetime_at)
-}
-
-export async function timerOwnerHasLifetime(publicId: string) {
-  if (!/^\d{1,18}$/.test(publicId)) return false
-  const rows = await query<{ ok: boolean }>(
-    `select u.lifetime_at is not null as ok
-     from public.counters c
-     join public.users u on u.id = c.user_id
-     where c.public_id = $1::bigint`,
-    [publicId],
-  )
-  return Boolean(rows[0]?.ok)
 }
 
 async function ensureCustomer(userId: string, email: string) {
@@ -117,6 +108,7 @@ export async function grantLifetimeFromCheckout(session: Stripe.Checkout.Session
      where id = $1`,
     [userId],
   )
+  refreshOwnerTimers(userId)
 }
 
 export async function confirmCheckoutSession(sessionId: string) {
@@ -143,6 +135,13 @@ export async function revokeLifetimeForPaymentIntent(paymentIntentId: string | n
        and not exists (select 1 from public.orders where user_id = $1 and status = 'paid')`,
     [userId],
   )
+  refreshOwnerTimers(userId)
+}
+
+function refreshOwnerTimers(userId: string) {
+  after(() => {
+    revalidateTag(ownerCacheTag(userId), "max")
+  })
 }
 
 export async function billingPortalUrl(userId: string) {
