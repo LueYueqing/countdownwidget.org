@@ -750,11 +750,6 @@ export function ToolBuilder({
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs leading-5 text-muted-foreground">
-                    {kind === "countdown"
-                      ? "Pick one style. It sets the type, layout, digit colors, ending, and button. The background, date, time, and time zone stay."
-                      : "Pick one style. It sets the type, layout, digit colors, and button. The background, date, time, and time zone stay."}
-                  </p>
                   <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
                     Restore default appearance
                   </button>
