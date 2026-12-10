@@ -5,7 +5,13 @@ export const metadata = { title: "Log in" }
 
 export default function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
-    <Suspense fallback={<p className="px-6 py-8 text-sm text-muted-foreground">Loading the login form.</p>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full items-center justify-center px-6 py-10">
+          <h1 className="text-xl font-semibold tracking-tight">Login to your account</h1>
+        </div>
+      }
+    >
       <LoginForm searchParams={searchParams} />
     </Suspense>
   )

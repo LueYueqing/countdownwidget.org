@@ -12,14 +12,31 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Make a countdown timer for your website. Set the date, preview it, and copy a script or iframe. No account required."
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Countdown Widget",
+  url: "https://countdownwidget.org/",
+  description,
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://countdownwidget.org"),
   title: {
     default: "Countdown Widget for Your Website",
     template: "%s · Countdown Widget",
   },
-  description:
-    "Make a countdown timer for your website. Set the date, preview it, and copy a script or iframe. No account required.",
+  description,
+  alternates: { canonical: "./" },
+  openGraph: {
+    type: "website",
+    siteName: "Countdown Widget",
+    locale: "en_US",
+  },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         {children}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>
   );

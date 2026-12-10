@@ -1,0 +1,61 @@
+import { helpGuides } from "@/lib/help-guides"
+
+const origin = "https://countdownwidget.org"
+
+const intro = `# Countdown Widget
+
+> Make a countdown timer for your website. Set the date, preview the days, hours, minutes, and seconds, then copy a script or an iframe. No account is required to make or embed a timer.
+
+Countdown Widget is a countdown, count-up, clock, and ticker you embed on a page. The time zone is pinned, so visitors reach zero together. A made timer is shared by its number.`
+
+const tools = `## Tools
+
+- [Countdown](${origin}/): Build a countdown, then copy the share link or embed code.
+- [Count up](${origin}/countup): Count up from a start date.
+- [Clock](${origin}/clock): Show one time zone, in 12-hour or 24-hour time.
+- [Ticker](${origin}/ticker): Step a number forward on a delay you set.
+- [Stopwatch](${origin}/stopwatch): Start, lap, and reset a stopwatch in the browser.
+- [Timer](${origin}/timer): Set hours, minutes, and seconds, then start. A link such as ${origin}/5minutes opens that length.`
+
+const site = `## Site
+
+- [Help](${origin}/info/help): How to add the widget to Canva, WordPress, Shopify, Squarespace, Wix, and other builders.
+- [API](${origin}/api): Attributes for a countdown, count-up, clock, or ticker embed.
+- [Pricing](${origin}/pricing): Free embeds keep a small countdownwidget.org link. Lifetime is the plan that removes it.
+- [Contact](${origin}/info/contact): Email hello@countdownwidget.org.
+- [Terms](${origin}/info/tos): Terms of service.
+- [Privacy](${origin}/info/privacy): What a made timer stores.
+- [Accessibility](${origin}/info/accessibility): Accessibility notes.`
+
+export const llmsTxt = `${intro}
+
+${tools}
+
+${site}
+`
+
+export const llmsFullTxt = `${intro}
+
+${tools}
+
+${site}
+
+## Install guides
+
+${helpGuides
+  .map((guide) => `- [${guide.heading}](${origin}/info/help/${guide.id}): ${guide.description}`)
+  .join("\n")}
+
+## Embed
+
+A made timer uses its number. The share link is ${origin}/countdown/{number}. The embed is a script from ${origin}/embed.js plus an anchor with data-id, or an iframe at ${origin}/embed/{number}. Stopwatch and the on-page timer are not embeds.
+`
+
+export function plainText(body: string): Response {
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  })
+}

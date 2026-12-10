@@ -29,7 +29,7 @@ function parts(total: number) {
   }
 }
 
-export function TimerTool({ initialSeconds, title }: { initialSeconds: number; title: string }) {
+export function TimerTool({ initialSeconds }: { initialSeconds: number }) {
   use(browser("The timer runs in the browser."))
   const [remaining, setRemaining] = useState(initialSeconds)
   const [draft, setDraft] = useState(initialSeconds)
@@ -70,7 +70,6 @@ export function TimerTool({ initialSeconds, title }: { initialSeconds: number; t
   return (
     <div>
       <section className="flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center gap-8 px-4 text-center">
-        <h1 className="text-sm font-medium text-muted-foreground">{title}</h1>
         <p className="w-full whitespace-nowrap text-center text-[min(16vw,28vh)] font-semibold tabular-nums leading-none tracking-tight">
             {String(parts(remaining).hours).padStart(2, "0")}:{String(parts(remaining).minutes).padStart(2, "0")}:
             {String(parts(remaining).seconds).padStart(2, "0")}

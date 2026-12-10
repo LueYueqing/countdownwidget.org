@@ -8,6 +8,7 @@ import { toolCopy } from "@/lib/content"
 export const metadata = {
   title: { absolute: "Countdown Widget for Your Website" },
   description: toolCopy.countdown.paragraphs[0],
+  alternates: { canonical: "https://countdownwidget.org/" },
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<{ edit?: string | string[] }> }) {

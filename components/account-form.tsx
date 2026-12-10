@@ -3,7 +3,7 @@
 import { useActionState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import {
   Field,
   FieldDescription,
@@ -42,7 +42,7 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
       <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full items-center justify-center px-6 py-10">
         <Card className="w-full max-w-sm shadow-sm [--card-spacing:--spacing(6)]">
           <CardHeader>
-            <CardTitle className="text-xl font-semibold">Login to your account</CardTitle>
+            <h1 className="text-xl font-semibold tracking-tight">Login to your account</h1>
             <CardDescription>Enter your email below to login to your account</CardDescription>
           </CardHeader>
           <CardContent>
@@ -94,7 +94,7 @@ export function AccountForm({ mode, next = "" }: { mode: "login" | "signup"; nex
           <form action={formAction}>
             <FieldGroup>
               <FieldSet>
-                <FieldLegend>Sign up</FieldLegend>
+                <h1 className="mb-1.5 text-base font-medium">Sign up</h1>
                 <FieldDescription>
                   Create an account with your email. We send a confirmation link, and the account is ready after you open it.
                 </FieldDescription>
