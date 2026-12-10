@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation"
 import { ToolBuilder } from "@/components/tool-builder"
 import { userHasLifetime } from "@/lib/billing"
 import { findTimer } from "@/lib/counters"
@@ -14,7 +15,9 @@ export async function BuilderSlot({
   const params = await searchParams
   const edit = Array.isArray(params.edit) ? params.edit[0] : params.edit
   const session = await currentSession()
+  if (edit && !session) redirect("/")
   const timer = edit && session ? await findTimer(edit, session.id) : null
+  if (edit && !timer) redirect("/")
   const loaded = timer && timer.kind === kind ? timer : null
   const lifetime = session ? await userHasLifetime(session.id) : false
   return <ToolBuilder kind={kind} initial={loaded?.config ?? null} editId={loaded?.publicId ?? null} lifetime={lifetime} />
