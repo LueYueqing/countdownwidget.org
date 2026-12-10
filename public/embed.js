@@ -38,6 +38,15 @@
       el.setAttribute("data-cw-ready", "1")
       var dataId = el.getAttribute("data-id")
       if (dataId) {
+        var place = el.getAttribute("data-place") || "inline"
+        if (place === "top" || place === "bottom" || place === "float") {
+          try {
+            if (sessionStorage.getItem("cw-closed:" + dataId) === "1") {
+              el.style.display = "none"
+              continue
+            }
+          } catch (error) {}
+        }
         var framed = document.createElement("iframe")
         framed.src = origin + "/embed/" + encodeURIComponent(dataId) + "?count=" + countToken(dataId)
         framed.title = el.getAttribute("title") || "Countdown"
@@ -48,6 +57,44 @@
         framed.style.border = "0"
         framed.setAttribute("scrolling", "no")
         el.appendChild(framed)
+        if (place === "section") el.style.width = "100%"
+        if (place === "top" || place === "bottom" || place === "float") {
+          el.style.position = "fixed"
+          el.style.zIndex = "20"
+          el.style.margin = "0"
+          if (place === "float") {
+            el.style.right = "1rem"
+            el.style.bottom = "1rem"
+            el.style.width = "min(24rem, calc(100% - 2rem))"
+          } else {
+            el.style.left = "0"
+            el.style.right = "0"
+            el.style.width = "100%"
+            el.style[place === "top" ? "top" : "bottom"] = "0"
+          }
+          var close = document.createElement("button")
+          close.type = "button"
+          close.textContent = "Close"
+          close.setAttribute("aria-label", "Close countdown")
+          close.style.position = "absolute"
+          close.style.top = "4px"
+          close.style.right = "4px"
+          close.style.zIndex = "2"
+          close.style.border = "0"
+          close.style.borderRadius = "999px"
+          close.style.padding = "4px 8px"
+          close.style.background = "#171717"
+          close.style.color = "#fff"
+          close.style.font = "12px sans-serif"
+          close.addEventListener("click", function (event) {
+            event.preventDefault()
+            el.style.display = "none"
+            try {
+              sessionStorage.setItem("cw-closed:" + dataId, "1")
+            } catch (error) {}
+          })
+          el.appendChild(close)
+        }
         continue
       }
       var params = new URLSearchParams()

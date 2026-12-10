@@ -24,6 +24,7 @@ import {
   activityEmail,
   activityIframe,
   activityScript,
+  type EmbedPlace,
   configFromSearch,
   createConfig,
   defaultLabels,
@@ -156,6 +157,7 @@ export function ToolBuilder({
   const [previewDevice, setPreviewDevice] = useState<(typeof PREVIEW_FRAMES)[number]["id"] | "custom">("desktop")
   const [previewCustom, setPreviewCustom] = useState(640)
   const [method, setMethod] = useState("script")
+  const [embedPlace, setEmbedPlace] = useState<EmbedPlace>("inline")
   const [copied, setCopied] = useState("")
   const [made, setMade] = useState<MadeTimer | null>(null)
   const [making, setMaking] = useState(false)
@@ -279,7 +281,7 @@ export function ToolBuilder({
       ? activityIframe(origin, made.slug)
       : method === "email"
         ? activityEmail(made.config, share)
-        : activityScript(origin, made.slug)
+        : activityScript(origin, made.slug, embedPlace)
   const backgrounds = BACKGROUNDS
   const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
 
@@ -907,12 +909,29 @@ export function ToolBuilder({
                   <TabsTrigger value="iframe">iframe</TabsTrigger>
                   <TabsTrigger value="email">Email</TabsTrigger>
                 </TabsList>
+                {method === "script" ? (
+                  <div className="grid gap-2 pt-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {EMBED_PLACES.map((place) => (
+                        <button
+                          key={place.id}
+                          type="button"
+                          onClick={() => setEmbedPlace(place.id)}
+                          className={embedPlace === place.id ? "rounded-md bg-foreground px-2 py-1 text-xs text-background" : "rounded-md bg-muted px-2 py-1 text-xs"}
+                        >
+                          {place.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-xs leading-5 text-muted-foreground">{EMBED_PLACES.find((place) => place.id === embedPlace)?.note}</p>
+                  </div>
+                ) : null}
                 <TabsContent value={method} className="pt-3">
                   <Textarea readOnly value={code} className="min-h-28 font-mono text-xs" />
                 </TabsContent>
               </Tabs>
               <p className="text-sm text-muted-foreground">
-                Saving is already done. Choose Script, iframe, or Email, then copy. The code matches the preview you saved. The script only stores this timer&apos;s code, so a later save updates sites that already have it.
+                Saving is already done. Choose Script, iframe, or Email, then copy. The code matches the preview you saved. The script only stores this timer&apos;s code, so a later save updates sites that already have it. iframe and email stay in the page flow. Top, bottom, and floating bars are only in the script, and each has a close button.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => copy(code, "code")}>
@@ -983,6 +1002,14 @@ function FixedMomentNote({
     </p>
   )
 }
+
+const EMBED_PLACES: { id: EmbedPlace; label: string; note: string }[] = [
+  { id: "inline", label: "In the page", note: "Paste the script where the timer should appear in the content. It stays in that spot." },
+  { id: "section", label: "Full width", note: "Paste the script as its own block. It stretches to the container width and stays in the page flow." },
+  { id: "top", label: "Top bar", note: "Paste the script once, near the end of the page. It pins to the top and can cover a top menu. The visitor can close it until this tab closes." },
+  { id: "bottom", label: "Bottom bar", note: "Paste the script once, near the end of the page. It pins to the bottom and can cover a button there. The visitor can close it until this tab closes." },
+  { id: "float", label: "Corner card", note: "Paste the script once, near the end of the page. It sits at the bottom-right, inside the screen, and can cover a corner button. The visitor can close it until this tab closes." },
+]
 
 const WEEKDAYS = [
   { value: 0, label: "Sun" },
