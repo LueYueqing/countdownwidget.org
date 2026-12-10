@@ -16,8 +16,9 @@ import {
 import { Input } from "@/components/ui/input"
 import { requestPasswordReset, resetPassword, type AuthState } from "@/lib/auth-actions"
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ email }: { email?: string }) {
   const [state, formAction, pending] = useActionState(requestPasswordReset, null as AuthState)
+  const locked = Boolean(email)
   if (state?.sent) {
     return (
       <div className="mx-auto w-full max-w-md px-6 py-8">
@@ -26,8 +27,17 @@ export function ForgotPasswordForm() {
             <FieldSet>
               <FieldLegend>Check your email</FieldLegend>
               <FieldDescription>
-                If an account uses that email, we sent a link to choose a new password. The link expires in 2 hours.{" "}
-                <Link href="/accounts/login">Back to log in</Link>
+                {locked ? (
+                  <>
+                    We sent a link to {email} so you can choose a new password. The link expires in 2 hours.{" "}
+                    <Link href="/my">Back to my timers</Link>
+                  </>
+                ) : (
+                  <>
+                    If an account uses that email, we sent a link to choose a new password. The link expires in 2 hours.{" "}
+                    <Link href="/accounts/login">Back to log in</Link>
+                  </>
+                )}
               </FieldDescription>
             </FieldSet>
           </CardContent>
@@ -43,11 +53,26 @@ export function ForgotPasswordForm() {
             <FieldGroup>
               <FieldSet>
                 <FieldLegend>Forgot password</FieldLegend>
-                <FieldDescription>Enter the email you confirmed. We will send a link to set a new password.</FieldDescription>
+                <FieldDescription>
+                  {locked
+                    ? "We will send a link to the email on this account."
+                    : "Enter the email you confirmed. We will send a link to set a new password."}
+                </FieldDescription>
                 <FieldGroup>
                   <Field data-invalid={state?.error ? true : undefined}>
                     <FieldLabel htmlFor="email">Email</FieldLabel>
-                    <Input id="email" type="email" name="email" autoComplete="email" required aria-invalid={state?.error ? true : undefined} />
+                    <Input
+                      id="email"
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      required
+                      defaultValue={email}
+                      readOnly={locked}
+                      aria-readonly={locked || undefined}
+                      className={locked ? "bg-muted" : undefined}
+                      aria-invalid={state?.error ? true : undefined}
+                    />
                     {state?.error ? <FieldError>{state.error}</FieldError> : null}
                   </Field>
                 </FieldGroup>

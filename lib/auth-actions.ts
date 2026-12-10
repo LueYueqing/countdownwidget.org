@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation"
 import { sendConfirmation, sendPasswordReset } from "@/lib/email"
-import { clearSessionCookie, setSessionCookie } from "@/lib/session"
+import { clearSessionCookie, currentSession, setSessionCookie } from "@/lib/session"
 import {
   findUserByEmail,
   hashPassword,
@@ -80,7 +80,8 @@ export async function logOut() {
 const RESET_MS = 2 * 60 * 60 * 1000
 
 export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
-  const email = cleanEmail(formData.get("email"))
+  const session = await currentSession()
+  const email = cleanEmail(session ? session.email : formData.get("email"))
   if (!email) return { error: "Enter a valid email address." }
   const user = await findUserByEmail(email)
   if (user?.email_verified_at) {
