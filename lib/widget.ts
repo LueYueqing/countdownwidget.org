@@ -29,8 +29,8 @@ const SKIN_IDS = ["classic", "cards", "horizontal", "text", "banner", "tabs", "c
 export type SkinId = (typeof SKIN_IDS)[number]
 
 export const SKINS: { id: SkinId; label: string }[] = [
-  { id: "classic", label: "Minimal" },
-  { id: "cards", label: "Blocks" },
+  { id: "classic", label: "Classic" },
+  { id: "cards", label: "Cards" },
   { id: "horizontal", label: "Horizontal" },
   { id: "text", label: "Text" },
   { id: "banner", label: "Banner" },

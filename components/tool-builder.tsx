@@ -759,6 +759,7 @@ export function ToolBuilder({
                       </button>
                     ))}
                   </div>
+                  <p className="text-xs leading-5 text-muted-foreground">A theme changes colors and type. It keeps the style selected below.</p>
                   <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
                     Restore default appearance
                   </button>
@@ -1130,9 +1131,9 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
 }
 
 const THEMES: { id: string; label: string; patch: Partial<WidgetConfig> }[] = [
-  { id: "minimal", label: "Minimal", patch: { skin: "classic", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#171717", nameColor: "#525252", lastColor: "#171717", borderWidth: 0, radius: 16 } },
-  { id: "modern", label: "Modern", patch: { skin: "cards", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#f4f4f5", digitColor: "#18181b", nameColor: "#3f3f46", lastColor: "#18181b", borderWidth: 0, radius: 16 } },
-  { id: "dark", label: "Dark", patch: { skin: "cards", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#18181b", digitColor: "#fafafa", nameColor: "#d4d4d8", lastColor: "#fde68a", borderWidth: 0, radius: 16 } },
-  { id: "elegant", label: "Elegant", patch: { skin: "classic", font: "serif", background: "none", photo: null, transparent: false, backgroundColor: "#faf7f2", digitColor: "#3f2a1d", nameColor: "#7c5b4a", lastColor: "#9f1239", borderWidth: 0, radius: 8 } },
-  { id: "shop", label: "E-commerce", patch: { skin: "cards", font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#111827", nameColor: "#374151", lastColor: "#e10600", borderColor: "#e5e7eb", borderWidth: 1, radius: 12 } },
+  { id: "minimal", label: "Minimal", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#171717", nameColor: "#525252", lastColor: "#171717", borderWidth: 0, radius: 16 } },
+  { id: "modern", label: "Modern", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#f4f4f5", digitColor: "#18181b", nameColor: "#3f3f46", lastColor: "#18181b", borderWidth: 0, radius: 16 } },
+  { id: "dark", label: "Dark", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#18181b", digitColor: "#fafafa", nameColor: "#d4d4d8", lastColor: "#fde68a", borderWidth: 0, radius: 16 } },
+  { id: "elegant", label: "Elegant", patch: { font: "serif", background: "none", photo: null, transparent: false, backgroundColor: "#faf7f2", digitColor: "#3f2a1d", nameColor: "#7c5b4a", lastColor: "#9f1239", borderWidth: 0, radius: 8 } },
+  { id: "shop", label: "E-commerce", patch: { font: "system", background: "none", photo: null, transparent: false, backgroundColor: "#ffffff", digitColor: "#111827", nameColor: "#374151", lastColor: "#e10600", borderColor: "#e5e7eb", borderWidth: 1, radius: 12 } },
 ]

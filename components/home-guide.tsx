@@ -28,7 +28,7 @@ export function HomeGuide() {
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Customize the countdown</h2>
         <p className="mt-2">
-          Layouts you can switch without clearing the date are Minimal, Blocks, Horizontal, Text, Banner, Tabs, Circles, Outline, and Rings. Colors, font, corner radius, border, and background change in the preview before you save. Official looks and looks saved in this browser do not replace the date, time, or time zone.
+          Styles you can switch without clearing the date are Classic, Cards, Tabs, Circles, Outline, Rings, Horizontal, Text, and Banner. A theme changes colors and type and keeps the style. Official looks and looks saved in this browser do not replace the date, time, or time zone.
         </p>
       </section>
       <section>
