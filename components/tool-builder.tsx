@@ -436,9 +436,10 @@ export function ToolBuilder({
           </CardContent>
         </Card>
 
-        <div className="order-1 flex flex-col lg:order-2">
-          <WidgetView preview freeNote={!lifetime} attribution={!lifetime} config={config} now={now} />
-          <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
+        <div className="order-1 lg:order-2">
+          <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
+            <WidgetView preview freeNote={!lifetime} attribution={!lifetime} config={config} now={now} />
+            <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
             <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
             </Button>
@@ -455,6 +456,7 @@ export function ToolBuilder({
               Reset
             </button>
             <PlatformMarks items={builderPlatforms.map((id) => ({ id, title: helpGuide(id)?.title ?? id }))} />
+            </div>
           </div>
         </div>
 
