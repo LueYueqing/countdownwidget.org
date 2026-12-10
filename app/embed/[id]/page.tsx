@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { EmbedFit } from "@/components/embed-fit"
 import { SavedTimer } from "@/components/saved-timer"
 import { timerOwnerHasLifetime } from "@/lib/billing"
-import { findTimer } from "@/lib/counters"
+import { cachedTimer } from "@/lib/cached-timer"
 
 export const metadata = {
   title: "Embed",
@@ -20,7 +20,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
 async function EmbedTimer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const timer = await findTimer(id)
+  const timer = await cachedTimer(id)
   if (!timer) notFound()
   const lifetime = await timerOwnerHasLifetime(timer.publicId)
   return (
