@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import { LiveClock } from "@/components/live-clock"
 import { PublicTimerBar } from "@/components/public-timer-bar"
 import { SavedTimer } from "@/components/saved-timer"
 import { cachedTimer } from "@/lib/cached-timer"
@@ -13,13 +14,24 @@ export async function PublicTimer({
 }) {
   const { id } = await params
   const timer = await cachedTimer(id)
-  if (!timer || timer.kind !== kind) notFound()
+  if (!timer) return <MissingTimer />
+  if (timer.kind !== kind) notFound()
   return (
     <div className="flex min-h-svh w-full flex-1 flex-col">
       <div className="flex min-h-0 w-full flex-1 flex-col justify-center">
         <SavedTimer config={timer.config} publicId={timer.publicId} preview attribution={false} />
       </div>
       <PublicTimerBar kind={timer.kind} publicId={timer.publicId} path={timerPath(timer.kind, timer.publicId)} />
+    </div>
+  )
+}
+
+function MissingTimer() {
+  return (
+    <div className="flex min-h-svh w-full flex-1 flex-col">
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center px-6">
+        <LiveClock />
+      </div>
     </div>
   )
 }

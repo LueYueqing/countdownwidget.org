@@ -1,6 +1,6 @@
 import { Suspense } from "react"
-import { notFound } from "next/navigation"
 import { EmbedFit } from "@/components/embed-fit"
+import { LiveClock } from "@/components/live-clock"
 import { SavedTimer } from "@/components/saved-timer"
 import { cachedTimer } from "@/lib/cached-timer"
 
@@ -20,7 +20,13 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 async function EmbedTimer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const timer = await cachedTimer(id)
-  if (!timer) notFound()
+  if (!timer) {
+    return (
+      <EmbedFit>
+        <LiveClock />
+      </EmbedFit>
+    )
+  }
   return (
     <EmbedFit>
       <SavedTimer config={timer.config} publicId={timer.publicId} preview attribution={!timer.lifetime} />
