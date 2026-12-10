@@ -63,11 +63,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function SkinMark({ id }: { id: SkinId }) {
-  if (id === "classic" || id === "horizontal") return <span className="flex h-8 items-center text-sm font-semibold tracking-tight">12:05</span>
-  if (id === "text") return <span className="flex h-8 items-center text-xs leading-tight">12 days 4 hours</span>
+  if (id === "classic" || id === "horizontal") return <span className="flex h-8 w-full items-center justify-center text-sm font-semibold tracking-tight">12:05</span>
+  if (id === "text") return <span className="flex h-8 w-full items-center justify-center text-center text-xs leading-tight">12 days 4 hours</span>
   if (id === "banner") {
     return (
-      <span className="flex h-8 w-full items-center justify-between gap-2 text-xs font-semibold">
+      <span className="flex h-8 w-full items-center justify-center gap-2 text-xs font-semibold">
         <span className="truncate">Name</span>
         <span>12:05</span>
       </span>
@@ -75,7 +75,7 @@ function SkinMark({ id }: { id: SkinId }) {
   }
   if (id === "rings") {
     return (
-      <span className="flex h-8 items-end gap-1">
+      <span className="flex h-8 w-full items-center justify-center gap-1">
         {Array.from({ length: 4 }, (_, index) => (
           <span key={index} className="size-2.5 rounded-full border-2 border-current" />
         ))}
@@ -84,7 +84,7 @@ function SkinMark({ id }: { id: SkinId }) {
   }
   const shape = id === "circles" ? "size-2.5 rounded-full" : id === "outline" ? "h-2.5 w-5 rounded-[3px]" : "size-2.5 rounded-[3px]"
   return (
-    <span className="flex h-8 items-end gap-1">
+    <span className="flex h-8 w-full items-center justify-center gap-1">
       {Array.from({ length: 4 }, (_, index) => (
         <span key={index} className="flex flex-col items-center gap-0.5">
           {id === "tabs" ? <span className="h-0.5 w-2.5 bg-current opacity-50" /> : null}
@@ -98,10 +98,21 @@ function SkinMark({ id }: { id: SkinId }) {
 function SceneMark({ patch }: { patch: Partial<WidgetConfig> }) {
   const skin = patch.skin ?? "classic"
   return (
-    <span className="flex h-8 w-full items-center overflow-hidden rounded-md px-1.5" style={{ background: patch.backgroundColor ?? "#ffffff", color: patch.digitColor ?? "#171717" }}>
+    <span className="flex h-8 w-full items-center justify-center overflow-hidden rounded-md px-1.5" style={{ background: patch.backgroundColor ?? "#ffffff", color: patch.digitColor ?? "#171717" }}>
       <SkinMark id={skin} />
     </span>
   )
+}
+
+function zoneGroups(zones: string[]) {
+  const groups: { label: string; zones: string[] }[] = []
+  for (const zone of zones) {
+    const label = zone.includes("/") ? zone.slice(0, zone.indexOf("/")) : "Other"
+    const group = groups.find((item) => item.label === label)
+    if (group) group.zones.push(zone)
+    else groups.push({ label, zones: [zone] })
+  }
+  return groups
 }
 
 function Choice({
@@ -307,7 +318,7 @@ export function ToolBuilder({
   const zones = useMemo(() => {
     const all = listTimeZones()
     const query = zoneQuery.trim().toLowerCase()
-    const filtered = (query ? all.filter((zone) => zone.toLowerCase().includes(query)) : all).slice(0, 80)
+    const filtered = query ? all.filter((zone) => zone.toLowerCase().includes(query)) : all.slice()
     if (!filtered.includes(config.timezone)) filtered.unshift(config.timezone)
     return filtered
   }, [zoneQuery, config.timezone])
@@ -427,10 +438,14 @@ export function ToolBuilder({
                   value={config.timezone}
                   onChange={(event) => patch({ timezone: event.target.value })}
                 >
-                  {zones.map((zone) => (
-                    <option key={zone} value={zone}>
-                      {zone}
-                    </option>
+                  {zoneGroups(zones).map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.zones.map((zone) => (
+                        <option key={zone} value={zone}>
+                          {zone}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </span>
@@ -761,10 +776,10 @@ export function ToolBuilder({
                         key={theme.id}
                         type="button"
                         onClick={() => patch(theme.patch)}
-                        className={activeThemeId(config) === theme.id ? "rounded-lg p-1.5 text-left ring-2 ring-foreground" : "rounded-lg p-1.5 text-left ring-1 ring-border"}
+                        className={activeThemeId(config) === theme.id ? "rounded-lg p-1.5 text-center ring-2 ring-foreground" : "rounded-lg p-1.5 text-center ring-1 ring-border"}
                       >
                         <SceneMark patch={theme.patch} />
-                        <span className="mt-1 block text-xs">{theme.label}</span>
+                        <span className="mt-1 block text-center text-xs">{theme.label}</span>
                       </button>
                     ))}
                   </div>
