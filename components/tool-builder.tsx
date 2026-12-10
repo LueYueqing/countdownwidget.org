@@ -761,8 +761,8 @@ export function ToolBuilder({
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">
                     {kind === "countdown"
-                      ? "Minimal, Modern, Dark, Elegant, and E-commerce change colors and type and keep the style below. Sale, Product Launch, Webinar, Event, and Holiday also set the style, the ending, and the button. The date, time, and time zone stay."
-                      : "A theme changes colors and type. It keeps the style selected below. The date, time, and time zone stay."}
+                      ? "Every theme sets the style, colors, type, ending, and button. The date, time, and time zone stay."
+                      : "Every theme sets the style, colors, type, and button. The date, time, and time zone stay."}
                   </p>
                   <button type="button" onClick={restoreAppearance} className="w-fit text-xs text-muted-foreground underline underline-offset-2">
                     Restore default appearance
