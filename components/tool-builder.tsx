@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { makeCounter } from "@/lib/counter-actions"
 import type { MadeTimer } from "@/lib/counters"
+import { PlatformMarks } from "@/components/platform-marks"
 import { builderPlatforms, helpGuide } from "@/lib/help-guides"
 import { listTimeZones } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
@@ -448,13 +449,7 @@ export function ToolBuilder({
             >
               Reset
             </button>
-            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              {builderPlatforms.map((id) => (
-                <Link key={id} href={`/info/help/${id}`} className="hover:text-foreground">
-                  {helpGuide(id)?.title ?? id}
-                </Link>
-              ))}
-            </div>
+            <PlatformMarks items={builderPlatforms.map((id) => ({ id, title: helpGuide(id)?.title ?? id }))} />
           </div>
         </div>
 

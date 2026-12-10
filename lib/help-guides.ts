@@ -353,6 +353,25 @@ export const helpGuides: HelpGuide[] = [
   },
 ]
 
+const platformIconFile: Record<string, string> = {
+  canva: "canva.svg",
+  wordpress: "wordpress.svg",
+  shopify: "shopify.png",
+  squarespace: "squarespace.png",
+  wix: "wix.png",
+  weebly: "weebly.png",
+  drupal: "drupal.png",
+  webflow: "webflow.svg",
+  jimdo: "jimdo.png",
+  blogger: "blogger.png",
+  tumblr: "tumblr.png",
+}
+
+export function platformIcon(id: string) {
+  const file = platformIconFile[id]
+  return file ? `/integrations/${file}` : null
+}
+
 export function helpGuide(id: string): HelpGuide | undefined {
   return helpGuides.find((guide) => guide.id === id)
 }

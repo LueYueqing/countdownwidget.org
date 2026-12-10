@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { PlatformMarks } from "@/components/platform-marks"
 import { helpGuides } from "@/lib/help-guides"
 
 export const metadata = {
@@ -15,15 +16,9 @@ export default function Page() {
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
         Instructions for adding a countdown widget to common site builders. Count-up, clock, and ticker use the same paste. Make the timer first, then copy Script or iframe from Share and embed.
       </p>
-      <ul className="mt-8 space-y-3">
-        {builders.map((guide) => (
-          <li key={guide.id}>
-            <Link href={`/info/help/${guide.id}`} className="text-sm text-foreground underline-offset-4 hover:underline">
-              Adding a widget to {guide.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-8">
+        <PlatformMarks align="start" items={builders.map((guide) => ({ id: guide.id, title: guide.title }))} />
+      </div>
       <h2 className="mt-10 text-lg font-semibold">Other places</h2>
       <ul className="mt-4 space-y-3">
         {others.map((guide) => (

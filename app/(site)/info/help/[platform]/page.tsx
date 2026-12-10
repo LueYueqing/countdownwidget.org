@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { helpGuide, helpGuides, type HelpGuide } from "@/lib/help-guides"
+import { helpGuide, helpGuides, platformIcon, type HelpGuide } from "@/lib/help-guides"
 
 export function generateStaticParams() {
   return helpGuides.map((guide) => ({ platform: guide.id }))
@@ -28,7 +28,12 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
           Help
         </Link>
       </p>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">{guide.heading}</h1>
+      <div className="mt-4 flex items-center gap-3">
+        {platformIcon(guide.id) ? (
+          <img src={platformIcon(guide.id) ?? ""} alt="" width={40} height={40} className="size-10 shrink-0 object-contain" />
+        ) : null}
+        <h1 className="text-2xl font-semibold tracking-tight">{guide.heading}</h1>
+      </div>
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
         Make the timer on the{" "}
         <Link href="/" className="text-foreground underline-offset-4 hover:underline">
