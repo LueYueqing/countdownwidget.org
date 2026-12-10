@@ -29,7 +29,7 @@ async function EmbedTimer({ params }: { params: Promise<{ id: string }> }) {
   }
   return (
     <EmbedFit>
-      <SavedTimer config={timer.config} publicId={timer.publicId} preview attribution={!timer.lifetime} />
+      <SavedTimer config={timer.config} slug={timer.slug} preview attribution={!timer.lifetime} />
     </EmbedFit>
   )
 }

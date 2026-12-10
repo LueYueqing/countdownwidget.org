@@ -22,7 +22,7 @@ export const helpGuides: HelpGuide[] = [
     sections: [
       {
         steps: [
-          "Make the timer, then open Share and embed and choose iframe. Copy the address in the iframe src. It looks like https://countdownwidget.org/embed/8. That address is the embed URL.",
+          "Make the timer, then open Share and embed and choose iframe. Copy the address in the iframe src. It looks like https://countdownwidget.org/embed/kmnqw. That address is the embed URL.",
           "Open the Canva website editor. In Apps, open Embed.",
           "Paste the embed URL and add it to the page. Resize the frame so the numbers are not cut off.",
           "Publish the website and open the live page. A Canva design file does not keep a live timer, so use a Canva website.",
@@ -293,7 +293,7 @@ export const helpGuides: HelpGuide[] = [
     sections: [
       {
         steps: [
-          "Make the timer and copy the iframe. Use the address inside the iframe src, such as https://countdownwidget.org/embed/8.",
+          "Make the timer and copy the iframe. Use the address inside the iframe src, such as https://countdownwidget.org/embed/kmnqw.",
           "On the Notion page, type /embed.",
           "Paste the embed URL. Notion shows the frame on the page.",
         ],

@@ -3,7 +3,7 @@ import { ToolBuilder } from "@/components/tool-builder"
 import { userHasLifetime } from "@/lib/billing"
 import { findTimer } from "@/lib/counters"
 import { currentSession } from "@/lib/session"
-import type { BuilderKind } from "@/lib/widget"
+import { toolPath, type BuilderKind } from "@/lib/widget"
 
 export async function BuilderSlot({
   kind,
@@ -18,7 +18,8 @@ export async function BuilderSlot({
   if (edit && !session) redirect("/")
   const timer = edit && session ? await findTimer(edit, session.id) : null
   if (edit && !timer) redirect("/")
+  if (timer && timer.kind === kind && edit !== timer.slug) redirect(`${toolPath(kind)}?edit=${timer.slug}`)
   const loaded = timer && timer.kind === kind ? timer : null
   const lifetime = session ? await userHasLifetime(session.id) : false
-  return <ToolBuilder kind={kind} initial={loaded?.config ?? null} editId={loaded?.publicId ?? null} lifetime={lifetime} />
+  return <ToolBuilder kind={kind} initial={loaded?.config ?? null} editId={loaded?.slug ?? null} lifetime={lifetime} />
 }

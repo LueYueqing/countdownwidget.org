@@ -6,12 +6,12 @@ import type { WidgetConfig } from "@/lib/widget"
 
 export function SavedTimer({
   config,
-  publicId,
+  slug,
   preview = false,
   attribution = true,
 }: {
   config: WidgetConfig
-  publicId?: string
+  slug?: string
   preview?: boolean
   attribution?: boolean
 }) {
@@ -25,8 +25,8 @@ export function SavedTimer({
   }, [])
 
   useEffect(() => {
-    if (!publicId || !shouldCountView(publicId)) return
-    const body = JSON.stringify({ id: publicId })
+    if (!slug || !shouldCountView(slug)) return
+    const body = JSON.stringify({ id: slug })
     const blob = new Blob([body], { type: "application/json" })
     if (navigator.sendBeacon("/api/shown", blob)) return
     void fetch("/api/shown", {
@@ -35,7 +35,7 @@ export function SavedTimer({
       body,
       keepalive: true,
     })
-  }, [publicId])
+  }, [slug])
 
   if (now === null) return null
   return <WidgetView config={config} now={now} preview={preview} attribution={attribution} />
@@ -43,15 +43,15 @@ export function SavedTimer({
 
 const SHOW_GAP_MS = 60 * 60 * 1000
 
-function shouldCountView(publicId: string) {
+function shouldCountView(slug: string) {
   const count = new URLSearchParams(window.location.search).get("count")
   if (count === "0") return false
   if (count === "1") return true
-  return rememberView(publicId)
+  return rememberView(slug)
 }
 
-function rememberView(publicId: string) {
-  const key = `cw-shown:${publicId}`
+function rememberView(slug: string) {
+  const key = `cw-shown:${slug}`
   const now = Date.now()
   try {
     const previous = Number(localStorage.getItem(key) || 0)

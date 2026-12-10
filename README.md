@@ -25,7 +25,7 @@ Countdown, count-up, clock, and ticker can be embedded. The stopwatch and the on
 2. Paste it into your page. The same embed works on [WordPress, Shopify, Wix, Squarespace, Webflow, and other builders](https://countdownwidget.org/info/help).
 3. Publish. The timer keeps the date, colors, and time zone you chose.
 
-A saved timer is shared by its number. The public page is `https://countdownwidget.org/countdown/12`. The embed is a script from `https://countdownwidget.org/embed.js`, or an iframe at `https://countdownwidget.org/embed/12`. There is no API key. The [attribute list](https://countdownwidget.org/api) matches the share link.
+A saved timer is shared by a letter code. The public page is `https://countdownwidget.org/countdown/kmnqw`. The embed is a script from `https://countdownwidget.org/embed.js`, or an iframe at `https://countdownwidget.org/embed/kmnqw`. There is no API key. The [attribute list](https://countdownwidget.org/api) matches the share link.
 
 You can also copy an email link, or describe a timer directly with `data-*` attributes on a `countdownwidget` element.
 

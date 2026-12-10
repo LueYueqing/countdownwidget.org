@@ -29,24 +29,24 @@ export function MyCounters({ session, counters }: { session: { email: string } |
       ) : (
         <ul className="mt-6 divide-y">
           {counters.map((counter) => (
-            <li key={counter.publicId} className="py-3">
+            <li key={counter.slug} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 <Link href={counter.path} className="min-w-0 font-medium hover:underline">
                   {counter.name}
                 </Link>
                 <div className="flex flex-wrap items-center gap-1">
-                  <Button variant="ghost" size="sm" render={<Link href={`${toolPath(counter.kind)}?edit=${counter.publicId}`} />}>
+                  <Button variant="ghost" size="sm" render={<Link href={`${toolPath(counter.kind)}?edit=${counter.slug}`} />}>
                     <Pencil data-icon="inline-start" />
                     Edit
                   </Button>
                   <form action={cloneCounter}>
-                    <input type="hidden" name="id" value={counter.publicId} />
+                    <input type="hidden" name="id" value={counter.slug} />
                     <Button type="submit" variant="ghost" size="sm">
                       <Copy data-icon="inline-start" />
                       Clone
                     </Button>
                   </form>
-                  <DeleteCounter id={counter.publicId} name={counter.name} action={removeCounter} />
+                  <DeleteCounter id={counter.slug} name={counter.name} action={removeCounter} />
                   <Button variant="ghost" size="sm" render={<Link href={counter.path} target="_blank" rel="noreferrer" />}>
                     <ExternalLink data-icon="inline-start" />
                     Open link

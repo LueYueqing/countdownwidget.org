@@ -6,7 +6,7 @@ const intro = `# Countdown Widget
 
 > Make a countdown timer for your website. Set the date, preview the days, hours, minutes, and seconds, then copy a script or an iframe. No account is required to make or embed a timer.
 
-Countdown Widget is a countdown, count-up, clock, and ticker you embed on a page. The time zone is pinned, so visitors reach zero together. A made timer is shared by its number.`
+Countdown Widget is a countdown, count-up, clock, and ticker you embed on a page. The time zone is pinned, so visitors reach zero together. A made timer is shared by a letter code.`
 
 const tools = `## Tools
 
@@ -48,7 +48,7 @@ ${helpGuides
 
 ## Embed
 
-A made timer uses its number. The share link is ${origin}/countdown/{number}. The embed is a script from ${origin}/embed.js plus an anchor with data-id, or an iframe at ${origin}/embed/{number}. Stopwatch and the on-page timer are not embeds.
+A made timer uses a letter code. The share link is ${origin}/countdown/{code}. The embed is a script from ${origin}/embed.js plus an anchor with data-id, or an iframe at ${origin}/embed/{code}. Stopwatch and the on-page timer are not embeds.
 `
 
 export function plainText(body: string): Response {

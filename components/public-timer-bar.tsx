@@ -19,12 +19,12 @@ const nextTimer: Record<BuilderKind, string> = {
 
 export function PublicTimerBar({
   kind,
-  publicId,
+  slug,
   path,
   canEdit = false,
 }: {
   kind: BuilderKind
-  publicId: string
+  slug: string
   path: string
   canEdit?: boolean
 }) {
@@ -55,8 +55,8 @@ export function PublicTimerBar({
   }, [open])
 
   const share = origin ? `${origin}${path}` : path
-  const embed = origin ? activityScript(origin, publicId) : ""
-  const editHref = `${toolPath(kind)}?edit=${publicId}`
+  const embed = origin ? activityScript(origin, slug) : ""
+  const editHref = `${toolPath(kind)}?edit=${slug}`
 
   async function copy(value: string, label: string) {
     await navigator.clipboard.writeText(value)

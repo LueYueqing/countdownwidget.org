@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   } catch {
     return new Response(null, { status: 400 })
   }
-  if (!/^\d{1,18}$/.test(id)) return new Response(null, { status: 400 })
+  if (!/^[a-z]{5,7}$/.test(id) && !/^\d{1,18}$/.test(id)) return new Response(null, { status: 400 })
   await noteTimerShown(id)
   return new Response(null, { status: 204 })
 }

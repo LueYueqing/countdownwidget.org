@@ -17,9 +17,11 @@ export async function cachedTimer(id: string): Promise<CachedTimer | null> {
   cacheTag(timerCacheTag(id))
   const timer = await findPublishedTimer(id)
   if (!timer) return null
+  cacheTag(timerCacheTag(timer.slug))
+  if (timer.legacyId) cacheTag(timerCacheTag(timer.legacyId))
   if (timer.userId) cacheTag(ownerCacheTag(timer.userId))
   return {
-    publicId: timer.publicId,
+    slug: timer.slug,
     kind: timer.kind,
     name: timer.name,
     config: timer.config,

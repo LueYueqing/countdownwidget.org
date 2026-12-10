@@ -222,10 +222,10 @@ export function ToolBuilder({
   const code = !made
     ? ""
     : method === "iframe"
-      ? activityIframe(origin, made.publicId)
+      ? activityIframe(origin, made.slug)
       : method === "email"
         ? activityEmail(made.config, share)
-        : activityScript(origin, made.publicId)
+        : activityScript(origin, made.slug)
   const backgrounds = BACKGROUNDS
   const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
 
@@ -707,7 +707,7 @@ export function ToolBuilder({
                 </TabsContent>
               </Tabs>
               <p className="text-sm text-muted-foreground">
-                The script only stores this timer&apos;s number. Style, colors, and size load from that number, so a later save updates sites that already have this code.
+                The script only stores this timer&apos;s code. Style, colors, and size load from that code, so a later save updates sites that already have this code.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => copy(code, "code")}>
