@@ -26,6 +26,16 @@ function unitFontSize(count: number, stacked: boolean): string {
   return `clamp(0.7rem, ${(82 / em).toFixed(2)}cqw, 12rem)`
 }
 
+function nameFontSize(name: string): string {
+  let em = 0
+  for (const char of name.trim()) {
+    const code = char.codePointAt(0) ?? 0
+    em += code > 0xff ? 1.05 : 0.58
+  }
+  const cqw = Math.min(6, 90 / Math.max(em, 1))
+  return `clamp(0.75rem, ${cqw.toFixed(2)}cqw, 2rem)`
+}
+
 export function WidgetView({
   config,
   now,
@@ -44,8 +54,8 @@ export function WidgetView({
   const figure = "font-semibold tabular-nums leading-none"
   const figureSize = "clamp(0.875rem, 14cqw, 6rem)"
   const number = "text-[1em] font-semibold tabular-nums leading-none"
-  const nameClass = preview ? "mb-2 text-center leading-tight" : "mb-1 text-center leading-tight"
-  const nameSize = preview ? "clamp(0.8rem, 4cqw, 1.25rem)" : "clamp(0.7rem, 3.5cqw, 0.875rem)"
+  const nameClass = `${preview ? "mb-2" : "mb-1"} w-full min-w-0 max-w-full truncate text-center leading-tight`
+  const nameSize = nameFontSize(config.name)
   const frame: CSSProperties = {
     width: preview ? "100%" : `${config.width}${config.widthUnit}`,
     maxWidth: "100%",
@@ -61,13 +71,14 @@ export function WidgetView({
     fontFamily: FONTS[config.font],
     boxSizing: "border-box",
     containerType: "inline-size",
+    minWidth: 0,
   }
 
   let body: ReactNode
   if (config.kind === "clock") {
     const clock = formatClock(now, config.timezone, config.hour12)
     body = (
-      <div className="text-center">
+      <div className="w-full min-w-0 text-center">
         {config.showName ? (
           <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
@@ -77,7 +88,7 @@ export function WidgetView({
           {clock.time}
         </div>
         {config.showDate ? (
-          <div className="mt-2 text-sm" style={{ color: config.nameColor, fontSize: nameSize }}>
+          <div className="mt-2 w-full truncate text-center text-sm" style={{ color: config.nameColor }}>
             {clock.date}
           </div>
         ) : null}
@@ -86,7 +97,7 @@ export function WidgetView({
   } else if (config.kind === "ticker") {
     const ticker = tickerNumber(config, now)
     body = (
-      <div className="text-center">
+      <div className="w-full min-w-0 text-center">
         {config.showName ? (
           <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
@@ -106,7 +117,7 @@ export function WidgetView({
   } else {
     const parts = splitUnits(config, now)
     body = (
-      <div className="w-full">
+      <div className="w-full min-w-0">
         {config.showName ? (
           <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
