@@ -80,7 +80,11 @@ function BoxLabel({ beside, label }: { beside: boolean; label: string }) {
   )
 }
 
-function unitFontSize(count: number, stacked: boolean): string {
+function unitFontSize(count: number, stacked: boolean, beside = false): string {
+  if (beside) {
+    const em = stacked ? 8 : Math.max(count, 1) * 3.7 + Math.max(count - 1, 0) * 0.45
+    return `clamp(0.7rem, ${(88 / em).toFixed(2)}cqw, 4.5rem)`
+  }
   const em = stacked ? 2.6 : Math.max(count, 1) * 1.85 + Math.max(count - 1, 0) * 0.5
   return `clamp(0.7rem, ${(82 / em).toFixed(2)}cqw, 12rem)`
 }
@@ -224,20 +228,20 @@ export function WidgetView({
           </div>
         ) : null}
         <div
-          className={stacked ? "flex w-full flex-col items-center gap-[0.45em]" : "flex w-full items-stretch justify-center gap-[0.4em]"}
-          style={{ fontSize: unitFontSize(parts.length, stacked) }}
+          className={stacked ? "flex w-full flex-col items-center gap-[0.45em]" : beside ? "flex w-full flex-wrap items-center justify-center gap-[0.4em]" : "flex w-full items-stretch justify-center gap-[0.4em]"}
+          style={{ fontSize: unitFontSize(parts.length, stacked, beside) }}
         >
           {parts.map((part) => (
             <div
               key={part.key}
               className={
                 beside
-                  ? "flex min-w-0 items-baseline justify-center gap-[0.3em] px-[0.45em] py-[0.5em]"
+                  ? "flex w-max max-w-full flex-wrap items-baseline justify-center gap-x-[0.35em] gap-y-[0.15em] px-[0.5em] py-[0.5em]"
                   : "flex min-w-0 flex-col items-center justify-center px-[0.15em] py-[0.38em]"
               }
               style={{
-                flex: stacked ? "0 0 auto" : "1 1 0",
-                width: stacked ? (round ? "4.8em" : "100%") : undefined,
+                flex: beside || stacked ? "0 0 auto" : "1 1 0",
+                width: stacked ? (round || beside ? "auto" : "100%") : undefined,
                 aspectRatio: round ? "1" : undefined,
                 backgroundColor: ring ? "transparent" : fill,
                 color: ink,
