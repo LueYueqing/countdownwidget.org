@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Logo } from "@/components/logo"
-import { activityScript, toolPath, type BuilderKind, type WidgetConfig } from "@/lib/widget"
+import { activityScript, toolPath, type BuilderKind } from "@/lib/widget"
 
 const nextTimer: Record<BuilderKind, string> = {
   countdown: "New countdown",
@@ -21,12 +21,10 @@ export function PublicTimerBar({
   kind,
   publicId,
   path,
-  config,
 }: {
   kind: BuilderKind
   publicId: string
   path: string
-  config: WidgetConfig
 }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState("")
@@ -55,7 +53,7 @@ export function PublicTimerBar({
   }, [open])
 
   const share = origin ? `${origin}${path}` : path
-  const embed = origin ? activityScript(origin, config, publicId, path) : ""
+  const embed = origin ? activityScript(origin, publicId) : ""
   const editHref = `${toolPath(kind)}?edit=${publicId}`
 
   async function copy(value: string, label: string) {

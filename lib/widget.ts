@@ -470,22 +470,17 @@ export function timerPath(kind: BuilderKind, id: string): string {
   return `/${segment}/${id}`
 }
 
-function embedBoxStyle(config: WidgetConfig): string {
-  const hidden = "overflow:hidden; color:transparent; font-size:0; line-height:0; text-decoration:none;"
-  if (config.heightUnit === "%") {
-    return `display:block; left:0; width:100%; height:0; position:relative; padding-bottom:${config.height}%; margin:0 auto; ${hidden}`
-  }
-  return `display:block; left:0; width:100%; height:${config.height}px; position:relative; margin:0 auto; ${hidden}`
+const embedSlotStyle =
+  "display:block; position:relative; width:100%; height:180px; margin:0 auto; overflow:hidden; color:transparent; font-size:0; line-height:0; text-decoration:none;"
+
+export function activityScript(origin: string, id: string): string {
+  const safeId = escapeAttr(id)
+  return `<script>(function(d, s, id) { var js, pjs = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) return; js = d.createElement(s); js.id = id; js.src = "${origin}/embed.js"; pjs.parentNode.insertBefore(js, pjs); }(document, "script", "countdownwidget-sdk"));</script><a data-id="${safeId}" class="countdownwidget" style="${embedSlotStyle}" href="${origin}/embed/${safeId}">Countdown</a>`
 }
 
-export function activityScript(origin: string, config: WidgetConfig, id: string, path: string): string {
-  const title = escapeAttr(config.name)
-  return `<script>(function(d, s, id) { var js, pjs = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) return; js = d.createElement(s); js.id = id; js.src = "${origin}/embed.js"; pjs.parentNode.insertBefore(js, pjs); }(document, "script", "countdownwidget-sdk"));</script><a data-type="${config.kind}" data-id="${id}" class="countdownwidget" style="${embedBoxStyle(config)}" title="${title}" href="${escapeAttr(`${origin}${path}`)}">${title}</a>`
-}
-
-export function activityIframe(origin: string, config: WidgetConfig, id: string): string {
-  const height = config.heightUnit === "px" ? `${config.height}px` : "180px"
-  return `<iframe src="${escapeAttr(`${origin}/embed/${id}`)}" title="${escapeAttr(config.name)}" style="border:0; width:100%; height:${height}"></iframe>`
+export function activityIframe(origin: string, id: string): string {
+  const src = escapeAttr(`${origin}/embed/${id}`)
+  return `<iframe src="${src}" title="Countdown" style="border:0; width:100%; height:180px"></iframe>\n<script>window.addEventListener("message",function(e){var d=e.data;if(!d||d.source!=="countdownwidget"||typeof d.height!=="number")return;var list=document.getElementsByTagName("iframe");for(var i=0;i<list.length;i++){if(list[i].contentWindow===e.source)list[i].style.height=Math.ceil(d.height)+"px";}});</script>`
 }
 
 export function activityEmail(config: WidgetConfig, shareUrl: string): string {

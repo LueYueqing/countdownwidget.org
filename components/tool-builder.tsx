@@ -222,10 +222,10 @@ export function ToolBuilder({
   const code = !made
     ? ""
     : method === "iframe"
-      ? activityIframe(origin, made.config, made.publicId)
+      ? activityIframe(origin, made.publicId)
       : method === "email"
         ? activityEmail(made.config, share)
-        : activityScript(origin, made.config, made.publicId, made.path)
+        : activityScript(origin, made.publicId)
   const backgrounds = BACKGROUNDS
   const premium = BACKGROUNDS.find((item) => item.id === config.background)?.premium
 
@@ -707,7 +707,7 @@ export function ToolBuilder({
                 </TabsContent>
               </Tabs>
               <p className="text-sm text-muted-foreground">
-                The link and the embed use this timer&apos;s number. The settings from both sides stay with that number.
+                The script only stores this timer&apos;s number. Style, colors, and size load from that number, so a later save updates sites that already have this code.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => copy(code, "code")}>

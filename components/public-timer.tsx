@@ -19,7 +19,7 @@ export async function PublicTimer({
       <div className="flex min-h-0 w-full flex-1 flex-col justify-center">
         <SavedTimer config={timer.config} publicId={timer.publicId} preview attribution={false} />
       </div>
-      <PublicTimerBar kind={timer.kind} publicId={timer.publicId} path={timerPath(timer.kind, timer.publicId)} config={timer.config} />
+      <PublicTimerBar kind={timer.kind} publicId={timer.publicId} path={timerPath(timer.kind, timer.publicId)} />
     </div>
   )
 }
