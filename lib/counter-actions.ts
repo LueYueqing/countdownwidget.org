@@ -11,11 +11,16 @@ export async function makeCounter(config: WidgetConfig, publicId?: string): Prom
   const session = await currentSession()
   let made: MadeTimer | undefined
   try {
-    made = publicId ? (await updateTimer(publicId, config)) ?? undefined : await insertTimer(session?.id ?? null, config)
+    if (publicId) {
+      if (!session) return { error: "Log in to edit this timer." }
+      made = (await updateTimer(publicId, session.id, config)) ?? undefined
+    } else {
+      made = await insertTimer(session?.id ?? null, config)
+    }
   } catch {
     return { error: "Could not save this timer. Try again." }
   }
-  if (!made) return { error: "Could not save this timer. Try again." }
+  if (!made) return { error: publicId ? "You can only edit a timer on your account." : "Could not save this timer. Try again." }
   if (publicId) updateTag(timerCacheTag(publicId))
   return { made }
 }

@@ -13,9 +13,9 @@ export async function BuilderSlot({
 }) {
   const params = await searchParams
   const edit = Array.isArray(params.edit) ? params.edit[0] : params.edit
-  const timer = edit ? await findTimer(edit) : null
-  const loaded = timer && timer.kind === kind ? timer : null
   const session = await currentSession()
+  const timer = edit && session ? await findTimer(edit, session.id) : null
+  const loaded = timer && timer.kind === kind ? timer : null
   const lifetime = session ? await userHasLifetime(session.id) : false
   return <ToolBuilder kind={kind} initial={loaded?.config ?? null} editId={loaded?.publicId ?? null} lifetime={lifetime} />
 }

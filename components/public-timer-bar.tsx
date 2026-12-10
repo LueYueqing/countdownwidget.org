@@ -21,10 +21,12 @@ export function PublicTimerBar({
   kind,
   publicId,
   path,
+  canEdit = false,
 }: {
   kind: BuilderKind
   publicId: string
   path: string
+  canEdit?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState("")
@@ -86,9 +88,11 @@ export function PublicTimerBar({
           <Logo light />
         </Link>
         <div className="flex items-center justify-end gap-1">
-          <Link href={editHref} aria-label="Edit" title="Edit" className="rounded-md p-2 hover:bg-white/10">
-            <Pencil className="size-4" aria-hidden="true" />
-          </Link>
+          {canEdit ? (
+            <Link href={editHref} aria-label="Edit" title="Edit" className="rounded-md p-2 hover:bg-white/10">
+              <Pencil className="size-4" aria-hidden="true" />
+            </Link>
+          ) : null}
           <button type="button" aria-label={full ? "Exit full screen" : "Full screen"} title={full ? "Exit full screen" : "Full screen"} className="rounded-md p-2 hover:bg-white/10" onClick={toggleFull}>
             {full ? <Minimize2 className="size-4" aria-hidden="true" /> : <Maximize2 className="size-4" aria-hidden="true" />}
           </button>

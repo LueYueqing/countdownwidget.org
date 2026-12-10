@@ -61,8 +61,8 @@ export async function insertTimer(userId: string | null, input: WidgetConfig): P
   return { publicId, kind, name, config: clean, path: timerPath(kind, publicId) }
 }
 
-export async function updateTimer(publicId: string, input: WidgetConfig): Promise<MadeTimer | null> {
-  if (!/^\d{1,18}$/.test(publicId)) return null
+export async function updateTimer(publicId: string, userId: string, input: WidgetConfig): Promise<MadeTimer | null> {
+  if (!/^\d{1,18}$/.test(publicId) || !userId) return null
   const kind = asKind(input.kind) ?? "countdown"
   const clean = sanitizeConfig({ ...input, kind }, kind)
   const name = clean.name.trim().slice(0, 80) || "Timer"
@@ -70,9 +70,9 @@ export async function updateTimer(publicId: string, input: WidgetConfig): Promis
   const rows = await query<{ public_id: string }>(
     `update public.counters
      set kind = $2, name = $3, settings = $4::jsonb, updated_at = now()
-     where public_id = $1::bigint
+     where public_id = $1::bigint and user_id = $5
      returning public_id::text`,
-    [publicId, kind, name, JSON.stringify({ config: clean })],
+    [publicId, kind, name, JSON.stringify({ config: clean }), userId],
   )
   const saved = rows[0]?.public_id
   if (!saved) return null
@@ -105,13 +105,13 @@ export async function findPublishedTimer(id: string): Promise<PublishedTimer | n
   }
 }
 
-export async function findTimer(id: string): Promise<StoredTimer | null> {
-  if (!/^\d{1,18}$/.test(id)) return null
+export async function findTimer(id: string, userId: string): Promise<StoredTimer | null> {
+  if (!/^\d{1,18}$/.test(id) || !userId) return null
   const rows = await query<CounterRow>(
     `select public_id::text, kind, name, settings
      from public.counters
-     where public_id = $1::bigint`,
-    [id],
+     where public_id = $1::bigint and user_id = $2`,
+    [id, userId],
   )
   const row = rows[0]
   if (!row) return null
@@ -169,6 +169,15 @@ export async function noteTimerShown(publicId: string) {
      where public_id = $1::bigint`,
     [publicId],
   )
+}
+
+export async function userOwnsTimer(publicId: string, userId: string) {
+  if (!/^\d{1,18}$/.test(publicId) || !userId) return false
+  const rows = await query<{ ok: number }>(
+    `select 1 as ok from public.counters where public_id = $1::bigint and user_id = $2 limit 1`,
+    [publicId, userId],
+  )
+  return rows.length > 0
 }
 
 export async function deleteTimer(userId: string, id: string) {
