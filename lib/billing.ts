@@ -1,3 +1,4 @@
+import https from "https"
 import { revalidateTag } from "next/cache"
 import { after } from "next/server"
 import Stripe from "stripe"
@@ -15,7 +16,12 @@ export function stripeConfigured() {
 export function stripeClient() {
   const key = process.env.STRIPE_SECRET_KEY
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set")
-  return new Stripe(key)
+  // Vercel freezes the function between requests. Stripe's default agent
+  // keeps the socket open, then the next click writes to a socket Stripe
+  // already closed. A fresh connection avoids that.
+  return new Stripe(key, {
+    httpAgent: new https.Agent({ keepAlive: false, family: 4 }),
+  })
 }
 
 export async function userHasLifetime(userId: string) {

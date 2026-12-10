@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
       },
     ]
   },
-  serverExternalPackages: ["sharp"],
+  serverExternalPackages: ["sharp", "stripe"],
   partialPrefetching: true,
   turbopack: {
     rules: {

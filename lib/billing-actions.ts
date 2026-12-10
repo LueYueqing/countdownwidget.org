@@ -15,7 +15,7 @@ export async function startLifetimeCheckout(): Promise<BillingActionResult> {
     if (!url) return { error: "failed" }
     return { url }
   } catch (error) {
-    console.error("checkout failed", error instanceof Error ? error.message : "unknown")
+    console.error("checkout failed", failureCode(error))
     return { error: "failed" }
   }
 }
@@ -29,7 +29,14 @@ export async function openBillingPortal(): Promise<BillingActionResult> {
     if (!url) return { error: "none" }
     return { url }
   } catch (error) {
-    console.error("billing portal failed", error instanceof Error ? error.message : "unknown")
+    console.error("billing portal failed", failureCode(error))
     return { error: "failed" }
   }
+}
+
+function failureCode(error: unknown) {
+  if (!error || typeof error !== "object") return "unknown"
+  const detail = "detail" in error ? error.detail : undefined
+  if (detail && typeof detail === "object" && "code" in detail && typeof detail.code === "string") return detail.code
+  return error instanceof Error ? error.message : "unknown"
 }
