@@ -742,20 +742,6 @@ export function ToolBuilder({
                 </div>
               </div>
             ) : null}
-            {kind === "countdown" || kind === "countup" ? (
-              <div className={panel}>
-                <Choice
-                  label="Layout"
-                  value={config.layout}
-                  current={config.layout}
-                  onChange={(layout) => patch({ layout: layout as WidgetConfig["layout"] })}
-                  options={[
-                    { value: "row", label: "Horizontal" },
-                    { value: "col", label: "Vertical" },
-                  ]}
-                />
-              </div>
-            ) : null}
             <div className={panel}>
               <span className="text-sm font-medium">Background</span>
               <div className="grid grid-cols-2 gap-1.5">
@@ -873,6 +859,20 @@ export function ToolBuilder({
                 </Field>
               </div>
             </div>
+            {kind === "countdown" || kind === "countup" ? (
+              <div className={panel}>
+                <Choice
+                  label="Layout"
+                  value={config.layout}
+                  current={config.layout}
+                  onChange={(layout) => patch({ layout: layout as WidgetConfig["layout"] })}
+                  options={[
+                    { value: "row", label: "Horizontal" },
+                    { value: "col", label: "Vertical" },
+                  ]}
+                />
+              </div>
+            ) : null}
           </CardContent>
         </Card>
       </div>
