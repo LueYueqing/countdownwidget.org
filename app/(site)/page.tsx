@@ -3,15 +3,17 @@ import { BuilderSlot } from "@/components/builder-slot"
 import { PageHeading } from "@/components/page-heading"
 import { HomeGuide } from "@/components/home-guide"
 import { ToolFallback } from "@/components/tool-fallback"
-import { toolCopy } from "@/lib/content"
+
+const description =
+  "A countdown timer and embeddable widget for your website. Use it for a sale, launch, or holiday. The time zone is pinned, so visitors reach zero together."
 
 export const metadata = {
   title: { absolute: "Countdown Widget for Your Website" },
-  description: toolCopy.countdown.paragraphs[0],
+  description,
   alternates: { canonical: "https://countdownwidget.org/" },
   openGraph: {
     title: "Countdown Widget for Your Website",
-    description: toolCopy.countdown.paragraphs[0],
+    description,
     url: "https://countdownwidget.org/",
     images: [
       {
