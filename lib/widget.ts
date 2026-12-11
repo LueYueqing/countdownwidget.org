@@ -124,16 +124,17 @@ export const BACKGROUNDS: {
   label: string
   premium?: boolean
   image?: string
+  base: string
 }[] = [
-  { id: "none", label: "None" },
-  { id: "launch", label: "Launch", image: "linear-gradient(135deg,#0f172a,#312e81 55%,#7c3aed)" },
-  { id: "stars", label: "Stars", image: "radial-gradient(circle at 20% 20%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 70% 40%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 1.5px),linear-gradient(160deg,#020617,#1e1b4b)" },
-  { id: "love", label: "Love", image: "linear-gradient(135deg,#ffe4e6,#fb7185 45%,#9f1239)" },
-  { id: "holidays", label: "Holidays", image: "linear-gradient(135deg,#166534 0%,#166534 46%,#b91c1c 54%,#7f1d1d 100%)" },
-  { id: "sunset", label: "Sunset", image: "linear-gradient(135deg,#9a3412,#f97316 52%,#fdba74)" },
-  { id: "movie", label: "Movie", premium: true, image: "linear-gradient(180deg,#09090b,#292524 70%,#b45309)" },
-  { id: "money", label: "Money", image: "linear-gradient(135deg,#022c22,#064e3b 52%,#ca8a04 78%,#fde68a)" },
-  { id: "macaroons", label: "Macaroons", premium: true, image: "linear-gradient(135deg,#fce7f3,#ddd6fe 45%,#ccfbf1)" },
+  { id: "none", label: "None", base: "#ffffff" },
+  { id: "launch", label: "Launch", base: "#0f172a", image: "linear-gradient(135deg,#0f172a,#312e81 55%,#7c3aed)" },
+  { id: "stars", label: "Stars", base: "#020617", image: "radial-gradient(circle at 20% 20%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 70% 40%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 40% 80%,#fff 0 1px,transparent 1.5px),linear-gradient(160deg,#020617,#1e1b4b)" },
+  { id: "love", label: "Love", base: "#fb7185", image: "linear-gradient(135deg,#ffe4e6,#fb7185 45%,#9f1239)" },
+  { id: "holidays", label: "Holidays", base: "#166534", image: "linear-gradient(135deg,#166534 0%,#166534 46%,#b91c1c 54%,#7f1d1d 100%)" },
+  { id: "sunset", label: "Sunset", base: "#f97316", image: "linear-gradient(135deg,#9a3412,#f97316 52%,#fdba74)" },
+  { id: "movie", label: "Movie", premium: true, base: "#09090b", image: "linear-gradient(180deg,#09090b,#292524 70%,#b45309)" },
+  { id: "money", label: "Money", base: "#064e3b", image: "linear-gradient(135deg,#022c22,#064e3b 52%,#ca8a04 78%,#fde68a)" },
+  { id: "macaroons", label: "Macaroons", premium: true, base: "#fce7f3", image: "linear-gradient(135deg,#fce7f3,#ddd6fe 45%,#ccfbf1)" },
 ]
 
 const NAMES: Record<BuilderKind, string> = {

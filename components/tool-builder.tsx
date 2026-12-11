@@ -32,7 +32,7 @@ import {
   type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
-import { activeThemeId, DEFAULT_BACKGROUND_COLOR, DEFAULT_BACKGROUND_ID, stylePreset, themesFor } from "@/lib/timer-templates"
+import { activeThemeId, DEFAULT_BACKGROUND_COLOR, DEFAULT_BACKGROUND_ID, styleSelection, themesFor, type ThemePreset } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
@@ -318,6 +318,15 @@ export function ToolBuilder({
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [made])
+
+  function backdropColor(current: WidgetConfig): string {
+    if (current.transparent || current.background === DEFAULT_BACKGROUND_ID) return current.transparent ? DEFAULT_BACKGROUND_COLOR : current.backgroundColor
+    return BACKGROUNDS.find((item) => item.id === current.background)?.base ?? current.backgroundColor
+  }
+
+  function chooseStyle(theme: ThemePreset) {
+    patch(styleSelection(theme, backdropColor(config), Boolean(config.photo)))
+  }
 
   function chooseBackground(id: string) {
     setConfig((current) => ({
@@ -709,7 +718,7 @@ export function ToolBuilder({
                     <button
                       key={theme.id}
                       type="button"
-                      onClick={() => patch(stylePreset(theme.patch))}
+                      onClick={() => chooseStyle(theme)}
                       className={activeThemeId(config) === theme.id ? "rounded-lg p-1.5 text-center ring-2 ring-foreground" : "rounded-lg p-1.5 text-center ring-1 ring-border"}
                     >
                       <SceneMark patch={theme.patch} />

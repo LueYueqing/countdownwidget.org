@@ -5,6 +5,7 @@ export type ThemePreset = {
   label: string
   kinds: Array<"countdown" | "countup">
   patch: Partial<WidgetConfig>
+  stage?: string
 }
 
 const BOTH = ["countdown", "countup"] as const
@@ -56,6 +57,7 @@ export const THEMES: ThemePreset[] = [
     id: "dark",
     label: "Dark",
     kinds: [...BOTH],
+    stage: "stars",
     patch: {
       skin: "rings",
       font: "system",
@@ -140,6 +142,7 @@ export const THEMES: ThemePreset[] = [
     id: "launch",
     label: "Product Launch",
     kinds: ["countdown"],
+    stage: "launch",
     patch: {
       skin: "classic",
       font: "system",
@@ -200,6 +203,7 @@ export const THEMES: ThemePreset[] = [
     id: "holiday",
     label: "Holiday",
     kinds: ["countdown"],
+    stage: "holidays",
     patch: {
       skin: "cards",
       font: "rounded",
@@ -260,6 +264,7 @@ export const THEMES: ThemePreset[] = [
     id: "banner",
     label: "Banner",
     kinds: [...BOTH],
+    stage: "stars",
     patch: {
       skin: "banner",
       font: "system",
@@ -289,6 +294,36 @@ export function stylePreset(patch: Partial<WidgetConfig>): Partial<WidgetConfig>
   const next = { ...patch }
   for (const key of BACKGROUND_KEYS) delete next[key]
   return next
+}
+
+function channel(hex: string, shift: number): number {
+  const value = Number.parseInt(hex.slice(1), 16)
+  if (!Number.isFinite(value)) return 0
+  const raw = (value >> shift) & 255
+  const amount = raw / 255
+  return amount <= 0.03928 ? amount / 12.92 : ((amount + 0.055) / 1.055) ** 2.4
+}
+
+export function readableInk(ink: string, paper: string): boolean {
+  const left = 0.2126 * channel(ink, 16) + 0.7152 * channel(ink, 8) + 0.0722 * channel(ink, 0)
+  const right = 0.2126 * channel(paper, 16) + 0.7152 * channel(paper, 8) + 0.0722 * channel(paper, 0)
+  const lighter = Math.max(left, right)
+  const darker = Math.min(left, right)
+  return (lighter + 0.05) / (darker + 0.05) >= 3
+}
+
+export function styleSelection(theme: ThemePreset, paper: string, keepBackground: boolean): Partial<WidgetConfig> {
+  const next = stylePreset(theme.patch)
+  const ink = next.digitColor
+  if (keepBackground || !ink || readableInk(ink, paper)) return next
+  const stage = theme.stage ?? DEFAULT_BACKGROUND_ID
+  return {
+    ...next,
+    background: stage,
+    photo: null,
+    transparent: false,
+    ...(stage === DEFAULT_BACKGROUND_ID ? { backgroundColor: DEFAULT_BACKGROUND_COLOR } : {}),
+  }
 }
 
 export function defaultAppearance(): Pick<

@@ -2,6 +2,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react"
 import Link from "next/link"
 import { formatClock } from "@/lib/time"
 import { photoSources } from "@/lib/background-photo"
+import { readableInk } from "@/lib/timer-templates"
 import {
   BACKGROUNDS,
   countdownEnded,
@@ -259,8 +260,8 @@ export function WidgetView({
     const fitDigits = beside ? Math.max(2, ...parts.map((part) => pad(part.value).length)) : 2
     const boxRadius = round ? 9999 : Math.max(6, Math.round(config.radius * 0.55))
     const imaged = Boolean(photo || preset?.image)
-    const fill = imaged ? "rgba(255,255,255,0.78)" : blockFill(config.transparent ? "#f4f4f5" : config.backgroundColor)
     const ink = config.digitColor
+    const fill = imaged ? (readableInk(ink, "#ffffff") ? "rgba(255,255,255,0.78)" : "rgba(15,23,42,0.72)") : blockFill(config.transparent ? "#f4f4f5" : config.backgroundColor)
     body = (
       <div className="w-full min-w-0">
         {config.showName ? (
