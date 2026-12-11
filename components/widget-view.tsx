@@ -59,7 +59,7 @@ const unitLabelSize = "clamp(0.5rem, 0.26em, 1.25rem)"
 function BoxLabel({ beside, label }: { beside: boolean; label: string }) {
   return (
     <div
-      className={beside ? "min-w-0 truncate tracking-wide uppercase opacity-70" : "mt-[0.15em] max-w-full truncate text-center tracking-wide uppercase opacity-70"}
+      className={beside ? "min-w-0 shrink overflow-hidden whitespace-nowrap tracking-wide uppercase opacity-70" : "mt-[0.15em] max-w-full truncate text-center tracking-wide uppercase opacity-70"}
       style={{ fontSize: beside ? "clamp(0.55rem, 0.42em, 1.35rem)" : unitLabelSize, lineHeight: 1 }}
     >
       {label}
@@ -67,13 +67,29 @@ function BoxLabel({ beside, label }: { beside: boolean; label: string }) {
   )
 }
 
-function unitFontSize(count: number, stacked: boolean, beside = false): string {
-  const n = Math.max(count, 1)
-  if (stacked) return "clamp(1.15rem, 32cqw, 8rem)"
-  if (beside) {
-    const em = n * 3.05 + Math.max(n - 1, 0) * 0.35
-    return `clamp(0.8rem, ${(94 / em).toFixed(2)}cqw, 4.5rem)`
+function trackEm(text: string): number {
+  let em = 0
+  for (const char of text.trim().toUpperCase()) {
+    const code = char.codePointAt(0) ?? 0
+    if (code <= 32) em += 0.4
+    else if (code > 0xff) em += 1.1
+    else em += 0.78
   }
+  return Math.max(em, 1)
+}
+
+function unitFontSize(count: number, stacked: boolean, beside = false, labelEm = 0, digits = 2): string {
+  const n = Math.max(count, 1)
+  if (beside) {
+    const across = stacked ? 1 : n
+    const label = Math.max(labelEm, 3) * 0.42
+    const box = 0.7 + Math.max(digits, 2) * 0.65 + 0.3 + label
+    const gaps = stacked ? 0 : Math.max(across - 1, 0) * 0.35
+    const em = across * box + gaps
+    const cap = stacked ? "6rem" : "4.5rem"
+    return `clamp(0.7rem, ${(92 / em).toFixed(2)}cqw, ${cap})`
+  }
+  if (stacked) return "clamp(1.15rem, 32cqw, 8rem)"
   const em = n * 1.45 + Math.max(n - 1, 0) * 0.35
   return `clamp(0.85rem, ${(96 / em).toFixed(2)}cqw, 8rem)`
 }
@@ -231,6 +247,16 @@ export function WidgetView({
     const above = config.skin === "tabs"
     const beside = config.skin === "outline"
     const stacked = config.layout === "col"
+    const fitLabelEm = beside
+      ? Math.max(
+          ...parts.map((part) => {
+            const shown = unitLabel(config, part.key, part.value)
+            const plural = unitLabel(config, part.key, 5)
+            return trackEm(shown.length >= plural.length ? shown : plural)
+          }),
+        )
+      : 0
+    const fitDigits = beside ? Math.max(2, ...parts.map((part) => pad(part.value).length)) : 2
     const boxRadius = round ? 9999 : Math.max(6, Math.round(config.radius * 0.55))
     const imaged = Boolean(photo || preset?.image)
     const fill = imaged ? "rgba(255,255,255,0.78)" : blockFill(config.transparent ? "#f4f4f5" : config.backgroundColor)
@@ -244,14 +270,14 @@ export function WidgetView({
         ) : null}
         <div
           className={stacked ? "flex w-full flex-col items-stretch gap-[0.35em]" : "flex w-full min-w-0 flex-nowrap items-stretch gap-[0.35em]"}
-          style={{ fontSize: unitFontSize(parts.length, stacked, beside) }}
+          style={{ fontSize: unitFontSize(parts.length, stacked, beside, fitLabelEm, fitDigits) }}
         >
           {parts.map((part, index) => (
             <div
               key={part.key}
               className={
                 beside
-                  ? "flex min-w-0 flex-wrap items-baseline justify-center gap-x-[0.3em] gap-y-[0.1em] px-[0.35em] py-[0.4em]"
+                  ? "flex min-w-0 flex-nowrap items-baseline justify-center gap-x-[0.3em] px-[0.35em] py-[0.4em]"
                   : "flex min-w-0 flex-col items-center justify-center px-[0.12em] py-[0.3em]"
               }
               style={{
