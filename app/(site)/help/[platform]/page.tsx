@@ -46,7 +46,7 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
   return (
     <article className="mx-auto w-full max-w-3xl px-6 py-8">
       <p className="text-sm">
-        <Link href="/info/help" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <Link href="/help" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Help
         </Link>
       </p>
@@ -105,11 +105,11 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         </ul>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
           More checks are on the{" "}
-          <Link href="/info/help/troubleshooting" className="text-foreground underline-offset-4 hover:underline">
+          <Link href="/help/troubleshooting" className="text-foreground underline-offset-4 hover:underline">
             troubleshooting page
           </Link>
           . The pinned time zone is on the{" "}
-          <Link href="/info/help/time-zones" className="text-foreground underline-offset-4 hover:underline">
+          <Link href="/help/time-zones" className="text-foreground underline-offset-4 hover:underline">
             time zone page
           </Link>
           .

@@ -45,17 +45,17 @@ export function HomeGuide() {
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Set the date, time, and time zone, then save.</li>
           <li>Copy the script, the iframe, or the email link from Share and embed.</li>
-          <li>Paste the script where the timer should appear. It fills that block. The full steps are on the <Link href="/info/help" className="text-foreground underline underline-offset-4">help page</Link>.</li>
+          <li>Paste the script where the timer should appear. It fills that block. The full steps are on the <Link href="/help" className="text-foreground underline underline-offset-4">help page</Link>.</li>
           <li>Paste the iframe when the site removes script tags. The email link is the fixed time plus a link. Mail does not run the live seconds.</li>
         </ol>
       </section>
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Site builders</h2>
         <p className="mt-2">
-          <Link href="/info/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link> takes the iframe in a Custom HTML block. Use the script only if the site keeps script tags.{" "}
-          <Link href="/info/help/wix" className="text-foreground underline underline-offset-4">Wix</Link> uses Embed Code, then HTML iframe.{" "}
-          <Link href="/info/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link> Code blocks usually drop script tags, so paste the iframe. More builders are on the{" "}
-          <Link href="/info/help" className="text-foreground underline underline-offset-4">help page</Link>. These are paste instructions, not a test of every theme or paid plan.
+          <Link href="/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link> takes the iframe in a Custom HTML block. Use the script only if the site keeps script tags.{" "}
+          <Link href="/help/wix" className="text-foreground underline underline-offset-4">Wix</Link> uses Embed Code, then HTML iframe.{" "}
+          <Link href="/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link> Code blocks usually drop script tags, so paste the iframe. More builders are on the{" "}
+          <Link href="/help" className="text-foreground underline underline-offset-4">help page</Link>. These are paste instructions, not a test of every theme or paid plan.
         </p>
       </section>
       <section>

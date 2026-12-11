@@ -70,12 +70,12 @@ export default function Page() {
         </p>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <li>
-            <Link href="/info/contact" className="text-foreground underline underline-offset-4">
+            <Link href="/contact" className="text-foreground underline underline-offset-4">
               Contact support
             </Link>
           </li>
           <li>
-            <Link href="/info/help" className="text-foreground underline underline-offset-4">
+            <Link href="/help" className="text-foreground underline underline-offset-4">
               How to embed a countdown widget
             </Link>
           </li>

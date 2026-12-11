@@ -49,7 +49,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         limit: "You can create and copy without an account. An account is required to edit that timer later. If you are logged out, copy the code before you close the page.",
         links: [
           { href: "/", label: "Countdown page" },
-          { href: "/info/help", label: "How to embed" },
+          { href: "/help", label: "How to embed" },
         ],
       },
       {
@@ -112,10 +112,10 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         ],
         limit: "WordPress, Wix, and Squarespace each have a short guide with the block name. Those guides are paste instructions. They are not a test of every theme or paid plan on those sites.",
         links: [
-          { href: "/info/help", label: "How to embed" },
-          { href: "/info/help/wordpress", label: "WordPress" },
-          { href: "/info/help/wix", label: "Wix" },
-          { href: "/info/help/squarespace", label: "Squarespace" },
+          { href: "/help", label: "How to embed" },
+          { href: "/help/wordpress", label: "WordPress" },
+          { href: "/help/wix", label: "Wix" },
+          { href: "/help/squarespace", label: "Squarespace" },
         ],
       },
       {
@@ -129,7 +129,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "For a sidebar, open Appearance, then Widgets, add a Custom HTML widget, and paste the same iframe.",
         ],
         limit: "If the timer is missing after you publish, the theme or a security plugin may be removing the code. Paste the iframe, not the script, and open the public URL rather than the editor preview.",
-        links: [{ href: "/info/help/wordpress", label: "WordPress embedding guide" }],
+        links: [{ href: "/help/wordpress", label: "WordPress embedding guide" }],
       },
       {
         id: "wix",
@@ -141,7 +141,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "Click Add, then Embed Code, and choose HTML iframe.",
           "Paste the iframe, drag the element so the numbers are not cut off, and publish.",
         ],
-        links: [{ href: "/info/help/wix", label: "Wix embedding guide" }],
+        links: [{ href: "/help/wix", label: "Wix embedding guide" }],
       },
       {
         id: "squarespace",
@@ -154,7 +154,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "Open the published page.",
         ],
         limit: "If the timer vanishes when you move between pages, and the site still has Enable Ajax Loading under Design, turn that off. The iframe is 180 pixels tall. Raise the block height if the numbers are cut off.",
-        links: [{ href: "/info/help/squarespace", label: "Squarespace embedding guide" }],
+        links: [{ href: "/help/squarespace", label: "Squarespace embedding guide" }],
       },
       {
         id: "script-or-iframe",
@@ -165,7 +165,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "iframe: paste it when the site removes script tags. It is 180 pixels tall and fills the block width. Raise the block height if the numbers are cut off.",
         ],
         limit: "Neither embed is a live timer inside an email. Email is a separate copy.",
-        links: [{ href: "/info/help", label: "Embed example" }],
+        links: [{ href: "/help", label: "Embed example" }],
       },
       {
         id: "multiple-pages",
@@ -192,7 +192,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         question: "Can I use a countdown in an email?",
         lead: "Not as a live timer. The email copy is the fixed time and a link that opens the live timer.",
         body: "Mail apps do not run the seconds. This site does not provide an animated countdown GIF, and the email link is not that GIF. Use the script or iframe on a web page when the seconds need to move.",
-        links: [{ href: "/info/help", label: "How to embed" }],
+        links: [{ href: "/help", label: "How to embed" }],
       },
     ],
   },
@@ -240,7 +240,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         lead: "Yes. It stays inside its column, and the type size follows the width.",
         body: "The builder can preview desktop, tablet, and phone widths, or a custom width. A button placed beside the timer wraps under it on a narrow column. On the published page, the timer uses the width of the block you pasted it into.",
         limit: "The numbers are not in a live region, so a screen reader is not asked to read them again every second.",
-        links: [{ href: "/info/accessibility", label: "Accessibility" }],
+        links: [{ href: "/accessibility", label: "Accessibility" }],
       },
       {
         id: "website-banner",
@@ -266,14 +266,14 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         question: "How does the countdown time zone work?",
         lead: "You pick one time zone, such as America/New_York. The date and time are read in that zone, then stored as one instant.",
         body: "The widget counts the gap between now and that instant. It does not read the visitor's device zone. A countdown set to 9:00 on 1 January 2027 in America/New_York is 9:00 in New York, not 9:00 in every city. London, Tokyo, and Sydney reach zero at that same instant. Their own clocks show different local times for it. The remaining time matches, because there is only one target.",
-        links: [{ href: "/info/help/time-zones", label: "Time zone guide" }],
+        links: [{ href: "/help/time-zones", label: "Time zone guide" }],
       },
       {
         id: "same-zero-moment",
         question: "Will visitors in different countries reach zero at the same time?",
         lead: "Yes. One saved time zone means one instant, so the countdown reaches zero together.",
         body: "Visitors still see different clock times on their own phones. The widget does not run a separate deadline of “9:00 in the visitor's city.” If two people look at the same moment, they see the same time remaining.",
-        links: [{ href: "/info/help/time-zones", label: "Time zone guide" }],
+        links: [{ href: "/help/time-zones", label: "Time zone guide" }],
       },
       {
         id: "local-vs-fixed",
@@ -290,7 +290,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "If you pick a clock time that happens twice when daylight saving ends, the timer uses the earlier one.",
           "A daily repeat uses that clock time in the zone you selected, including when daylight saving changes the length of the day.",
         ],
-        links: [{ href: "/info/help/time-zones", label: "Time zone guide" }],
+        links: [{ href: "/help/time-zones", label: "Time zone guide" }],
       },
       {
         id: "reaches-zero",
@@ -356,7 +356,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         question: "Are there any limits on website traffic or views?",
         lead: "There is no view cap.",
         body: "Each timer keeps a view total and a button-click total. A view is counted at most once an hour in that browser when the timer page or embed loads. It is not a count of people who saw the timer on screen, and the same person can add more than one click.",
-        links: [{ href: "/info/privacy", label: "Privacy" }],
+        links: [{ href: "/privacy", label: "Privacy" }],
       },
       {
         id: "visitor-data",
@@ -364,7 +364,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         lead: "The timer keeps two running totals: views and button clicks. Those totals do not include the page address, an IP address, or a device id.",
         body: "The site that embeds the timer stores the last view time in that browser, and a closed top, bottom, or corner bar for that tab. Those keys are not sent here except the timer code on a view or a click. There is no third-party analytics service. An account stores the email and a hash of the password, and the browser keeps a session cookie after login. A Lifetime purchase is taken by Stripe. This site stores the plan, the payment time, the amount, and the Stripe checkout id. It does not store the card number.",
         limit: "This page does not claim compliance with a particular privacy law.",
-        links: [{ href: "/info/privacy", label: "Privacy" }],
+        links: [{ href: "/privacy", label: "Privacy" }],
       },
       {
         id: "remove-branding",
@@ -391,14 +391,14 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "An old copy of the page is cached. Reload without cache.",
           "On Squarespace, Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design when that setting is still there.",
         ],
-        links: [{ href: "/info/help/troubleshooting", label: "Troubleshooting guide" }],
+        links: [{ href: "/help/troubleshooting", label: "Troubleshooting guide" }],
       },
       {
         id: "wrong-time",
         question: "Why is my countdown showing the wrong time?",
         lead: "Check the date, the clock time, and the time zone on the saved timer. The zone is the one you picked, not the visitor's.",
         body: "A daylight-saving gap uses the next valid time. A clock time that happens twice uses the earlier one. Visitors in other countries should still reach zero together. If their own wall clocks show a different hour, that is expected. Editing the saved timer updates embeds that already have the code. A timer you cannot edit was saved while logged out.",
-        links: [{ href: "/info/help/time-zones", label: "Time zone guide" }],
+        links: [{ href: "/help/time-zones", label: "Time zone guide" }],
       },
       {
         id: "not-updating",
@@ -423,7 +423,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         lead: "Yes, when the builder has a block that accepts an iframe or HTML. Paste the iframe if the builder removes script tags.",
         body: "Written steps exist for WordPress, Wix, Squarespace, Shopify, Webflow, and other builders on the help page. Count up, clock, and ticker use the same paste. Stopwatch and the on-page timer are not embeds.",
         limit: "The steps are paste instructions. They are not a test of every plan, theme, or version, and no live account on those builders was used to certify them.",
-        links: [{ href: "/info/help", label: "Help" }],
+        links: [{ href: "/help", label: "Help" }],
       },
       {
         id: "contact-support",
@@ -431,7 +431,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         lead: "Email hello@countdownwidget.org. There is no contact form, and the message is not stored on this site.",
         body: "Include the public page URL, whether you pasted the script or the iframe, the timer's letter code, the time zone, and what you see instead of the timer.",
         links: [
-          { href: "/info/contact", label: "Contact" },
+          { href: "/contact", label: "Contact" },
           { href: "mailto:hello@countdownwidget.org", label: "hello@countdownwidget.org" },
         ],
       },

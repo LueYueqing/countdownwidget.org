@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <article className="mx-auto w-full max-w-2xl px-6 py-8">
       <p className="text-sm">
-        <Link href="/info/help" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <Link href="/help" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Help
         </Link>
       </p>

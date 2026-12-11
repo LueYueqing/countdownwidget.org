@@ -1,14 +1,26 @@
-import Link from "next/link"
+import { Suspense } from "react"
+import type { Metadata } from "next"
+import { MissingPage } from "@/components/missing-page"
+import { SiteFooter } from "@/components/site-footer"
+import { SiteHeaderFallback } from "@/components/site-header"
+import { SiteHeaderSession } from "@/components/site-header-session"
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: true },
+}
 
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-xl px-4 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight">Page not found</h1>
-      <p className="mt-3 text-sm text-muted-foreground">
-        <Link href="/" className="underline-offset-4 hover:underline">
-          Go to the countdown
-        </Link>
-      </p>
-    </main>
+    <>
+      <meta name="robots" content="noindex" />
+      <Suspense fallback={<SiteHeaderFallback />}>
+        <SiteHeaderSession />
+      </Suspense>
+      <main className="w-full flex-1">
+        <MissingPage />
+      </main>
+      <SiteFooter />
+    </>
   )
 }

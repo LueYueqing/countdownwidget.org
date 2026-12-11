@@ -19,16 +19,16 @@ const tools = `## Tools
 
 const site = `## Site
 
-- [Help](${origin}/info/help): How to add the widget to Canva, WordPress, Shopify, Squarespace, Wix, and other builders.
+- [Help](${origin}/help): How to add the widget to Canva, WordPress, Shopify, Squarespace, Wix, and other builders.
 - [FAQ](${origin}/faq): Setup, embedding, time zones, customization, pricing, and troubleshooting.
-- [Time zones](${origin}/info/help/time-zones): The countdown uses one time zone, so visitors reach zero together.
-- [Troubleshooting](${origin}/info/help/troubleshooting): What to check when an embed is missing or the time looks wrong.
+- [Time zones](${origin}/help/time-zones): The countdown uses one time zone, so visitors reach zero together.
+- [Troubleshooting](${origin}/help/troubleshooting): What to check when an embed is missing or the time looks wrong.
 - [API](${origin}/api): Attributes for a countdown, count-up, clock, or ticker embed.
 - [Pricing](${origin}/pricing): Free embeds keep a small countdownwidget.org link. Lifetime is a one-time $19 payment that removes it.
-- [Contact](${origin}/info/contact): Email hello@countdownwidget.org.
-- [Terms](${origin}/info/tos): Terms of service.
-- [Privacy](${origin}/info/privacy): What a made timer stores.
-- [Accessibility](${origin}/info/accessibility): Accessibility notes.`
+- [Contact](${origin}/contact): Email hello@countdownwidget.org.
+- [Terms](${origin}/terms): Terms of service.
+- [Privacy](${origin}/privacy): What a made timer stores.
+- [Accessibility](${origin}/accessibility): Accessibility notes.`
 
 export const llmsTxt = `${intro}
 
@@ -46,7 +46,7 @@ ${site}
 ## Install guides
 
 ${helpGuides
-  .map((guide) => `- [${guide.heading}](${origin}/info/help/${guide.id}): ${guide.description}`)
+  .map((guide) => `- [${guide.heading}](${origin}/help/${guide.id}): ${guide.description}`)
   .join("\n")}
 
 ## Embed

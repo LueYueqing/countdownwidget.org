@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <article className="mx-auto w-full max-w-2xl px-6 py-8">
       <p className="text-sm">
-        <Link href="/info/help" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <Link href="/help" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Help
         </Link>
       </p>
@@ -26,7 +26,7 @@ export default function Page() {
           <li>The browser or the host is showing an old page. Reload without cache.</li>
           <li>
             Squarespace Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design when that setting is still there. The{" "}
-            <Link href="/info/help/squarespace" className="text-foreground underline underline-offset-4">
+            <Link href="/help/squarespace" className="text-foreground underline underline-offset-4">
               Squarespace guide
             </Link>{" "}
             has the block name. WordPress and Wix have their own guides.
@@ -43,7 +43,7 @@ export default function Page() {
         </ul>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
           The longer explanation is on the{" "}
-          <Link href="/info/help/time-zones" className="text-foreground underline underline-offset-4">
+          <Link href="/help/time-zones" className="text-foreground underline underline-offset-4">
             time zone guide
           </Link>
           .

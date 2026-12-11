@@ -17,7 +17,7 @@ export function PlatformMarks({
         return (
           <Link
             key={item.id}
-            href={`/info/help/${item.id}`}
+            href={`/help/${item.id}`}
             target={blank ? "_blank" : undefined}
             rel={blank ? "noopener noreferrer" : undefined}
             className="flex w-[4.75rem] flex-col items-center gap-1 rounded-md px-1 py-1 text-center text-[11px] leading-4 text-muted-foreground hover:bg-muted hover:text-foreground"

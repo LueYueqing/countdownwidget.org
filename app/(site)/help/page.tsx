@@ -53,13 +53,13 @@ export default function Page() {
       <h2 className="mt-8 text-lg font-semibold">WordPress, Wix, and Squarespace</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         <li>
-          <Link href="/info/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link>: Custom HTML block for the iframe. Use the script only if the site keeps script tags. A sidebar uses Appearance, then Widgets, then Custom HTML.
+          <Link href="/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link>: Custom HTML block for the iframe. Use the script only if the site keeps script tags. A sidebar uses Appearance, then Widgets, then Custom HTML.
         </li>
         <li>
-          <Link href="/info/help/wix" className="text-foreground underline underline-offset-4">Wix</Link>: Add, Embed Code, HTML iframe. Publish after you set the height.
+          <Link href="/help/wix" className="text-foreground underline underline-offset-4">Wix</Link>: Add, Embed Code, HTML iframe. Publish after you set the height.
         </li>
         <li>
-          <Link href="/info/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link>: Code block, and paste the iframe. Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design.
+          <Link href="/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link>: Code block, and paste the iframe. Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design.
         </li>
       </ul>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -75,9 +75,9 @@ export default function Page() {
       </ul>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         Longer checks are on the{" "}
-        <Link href="/info/help/troubleshooting" className="text-foreground underline underline-offset-4">troubleshooting page</Link>.
+        <Link href="/help/troubleshooting" className="text-foreground underline underline-offset-4">troubleshooting page</Link>.
         The pinned time zone is explained on the{" "}
-        <Link href="/info/help/time-zones" className="text-foreground underline underline-offset-4">time zone page</Link>.
+        <Link href="/help/time-zones" className="text-foreground underline underline-offset-4">time zone page</Link>.
       </p>
       <div className="mt-8">
         <PlatformMarks align="start" items={builders.map((guide) => ({ id: guide.id, title: guide.title }))} />
@@ -86,7 +86,7 @@ export default function Page() {
       <ul className="mt-4 space-y-3">
         {others.map((guide) => (
           <li key={guide.id}>
-            <Link href={`/info/help/${guide.id}`} className="text-sm text-foreground underline-offset-4 hover:underline">
+            <Link href={`/help/${guide.id}`} className="text-sm text-foreground underline-offset-4 hover:underline">
               Adding a widget to {guide.title}
             </Link>
           </li>
