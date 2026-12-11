@@ -96,9 +96,9 @@ export function HeaderView({ pathname, session }: { pathname: string; session: {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="flex w-full flex-col gap-1 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:px-6 sm:py-3">
-        <div className="flex items-center gap-2 sm:contents">
+    <header className="sticky top-0 z-40 w-full min-w-0 border-b bg-background">
+      <div className="flex w-full min-w-0 flex-col gap-1 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:px-6 sm:py-3">
+        <div className="flex min-w-0 items-center gap-2 sm:contents">
           <Link href="/" aria-label="Countdown Widget" className="shrink-0">
             <Logo />
           </Link>
@@ -106,7 +106,7 @@ export function HeaderView({ pathname, session }: { pathname: string; session: {
             <AccountActions session={session} compact onTheme={toggleTheme} />
           </div>
         </div>
-        <nav className="-mx-3 flex items-center gap-1 overflow-x-auto px-3 text-sm [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden" aria-label="Tools">
+        <nav className="flex min-w-0 flex-wrap items-center gap-1 text-sm" aria-label="Tools">
           {tools.map((tool) => {
             const active = tool.match(pathname)
             return (

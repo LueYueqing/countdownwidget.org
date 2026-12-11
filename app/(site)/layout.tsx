@@ -12,7 +12,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<SiteHeaderFallback />}>
         <SiteHeaderSession />
       </Suspense>
-      <main id="content" className="w-full flex-1">
+      <main id="content" className="w-full min-w-0 flex-1">
         {children}
       </main>
       <SiteFooter />
