@@ -246,7 +246,7 @@ export function WidgetView({
           className={stacked ? "flex w-full flex-col items-stretch gap-[0.35em]" : "flex w-full min-w-0 flex-nowrap items-stretch gap-[0.35em]"}
           style={{ fontSize: unitFontSize(parts.length, stacked, beside) }}
         >
-          {parts.map((part) => (
+          {parts.map((part, index) => (
             <div
               key={part.key}
               className={
@@ -267,7 +267,9 @@ export function WidgetView({
               }}
             >
               {above ? <BoxLabel beside={false} label={unitLabel(config, part.key, part.value)} /> : null}
-              <div className={beside ? `${number} shrink-0` : number}>{pad(part.value)}</div>
+              <div className={beside ? `${number} shrink-0` : number} style={{ color: index === parts.length - 1 ? config.lastColor : config.digitColor }}>
+                {pad(part.value)}
+              </div>
               {above ? null : <BoxLabel beside={beside} label={unitLabel(config, part.key, part.value)} />}
             </div>
           ))}
@@ -277,12 +279,21 @@ export function WidgetView({
   } else if ((config.skin === "text" || config.skin === "banner") && (config.kind === "countdown" || config.kind === "countup")) {
     const parts = splitUnits(config, now)
     const line = parts.map((part) => `${part.value} ${unitLabel(config, part.key, part.value)}`).join(" ")
+    const words = parts.map((part, index) => {
+      const last = index === parts.length - 1
+      return (
+        <span key={part.key}>
+          {index > 0 ? " " : null}
+          <span style={last ? { color: config.lastColor } : undefined}>{part.value}</span> {unitLabel(config, part.key, part.value)}
+        </span>
+      )
+    })
     if (config.skin === "text") {
       const named = config.showName && config.name ? `${config.name} ` : ""
       body = (
         <p className="w-full min-w-0 overflow-hidden text-center leading-none whitespace-nowrap" style={{ color: config.digitColor, fontSize: fitLineSize(`${named}${line}`) }}>
           {named ? <span style={{ color: config.nameColor }}>{config.name} </span> : null}
-          {line}
+          {words}
         </p>
       )
     } else {
@@ -294,7 +305,7 @@ export function WidgetView({
             </div>
           ) : null}
           <div className="ml-auto min-w-0 text-right leading-snug wrap-break-word" style={{ color: config.digitColor, fontSize: "clamp(1rem, 4.4cqw, 2.75rem)" }}>
-            {line}
+            {words}
           </div>
         </div>
       )

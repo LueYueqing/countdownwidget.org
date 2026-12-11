@@ -818,9 +818,7 @@ export function ToolBuilder({
                   <>
                     <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
                     <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
-                    {config.skin === "classic" ? (
-                      <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
-                    ) : null}
+                    <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
                   </>
                 )}
                 <ColorField label="Border color" value={config.borderColor} onChange={(borderColor) => patch({ borderColor })} />
