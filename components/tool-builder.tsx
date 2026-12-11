@@ -32,7 +32,7 @@ import {
   type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
-import { activeThemeId, stylePreset, themesFor } from "@/lib/timer-templates"
+import { activeThemeId, DEFAULT_BACKGROUND_COLOR, DEFAULT_BACKGROUND_ID, stylePreset, themesFor } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
@@ -61,14 +61,28 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function SkinMark({ id }: { id: SkinId }) {
-  if (id === "classic" || id === "horizontal") return <span className="flex h-8 w-full items-center justify-center text-sm font-semibold tracking-tight">12:05</span>
-  if (id === "text") return <span className="flex h-8 w-full items-center justify-center text-center text-xs leading-tight">12 days 4 hours</span>
+function SkinMark({ id, last }: { id: SkinId; last: string }) {
+  if (id === "classic" || id === "horizontal") {
+    return (
+      <span className="flex h-8 w-full items-center justify-center text-sm font-semibold tracking-tight">
+        12:<span style={{ color: last }}>05</span>
+      </span>
+    )
+  }
+  if (id === "text") {
+    return (
+      <span className="flex h-8 w-full items-center justify-center text-center text-xs leading-tight">
+        12 days <span style={{ color: last }}>4</span> hours
+      </span>
+    )
+  }
   if (id === "banner") {
     return (
       <span className="flex h-8 w-full items-center justify-center gap-2 text-xs font-semibold">
         <span className="truncate">Name</span>
-        <span>12:05</span>
+        <span>
+          12:<span style={{ color: last }}>05</span>
+        </span>
       </span>
     )
   }
@@ -76,7 +90,7 @@ function SkinMark({ id }: { id: SkinId }) {
     return (
       <span className="flex h-8 w-full items-center justify-center gap-1">
         {Array.from({ length: 4 }, (_, index) => (
-          <span key={index} className="size-2.5 rounded-full border-2 border-current" />
+          <span key={index} className="size-2.5 rounded-full border-2 border-current" style={index === 3 ? { color: last } : undefined} />
         ))}
       </span>
     )
@@ -85,7 +99,7 @@ function SkinMark({ id }: { id: SkinId }) {
   return (
     <span className="flex h-8 w-full items-center justify-center gap-1">
       {Array.from({ length: 4 }, (_, index) => (
-        <span key={index} className="flex flex-col items-center gap-0.5">
+        <span key={index} className="flex flex-col items-center gap-0.5" style={index === 3 ? { color: last } : undefined}>
           {id === "tabs" ? <span className="h-0.5 w-2.5 bg-current opacity-50" /> : null}
           <span className={`${shape} bg-current`} />
         </span>
@@ -104,7 +118,7 @@ function SceneMark({ patch }: { patch: Partial<WidgetConfig> }) {
   const light = Number.isFinite(value) && (red * 299 + green * 587 + blue * 114) / 1000 > 160
   return (
     <span className="flex h-8 w-full items-center justify-center overflow-hidden rounded-md px-1.5" style={{ background: light ? "#27272a" : "#f4f4f5", color: ink }}>
-      <SkinMark id={skin} />
+      <SkinMark id={skin} last={patch.lastColor ?? ink} />
     </span>
   )
 }
@@ -306,7 +320,13 @@ export function ToolBuilder({
   }, [made])
 
   function chooseBackground(id: string) {
-    setConfig((current) => ({ ...current, background: id, photo: null, transparent: false }))
+    setConfig((current) => ({
+      ...current,
+      background: id,
+      photo: null,
+      transparent: false,
+      ...(id === DEFAULT_BACKGROUND_ID ? { backgroundColor: DEFAULT_BACKGROUND_COLOR } : {}),
+    }))
   }
 
   async function uploadImage(file: File | undefined) {
@@ -658,7 +678,10 @@ export function ToolBuilder({
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
             </Button>
             <p className="max-w-sm text-center text-sm text-muted-foreground">
-              This preview matches the settings. The button saves the timer. Copy the script or iframe after it is saved. Nothing is stored before that. Refreshing this page starts from the example again.
+              This preview matches the settings. The button saves the timer. Copy the script or iframe after it is saved. Nothing is stored before that.{" "}
+              {kind === "countdown" || kind === "countup"
+                ? "Refreshing this page selects Minimal and the white background again."
+                : "Refreshing this page starts from the example again."}
             </p>
             <button
               type="button"

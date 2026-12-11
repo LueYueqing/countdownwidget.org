@@ -14,6 +14,7 @@ import {
   type RepeatEvery,
 } from "@/lib/time"
 import { sanitizePhoto, type BackgroundPhoto } from "@/lib/background-photo"
+import { defaultAppearance } from "@/lib/timer-templates"
 import { unitLanguage, unitWord } from "@/lib/unit-languages"
 
 export type BuilderKind = "countdown" | "countup" | "clock" | "ticker"
@@ -108,12 +109,14 @@ export function unitLabel(config: WidgetConfig, key: UnitKey, value: number): st
   return unitWord(config.lang, key, value)
 }
 
+const DEFAULT_LOOK = defaultAppearance()
+
 export const NEUTRAL = {
-  backgroundColor: "#ffffff",
-  nameColor: "#525252",
-  digitColor: "#171717",
-  lastColor: "#e10600",
-  borderColor: "#e5e5e5",
+  backgroundColor: DEFAULT_LOOK.backgroundColor,
+  nameColor: DEFAULT_LOOK.nameColor,
+  digitColor: DEFAULT_LOOK.digitColor,
+  lastColor: DEFAULT_LOOK.lastColor,
+  borderColor: DEFAULT_LOOK.borderColor,
 }
 
 export const BACKGROUNDS: {
@@ -149,16 +152,9 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     date: kind === "ticker" || kind === "countup" ? localDate(now) : nextJanuaryFirst(now),
     time: kind === "ticker" || kind === "countup" ? localTime(now) : "00:00",
     timezone: browserTimeZone(),
-    finish: "stop",
-    endMessage: "This countdown has ended.",
     repeatEvery: "year",
     repeatDays: [],
-    font: "system",
     href: "",
-    button: "",
-    buttonPlace: "below",
-    buttonColor: "",
-    buttonTextColor: "",
     units: { years: false, months: false, days: true, hours: true, minutes: true, seconds: true },
     labels: defaultLabels(lang),
     lang,
@@ -169,13 +165,7 @@ export function createConfig(kind: BuilderKind, now = new Date()): WidgetConfig 
     heightUnit: "px",
     padUnit: "px",
     layout: "row",
-    skin: "classic",
-    background: "none",
-    ...NEUTRAL,
-    transparent: false,
-    photo: null,
-    borderWidth: 0,
-    radius: 16,
+    ...DEFAULT_LOOK,
     hour12: true,
     showDate: true,
     tickerValue: 0,

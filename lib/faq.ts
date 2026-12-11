@@ -219,7 +219,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         id: "change-layout",
         question: "Can I change the countdown layout?",
         lead: "Yes. Layout is Horizontal or Vertical.",
-        body: "Style presets also change the look. Minimal, Modern, Dark, Elegant, E-commerce, Circles, Text, and Banner are on countdown and count up. A countdown also offers Sale, Product Launch, Webinar, Event, and Holiday. A preset sets the type, layout, and digit colors. On a countdown it can also set the ending and the button. The background, date, time, and time zone stay.",
+        body: "The countdown opens on Minimal with the white background. Choose that style and None again to get the same colors. Minimal, Modern, Dark, Elegant, E-commerce, Circles, Text, and Banner are on countdown and count up. A countdown also offers Sale, Product Launch, Webinar, Event, and Holiday. A preset sets the type and the digit colors, including the last unit. On a countdown it can also set the ending and the button. The background, date, time, and time zone stay.",
       },
       {
         id: "transparent-background",

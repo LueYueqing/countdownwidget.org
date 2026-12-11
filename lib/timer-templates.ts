@@ -281,10 +281,59 @@ export const THEMES: ThemePreset[] = [
 
 const BACKGROUND_KEYS = ["background", "backgroundColor", "photo", "transparent"] as const
 
+export const DEFAULT_STYLE_ID = "minimal"
+export const DEFAULT_BACKGROUND_ID = "none"
+export const DEFAULT_BACKGROUND_COLOR = "#ffffff"
+
 export function stylePreset(patch: Partial<WidgetConfig>): Partial<WidgetConfig> {
   const next = { ...patch }
   for (const key of BACKGROUND_KEYS) delete next[key]
   return next
+}
+
+export function defaultAppearance(): Pick<
+  WidgetConfig,
+  | "font"
+  | "skin"
+  | "nameColor"
+  | "digitColor"
+  | "lastColor"
+  | "borderColor"
+  | "borderWidth"
+  | "radius"
+  | "finish"
+  | "endMessage"
+  | "button"
+  | "buttonPlace"
+  | "buttonColor"
+  | "buttonTextColor"
+  | "background"
+  | "backgroundColor"
+  | "transparent"
+  | "photo"
+> {
+  const theme = THEMES.find((item) => item.id === DEFAULT_STYLE_ID)
+  const patch = stylePreset(theme?.patch ?? {})
+  return {
+    font: patch.font ?? "system",
+    skin: patch.skin ?? "classic",
+    nameColor: patch.nameColor ?? "#525252",
+    digitColor: patch.digitColor ?? "#171717",
+    lastColor: patch.lastColor ?? "#e10600",
+    borderColor: patch.borderColor ?? "#e5e5e5",
+    borderWidth: patch.borderWidth ?? 0,
+    radius: patch.radius ?? 16,
+    finish: patch.finish ?? "stop",
+    endMessage: patch.endMessage ?? "This countdown has ended.",
+    button: patch.button ?? "",
+    buttonPlace: patch.buttonPlace ?? "below",
+    buttonColor: patch.buttonColor ?? "",
+    buttonTextColor: patch.buttonTextColor ?? "",
+    background: DEFAULT_BACKGROUND_ID,
+    backgroundColor: DEFAULT_BACKGROUND_COLOR,
+    transparent: false,
+    photo: null,
+  }
 }
 
 const SCENE_KEYS = [

@@ -28,7 +28,7 @@ export function HomeGuide() {
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Customize the countdown</h2>
         <p className="mt-2">
-          Style is one list. Minimal, Modern, Dark, Elegant, E-commerce, Circles, Text, and Banner are on both countdown and count up. A countdown also offers Sale, Product Launch, Webinar, Event, and Holiday. Each style sets the type, layout, and digit colors. On a countdown it also sets the ending and the button. The background, date, time, and time zone stay.
+          The page opens on Minimal with the white background. Choose that style and None again to get the same colors. Minimal, Modern, Dark, Elegant, E-commerce, Circles, Text, and Banner are on both countdown and count up. A countdown also offers Sale, Product Launch, Webinar, Event, and Holiday. Each style sets the type and the digit colors, including the last unit. On a countdown it also sets the ending and the button. The background, date, time, and time zone stay.
         </p>
       </section>
       <section>
