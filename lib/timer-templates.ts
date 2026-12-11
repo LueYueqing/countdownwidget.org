@@ -312,6 +312,15 @@ export function readableInk(ink: string, paper: string): boolean {
   return (lighter + 0.05) / (darker + 0.05) >= 3
 }
 
+export function styleForBackdrop(kind: BuilderKind, backgroundId: string, paper: string): ThemePreset | null {
+  const readable = themesFor(kind).filter((theme) => {
+    const ink = theme.patch.digitColor
+    return Boolean(ink && readableInk(ink, paper))
+  })
+  if (readable.length === 0) return null
+  return readable.find((theme) => theme.stage === backgroundId) ?? readable.find((theme) => !theme.stage) ?? readable[0]
+}
+
 export function styleSelection(theme: ThemePreset, paper: string, keepBackground: boolean): Partial<WidgetConfig> {
   const next = stylePreset(theme.patch)
   const ink = next.digitColor

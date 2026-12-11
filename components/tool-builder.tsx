@@ -32,7 +32,7 @@ import {
   type SkinId,
   type WidgetConfig,
 } from "@/lib/widget"
-import { activeThemeId, DEFAULT_BACKGROUND_COLOR, DEFAULT_BACKGROUND_ID, styleSelection, themesFor, type ThemePreset } from "@/lib/timer-templates"
+import { activeThemeId, DEFAULT_BACKGROUND_COLOR, DEFAULT_BACKGROUND_ID, readableInk, styleForBackdrop, stylePreset, styleSelection, themesFor, type ThemePreset } from "@/lib/timer-templates"
 import { WidgetView } from "@/components/widget-view"
 
 const field = "border-transparent bg-muted"
@@ -188,6 +188,7 @@ export function ToolBuilder({
   const [uploading, setUploading] = useState(false)
   const [imageError, setImageError] = useState("")
   const [editLabels, setEditLabels] = useState(false)
+  const [styleChosen, setStyleChosen] = useState(() => Boolean(editId))
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 250)
@@ -324,18 +325,30 @@ export function ToolBuilder({
     return BACKGROUNDS.find((item) => item.id === current.background)?.base ?? current.backgroundColor
   }
 
+  function withReadableStyle(next: WidgetConfig): WidgetConfig {
+    if (styleChosen || next.photo || (next.kind !== "countdown" && next.kind !== "countup")) return next
+    const paper = backdropColor(next)
+    if (readableInk(next.digitColor, paper)) return next
+    const theme = styleForBackdrop(next.kind, next.background, paper)
+    if (!theme) return next
+    return { ...next, ...stylePreset(theme.patch) }
+  }
+
   function chooseStyle(theme: ThemePreset) {
+    setStyleChosen(true)
     patch(styleSelection(theme, backdropColor(config), Boolean(config.photo)))
   }
 
   function chooseBackground(id: string) {
-    setConfig((current) => ({
-      ...current,
-      background: id,
-      photo: null,
-      transparent: false,
-      ...(id === DEFAULT_BACKGROUND_ID ? { backgroundColor: DEFAULT_BACKGROUND_COLOR } : {}),
-    }))
+    setConfig((current) =>
+      withReadableStyle({
+        ...current,
+        background: id,
+        photo: null,
+        transparent: false,
+        ...(id === DEFAULT_BACKGROUND_ID ? { backgroundColor: DEFAULT_BACKGROUND_COLOR } : {}),
+      }),
+    )
   }
 
   async function uploadImage(file: File | undefined) {
@@ -696,6 +709,7 @@ export function ToolBuilder({
               type="button"
               className="text-sm text-muted-foreground underline-offset-4 hover:underline"
               onClick={() => {
+                setStyleChosen(false)
                 setConfig(createConfig(kind))
                 setMade(null)
                 setMakeError("")
@@ -817,7 +831,7 @@ export function ToolBuilder({
               ) : null}
               {imageError ? <p className="text-sm text-destructive">{imageError}</p> : null}
               {!config.transparent && !config.photo && config.background === "none" ? (
-                <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
+                <ColorField label="Background color" value={config.backgroundColor} onChange={(backgroundColor) => setConfig((current) => withReadableStyle({ ...current, backgroundColor }))} />
               ) : null}
             </div>
             <div className={panel}>
@@ -849,7 +863,7 @@ export function ToolBuilder({
                 ) : (
                   <>
                     <ColorField label="Name color" value={config.nameColor} onChange={(nameColor) => patch({ nameColor })} />
-                    <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => patch({ digitColor })} />
+                    <ColorField label="Digit color" value={config.digitColor} onChange={(digitColor) => { setStyleChosen(true); patch({ digitColor }) }} />
                     <ColorField label="Last unit color" value={config.lastColor} onChange={(lastColor) => patch({ lastColor })} />
                   </>
                 )}
