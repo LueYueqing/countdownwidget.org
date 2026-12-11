@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "crypto"
 import { promisify } from "util"
+import { ensureAdminSchema, isSeedAdmin } from "@/lib/admin"
 import { query } from "@/lib/db"
 
 const scryptAsync = promisify(scrypt)
@@ -43,10 +44,11 @@ export async function findUserByEmail(email: string) {
 }
 
 export async function insertUser(email: string, passwordHash: string, name: string, tokenHash: string, expires: Date) {
+  await ensureAdminSchema()
   await query(
-    `insert into public.users (email, password_hash, name, verify_token_hash, verify_token_expires_at)
-     values ($1, $2, $3, $4, $5)`,
-    [email, passwordHash, name, tokenHash, expires],
+    `insert into public.users (email, password_hash, name, verify_token_hash, verify_token_expires_at, is_admin)
+     values ($1, $2, $3, $4, $5, $6)`,
+    [email, passwordHash, name, tokenHash, expires, isSeedAdmin(email)],
   )
 }
 
