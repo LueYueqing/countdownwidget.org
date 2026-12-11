@@ -1,7 +1,16 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import { adminStats, formatMoney, requireAdmin } from "@/lib/admin"
 
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted-foreground">正在读取。</p>}>
+      <Overview />
+    </Suspense>
+  )
+}
+
+async function Overview() {
   await requireAdmin()
   const stats = await adminStats()
   const cards = [

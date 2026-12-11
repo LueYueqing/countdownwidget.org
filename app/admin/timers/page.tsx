@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import { adminTimerPath, formatWhen, listAdminTimers, requireAdmin } from "@/lib/admin"
 import { Button } from "@/components/ui/button"
@@ -5,7 +6,15 @@ import { Input } from "@/components/ui/input"
 
 const kinds = ["", "countdown", "countup", "clock", "ticker"]
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; kind?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ q?: string; kind?: string }> }) {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted-foreground">正在读取。</p>}>
+      <Timers searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+async function Timers({ searchParams }: { searchParams: Promise<{ q?: string; kind?: string }> }) {
   await requireAdmin()
   const params = await searchParams
   const q = params.q?.trim() || ""

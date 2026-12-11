@@ -1,8 +1,17 @@
+import { Suspense } from "react"
 import { formatWhen, listAdminUsers, requireAdmin } from "@/lib/admin"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted-foreground">正在读取。</p>}>
+      <Users searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+async function Users({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   await requireAdmin()
   const q = (await searchParams).q?.trim() || ""
   const users = await listAdminUsers(q)

@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { formatMoney, formatWhen, listAdminOrders, requireAdmin } from "@/lib/admin"
 
 const statusLabel: Record<string, string> = {
@@ -6,7 +7,15 @@ const statusLabel: Record<string, string> = {
   refunded: "已退款",
 }
 
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted-foreground">正在读取。</p>}>
+      <Orders />
+    </Suspense>
+  )
+}
+
+async function Orders() {
   await requireAdmin()
   const orders = await listAdminOrders()
   return (
