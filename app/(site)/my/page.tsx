@@ -7,7 +7,7 @@ export const metadata = { title: "My counters" }
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="px-6 py-8 text-sm text-muted-foreground">Loading your timers.</p>}>
+    <Suspense fallback={<p className="px-4 py-6 text-sm text-muted-foreground sm:px-6 sm:py-8">Loading your timers.</p>}>
       <Gate />
     </Suspense>
   )

@@ -22,7 +22,7 @@ export function DeleteCounter({
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <Button type="submit" variant="ghost" size="sm">
+      <Button type="submit" variant="ghost" size="sm" className="h-10 w-full justify-center sm:h-7 sm:w-auto sm:justify-start">
         <Trash2 data-icon="inline-start" />
         Delete
       </Button>
