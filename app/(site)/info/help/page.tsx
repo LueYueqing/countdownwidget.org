@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { PlatformMarks } from "@/components/platform-marks"
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from "@/components/ui/code-block"
 import { helpGuides } from "@/lib/help-guides"
 import { activityIframe, activityScript } from "@/lib/widget"
 
@@ -37,8 +38,18 @@ export default function Page() {
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         This is the same generator the builder uses. Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. Paste it into the block where the timer should appear. The script follows the timer height. The iframe is 180 pixels tall. A later edit on this site updates embeds that already have the code. You do not paste a new snippet for a color or date change.
       </p>
-      <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityScript(exampleOrigin, exampleId)}</pre>
-      <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{activityIframe(exampleOrigin, exampleId)}</pre>
+      <CodeBlock className="mt-3">
+        <CodeBlockActions>
+          <CodeBlockCopyButton value={activityScript(exampleOrigin, exampleId)} />
+        </CodeBlockActions>
+        <CodeBlockContent wrap>{activityScript(exampleOrigin, exampleId)}</CodeBlockContent>
+      </CodeBlock>
+      <CodeBlock className="mt-3">
+        <CodeBlockActions>
+          <CodeBlockCopyButton value={activityIframe(exampleOrigin, exampleId)} />
+        </CodeBlockActions>
+        <CodeBlockContent wrap>{activityIframe(exampleOrigin, exampleId)}</CodeBlockContent>
+      </CodeBlock>
       <h2 className="mt-8 text-lg font-semibold">WordPress, Wix, and Squarespace</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         <li>

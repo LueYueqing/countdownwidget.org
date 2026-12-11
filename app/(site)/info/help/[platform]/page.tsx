@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from "@/components/ui/code-block"
 import { helpGuide, helpGuides, platformIcon, type HelpExample, type HelpGuide } from "@/lib/help-guides"
 import { activityIframe, activityScript } from "@/lib/widget"
 
@@ -132,6 +133,17 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
   )
 }
 
+function Snippet({ code }: { code: string }) {
+  return (
+    <CodeBlock className="mt-3">
+      <CodeBlockActions>
+        <CodeBlockCopyButton value={code} />
+      </CodeBlockActions>
+      <CodeBlockContent wrap>{code}</CodeBlockContent>
+    </CodeBlock>
+  )
+}
+
 function ExampleCode({ example }: { example: HelpExample }) {
   const iframe = activityIframe(exampleOrigin, exampleId)
   const script = activityScript(exampleOrigin, exampleId)
@@ -142,13 +154,9 @@ function ExampleCode({ example }: { example: HelpExample }) {
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. The same snippet can be pasted on more than one page. Those pages show the one saved timer.
       </p>
-      {example === "url" ? <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{url}</pre> : null}
-      {example === "iframe" || example === "both" ? (
-        <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{iframe}</pre>
-      ) : null}
-      {example === "script" || example === "both" ? (
-        <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{script}</pre>
-      ) : null}
+      {example === "url" ? <Snippet code={url} /> : null}
+      {example === "iframe" || example === "both" ? <Snippet code={iframe} /> : null}
+      {example === "script" || example === "both" ? <Snippet code={script} /> : null}
     </section>
   )
 }
