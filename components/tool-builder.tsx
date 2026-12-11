@@ -54,7 +54,7 @@ const SAVE: Record<BuilderKind, string> = {
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="grid gap-1.5">
+    <label className="grid min-w-0 max-w-full gap-1.5">
       <span className="text-sm font-medium">{label}</span>
       {children}
     </label>
@@ -377,28 +377,28 @@ export function ToolBuilder({
   }
 
   return (
-    <div className="grid gap-6">
-      <div className="grid lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]">
-        <Card size="sm" className="order-2 overflow-visible! rounded-none ring-0 lg:order-1 lg:min-h-[calc(100svh-7.5rem)] lg:border-r">
+    <div className="grid min-w-0 gap-6 overflow-x-clip">
+      <div className="grid min-w-0 lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]">
+        <Card size="sm" className="order-2 min-w-0 max-w-full overflow-visible! rounded-none ring-0 lg:order-1 lg:min-h-[calc(100svh-7.5rem)] lg:border-r">
           <CardHeader>
             <CardTitle>Time and name</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2.5">
             {kind !== "clock" ? (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid min-w-0 gap-4 sm:grid-cols-2">
                 <Field label={kind === "countdown" ? "Date" : "Start date"}>
-                  <Input className={field} type="date" value={config.date} onChange={(event) => patch({ date: event.target.value })} />
+                  <Input className={`${field} max-w-full`} type="date" value={config.date} onChange={(event) => patch({ date: event.target.value })} />
                 </Field>
                 <Field label="Time">
-                  <Input className={field} type="time" value={config.time} onChange={(event) => patch({ time: event.target.value })} />
+                  <Input className={`${field} max-w-full`} type="time" value={config.time} onChange={(event) => patch({ time: event.target.value })} />
                 </Field>
               </div>
             ) : null}
             <Field label="Time zone">
-              <span className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+              <span className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
                 <Input className={field} value={zoneQuery} placeholder="Filter" onChange={(event) => setZoneQuery(event.target.value)} />
                 <select
-                  className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm"
+                  className="h-8 w-full min-w-0 max-w-full rounded-lg bg-muted px-2.5 text-sm"
                   value={config.timezone}
                   onChange={(event) => patch({ timezone: event.target.value })}
                 >
@@ -646,7 +646,7 @@ export function ToolBuilder({
           </CardContent>
         </Card>
 
-        <div className="order-1 lg:order-2">
+        <div className="order-1 min-w-0 lg:order-2">
           <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
             <div className="hidden flex-wrap items-center justify-center gap-1 px-4 pt-4 md:flex sm:px-6">
               {PREVIEW_FRAMES.map((frame) => (
@@ -722,7 +722,7 @@ export function ToolBuilder({
           </div>
         </div>
 
-        <Card size="sm" className="order-3 overflow-visible! rounded-none ring-0 lg:min-h-[calc(100svh-7.5rem)] lg:border-l">
+        <Card size="sm" className="order-3 min-w-0 max-w-full overflow-visible! rounded-none ring-0 lg:min-h-[calc(100svh-7.5rem)] lg:border-l">
           <CardContent className="grid gap-3">
             {kind === "countdown" || kind === "countup" ? (
               <div className={panel}>
