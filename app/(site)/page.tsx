@@ -9,6 +9,23 @@ export const metadata = {
   title: { absolute: "Countdown Widget for Your Website" },
   description: toolCopy.countdown.paragraphs[0],
   alternates: { canonical: "https://countdownwidget.org/" },
+  openGraph: {
+    title: "Countdown Widget for Your Website",
+    description: toolCopy.countdown.paragraphs[0],
+    url: "https://countdownwidget.org/",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Countdown Widget for your website",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og.png"],
+  },
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<{ edit?: string | string[] }> }) {
