@@ -113,6 +113,18 @@ function fitLineSize(text: string): string {
   return `clamp(0.5rem, ${cqw.toFixed(2)}cqw, 3.25rem)`
 }
 
+function clockLineSize(text: string): string {
+  let em = 0
+  for (const char of text.trim()) {
+    const code = char.codePointAt(0) ?? 0
+    if (code <= 32 || code === 58) em += 0.38
+    else if (code > 0xff) em += 1.05
+    else em += 0.62
+  }
+  const cqw = 92 / Math.max(em, 1)
+  return `${cqw.toFixed(2)}cqw`
+}
+
 export function WidgetView({
   config,
   now,
@@ -164,7 +176,9 @@ export function WidgetView({
     backgroundSize: "cover",
     fontFamily: FONTS[config.font],
     boxSizing: "border-box",
-    containerType: "inline-size",
+    containerType: config.kind === "clock" && config.heightUnit === "px" ? "size" : "inline-size",
+    height: config.kind === "clock" && config.heightUnit === "px" ? `${config.height}px` : undefined,
+    justifyContent: config.kind === "clock" ? "center" : undefined,
     minWidth: 0,
   }
 
@@ -184,6 +198,10 @@ export function WidgetView({
     )
   } else if (config.kind === "clock") {
     const clock = formatClock(now, config.timezone, config.hour12)
+    const widthSize = clockLineSize(clock.time)
+    const heightShare = config.showDate ? 58 : 78
+    const timeSize =
+      config.heightUnit === "px" ? `clamp(1rem, min(${widthSize}, ${heightShare}cqh), 40rem)` : `clamp(1rem, ${widthSize}, 40rem)`
     body = (
       <div className="w-full min-w-0 text-center">
         {config.showName ? (
@@ -191,14 +209,16 @@ export function WidgetView({
             {config.name}
           </div>
         ) : null}
-        <div className={figure} style={{ color: config.digitColor, fontSize: figureSize }}>
-          {clock.time}
-        </div>
-        {config.showDate ? (
-          <div className="mt-2 w-full truncate text-center text-sm" style={{ color: config.nameColor }}>
-            {clock.date}
+        <div className="w-full min-w-0" style={{ fontSize: timeSize }}>
+          <div className={`${figure} w-full overflow-hidden whitespace-nowrap`} style={{ color: config.digitColor, fontSize: "1em" }}>
+            {clock.time}
           </div>
-        ) : null}
+          {config.showDate ? (
+            <div className="mt-[0.18em] w-full truncate text-center" style={{ color: config.nameColor, fontSize: "0.28em" }}>
+              {clock.date}
+            </div>
+          ) : null}
+        </div>
       </div>
     )
   } else if (config.kind === "ticker") {
