@@ -1,7 +1,13 @@
+import { cn } from "cn"
+
 export function Logo({ className = "", light = false }: { className?: string; light?: boolean }) {
   return (
     <span
-      className={`inline-block font-sans leading-none font-extrabold tracking-[-0.05em] uppercase ${light ? "text-[15px] text-white" : "text-[25.5px] text-foreground"} ${className}`}
+      className={cn(
+        "inline-block font-sans leading-none font-extrabold tracking-[-0.05em] uppercase",
+        light ? "text-[15px] text-white" : "text-[clamp(13px,4.2vw,16px)] text-foreground sm:text-[25.5px]",
+        className,
+      )}
     >
       {"Countd"}<svg
         viewBox="2.1 2.1 19.8 19.8"

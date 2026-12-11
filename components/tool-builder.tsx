@@ -379,7 +379,7 @@ export function ToolBuilder({
   return (
     <div className="grid gap-6">
       <div className="grid lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]">
-        <Card size="sm" className="order-2 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:order-1 lg:border-r">
+        <Card size="sm" className="order-2 overflow-visible! rounded-none ring-0 lg:order-1 lg:min-h-[calc(100svh-7.5rem)] lg:border-r">
           <CardHeader>
             <CardTitle>Time and name</CardTitle>
           </CardHeader>
@@ -395,7 +395,7 @@ export function ToolBuilder({
               </div>
             ) : null}
             <Field label="Time zone">
-              <span className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2">
+              <span className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
                 <Input className={field} value={zoneQuery} placeholder="Filter" onChange={(event) => setZoneQuery(event.target.value)} />
                 <select
                   className="h-8 w-full rounded-lg bg-muted px-2.5 text-sm"
@@ -648,7 +648,7 @@ export function ToolBuilder({
 
         <div className="order-1 lg:order-2">
           <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
-            <div className="flex flex-wrap items-center justify-center gap-1 px-6 pt-4">
+            <div className="hidden flex-wrap items-center justify-center gap-1 px-4 pt-4 md:flex sm:px-6">
               {PREVIEW_FRAMES.map((frame) => (
                 <button
                   key={frame.id}
@@ -686,7 +686,7 @@ export function ToolBuilder({
                 <span className="pl-1 text-[11px] tabular-nums text-muted-foreground">{previewFrameWidth(previewDevice, previewCustom)}</span>
               )}
             </div>
-            <div className="mx-auto mt-[5px] w-full overflow-x-hidden" style={{ maxWidth: previewFrameWidth(previewDevice, previewCustom) }}>
+            <div className="mx-auto w-full overflow-x-hidden pt-3 md:mt-[5px] md:pt-0" style={{ maxWidth: previewFrameWidth(previewDevice, previewCustom) }}>
               <WidgetView
                 preview
                 freeNote={!lifetime}
@@ -695,8 +695,8 @@ export function ToolBuilder({
                 now={now}
               />
             </div>
-            <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6">
-            <Button type="button" className="h-14 min-w-72 px-10 text-lg font-semibold tracking-wide" disabled={making} onClick={make}>
+            <div className="flex flex-col items-center gap-3 px-4 pt-2 pb-6 sm:px-6">
+            <Button type="button" className="h-12 w-full max-w-sm px-6 text-base font-semibold tracking-wide sm:h-14 sm:w-auto sm:min-w-72 sm:px-10 sm:text-lg" disabled={making} onClick={make}>
               {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
             </Button>
             <p className="max-w-sm text-center text-sm text-muted-foreground">
@@ -722,7 +722,7 @@ export function ToolBuilder({
           </div>
         </div>
 
-        <Card size="sm" className="order-3 min-h-[calc(100svh-7.5rem)] overflow-visible! rounded-none ring-0 lg:border-l">
+        <Card size="sm" className="order-3 overflow-visible! rounded-none ring-0 lg:min-h-[calc(100svh-7.5rem)] lg:border-l">
           <CardContent className="grid gap-3">
             {kind === "countdown" || kind === "countup" ? (
               <div className={panel}>
