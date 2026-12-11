@@ -3,6 +3,7 @@
 import { use, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { browser } from "react-dom"
+import { FullScreenButton } from "@/components/full-screen-button"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { durationSlug } from "@/lib/time"
@@ -36,6 +37,7 @@ export function TimerTool({ initialSeconds }: { initialSeconds: number }) {
   const [running, setRunning] = useState(false)
   const finished = useRef(false)
   const remainingRef = useRef(initialSeconds)
+  const stage = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!running) return
@@ -68,8 +70,8 @@ export function TimerTool({ initialSeconds }: { initialSeconds: number }) {
   }
 
   return (
-    <div>
-      <section className="flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center gap-8 px-4 text-center">
+    <div ref={stage} className="group/stage bg-background [&:fullscreen]:overflow-auto">
+      <section className="flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center gap-8 px-4 text-center group-[:fullscreen]/stage:min-h-dvh">
         <p className="w-full whitespace-nowrap text-center text-[min(16vw,28vh)] font-semibold tabular-nums leading-none tracking-tight">
             {String(parts(remaining).hours).padStart(2, "0")}:{String(parts(remaining).minutes).padStart(2, "0")}:
             {String(parts(remaining).seconds).padStart(2, "0")}
@@ -129,6 +131,7 @@ export function TimerTool({ initialSeconds }: { initialSeconds: number }) {
             >
               Reset
             </Button>
+            <FullScreenButton target={stage} />
           </div>
           <p className="text-sm text-muted-foreground">
             Share this length at{" "}

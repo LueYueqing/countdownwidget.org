@@ -1,7 +1,8 @@
 "use client"
 
-import { use, useEffect, useState } from "react"
+import { use, useEffect, useRef, useState } from "react"
 import { browser } from "react-dom"
+import { FullScreenButton } from "@/components/full-screen-button"
 import { Button } from "@/components/ui/button"
 
 function format(ms: number): string {
@@ -22,6 +23,7 @@ export function StopwatchTool() {
   const [elapsed, setElapsed] = useState(0)
   const [startedAt, setStartedAt] = useState(0)
   const [laps, setLaps] = useState<Lap[]>([])
+  const stage = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!running) return
@@ -50,8 +52,8 @@ export function StopwatchTool() {
   }
 
   return (
-    <div>
-      <section className="flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center px-4 text-center">
+    <div ref={stage} className="group/stage bg-background [&:fullscreen]:overflow-auto">
+      <section className="flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center px-4 text-center group-[:fullscreen]/stage:min-h-dvh">
         <p className="mt-4 w-full whitespace-nowrap text-center text-[min(13.5vw,24vh)] font-semibold tabular-nums leading-none tracking-tight">
           {format(elapsed)}
         </p>
@@ -71,6 +73,7 @@ export function StopwatchTool() {
             <Button type="button" variant="secondary" className="rounded-full" onClick={reset}>
               Reset
             </Button>
+            <FullScreenButton target={stage} />
           </div>
       </section>
       {laps.length > 0 ? (
