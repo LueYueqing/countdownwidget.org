@@ -339,6 +339,12 @@ export function durationSlug(totalSeconds: number): string {
   return `${totalSeconds}seconds`
 }
 
+export function durationPhrase(totalSeconds: number): string {
+  if (totalSeconds > 0 && totalSeconds % 3600 === 0) return `${totalSeconds / 3600} Hour`
+  if (totalSeconds > 0 && totalSeconds % 60 === 0) return `${totalSeconds / 60} Minute`
+  return `${totalSeconds} Second`
+}
+
 export function formatWhen(ms: number, timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: safeZone(timeZone),
