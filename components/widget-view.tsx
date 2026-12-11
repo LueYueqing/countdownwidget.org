@@ -176,9 +176,7 @@ export function WidgetView({
     backgroundSize: "cover",
     fontFamily: FONTS[config.font],
     boxSizing: "border-box",
-    containerType: config.kind === "clock" && config.heightUnit === "px" ? "size" : "inline-size",
-    height: config.kind === "clock" && config.heightUnit === "px" ? `${config.height}px` : undefined,
-    justifyContent: config.kind === "clock" ? "center" : undefined,
+    containerType: "inline-size",
     minWidth: 0,
   }
 
@@ -198,28 +196,23 @@ export function WidgetView({
     )
   } else if (config.kind === "clock") {
     const clock = formatClock(now, config.timezone, config.hour12)
-    const widthSize = clockLineSize(clock.time)
-    const heightShare = config.showDate ? 66 : 88
-    const timeSize =
-      config.heightUnit === "px" ? `clamp(1rem, min(${widthSize}, ${heightShare}cqh), 40rem)` : `clamp(1rem, ${widthSize}, 40rem)`
+    const timeSize = `clamp(1rem, ${clockLineSize(clock.time)}, 40rem)`
     body = (
-      <div className="flex w-full min-h-0 flex-1 flex-col text-center">
+      <div className="w-full min-w-0 text-center">
         {config.showName ? (
           <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
           </div>
         ) : null}
-        <div className="flex w-full min-h-0 flex-1 flex-col justify-center" style={config.heightUnit === "px" ? { containerType: "size" } : undefined}>
-          <div className="w-full min-w-0" style={{ fontSize: timeSize }}>
-            <div className={`${figure} w-full overflow-hidden whitespace-nowrap`} style={{ color: config.digitColor, fontSize: "1em" }}>
-              {clock.time}
-            </div>
-            {config.showDate ? (
-              <div className="mt-[0.18em] w-full truncate text-center" style={{ color: config.nameColor, fontSize: "0.28em" }}>
-                {clock.date}
-              </div>
-            ) : null}
+        <div className="w-full min-w-0" style={{ fontSize: timeSize }}>
+          <div className={`${figure} overflow-hidden whitespace-nowrap`} style={{ color: config.digitColor, fontSize: "1em" }}>
+            {clock.time}
           </div>
+          {config.showDate ? (
+            <div className="mt-[0.18em] truncate text-center" style={{ color: config.nameColor, fontSize: "0.28em" }}>
+              {clock.date}
+            </div>
+          ) : null}
         </div>
       </div>
     )
@@ -395,7 +388,7 @@ export function WidgetView({
       {photo ? (
         <img alt="" src={photo.src} srcSet={photo.srcSet} sizes="100vw" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       ) : null}
-      <div className={config.buttonPlace === "beside" ? "relative flex w-full min-w-0 flex-wrap items-center justify-center gap-3" : `relative flex w-full min-w-0 flex-col items-center gap-3${config.kind === "clock" ? " h-full min-h-0" : ""}`}>
+      <div className={config.buttonPlace === "beside" ? "relative flex w-full min-w-0 flex-wrap items-center justify-center gap-3" : "relative flex w-full min-w-0 flex-col items-center gap-3"}>
       {config.buttonPlace === "below" ? null : buttonLink}
       {timerBody}
       {config.buttonPlace === "below" ? buttonLink : null}
