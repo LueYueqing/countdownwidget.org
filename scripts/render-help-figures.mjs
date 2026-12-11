@@ -47,6 +47,25 @@ function chrome(title, body) {
 </svg>`
 }
 
+function codePanel(x, y, width, text, size) {
+  const lines = wrap(text, Math.max(20, Math.floor((width - 72) / (size * 0.62))))
+  const lineH = Math.round(size * 1.6)
+  const height = 20 + lines.length * lineH
+  const rows = lines
+    .map(
+      (row, index) =>
+        `<text x="${x + 16}" y="${y + 24 + index * lineH}" font-family="Consolas, Courier New, monospace" font-size="${size}" fill="${ink}">${esc(row)}</text>`,
+    )
+    .join("")
+  const iconX = x + width - 30
+  const iconY = y + 8
+  return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="8" fill="#ffffff" stroke="${line}"/>
+    <rect x="${iconX}" y="${iconY}" width="18" height="18" rx="4" fill="#ffffff" stroke="${line}"/>
+    <rect x="${iconX + 5}" y="${iconY + 6}" width="7" height="7" fill="none" stroke="${muted}" stroke-width="1.2"/>
+    <rect x="${iconX + 8}" y="${iconY + 4}" width="7" height="7" fill="#ffffff" stroke="${muted}" stroke-width="1.2"/>
+    ${rows}`
+}
+
 function editor({ title, nav, active, kicker, control, pasted, button }) {
   const items = nav
     .map((label, index) => {
@@ -57,15 +76,10 @@ function editor({ title, nav, active, kicker, control, pasted, button }) {
     })
     .join("")
   const pickWidth = Math.min(656, Math.max(420, control.length * 13 + 48))
-  const field = pasted
+  const snippet = pasted || String(control).startsWith("http")
+  const field = snippet
     ? `<text x="312" y="132" font-family="Arial, sans-serif" font-size="14" fill="${blue}">${esc(kicker)}</text>
-      <rect x="312" y="148" width="656" height="168" rx="12" fill="#f8fafc" stroke="${blue}" stroke-width="3"/>
-      ${wrap(code, 62)
-        .map(
-          (row, index) =>
-            `<text x="332" y="${186 + index * 28}" font-family="Consolas, Courier New, monospace" font-size="16" fill="${ink}">${esc(row)}</text>`,
-        )
-        .join("")}`
+      ${codePanel(312, 148, 656, pasted ? code : control, 16)}`
     : `<text x="312" y="148" font-family="Arial, sans-serif" font-size="14" fill="${blue}">${esc(kicker)}</text>
       <rect x="312" y="168" width="${pickWidth}" height="64" rx="12" fill="#ffffff" stroke="${blue}" stroke-width="3"/>
       <text x="332" y="208" font-family="Arial, sans-serif" font-size="22" fill="${ink}">${esc(control)}</text>`
@@ -77,12 +91,6 @@ function editor({ title, nav, active, kicker, control, pasted, button }) {
 }
 
 function share() {
-  const rows = wrap(code, 68)
-    .map(
-      (row, index) =>
-        `<text x="84" y="${250 + index * 30}" font-family="Consolas, Courier New, monospace" font-size="18" fill="${ink}">${esc(row)}</text>`,
-    )
-    .join("")
   return chrome(
     "Share and embed",
     `<rect x="64" y="120" width="120" height="40" rx="8" fill="#ffffff" stroke="${line}"/>
@@ -90,8 +98,7 @@ function share() {
     <rect x="196" y="120" width="120" height="40" rx="8" fill="${ink}"/>
     <text x="256" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#ffffff">iframe</text>
     <text x="64" y="204" font-family="Arial, sans-serif" font-size="15" fill="${blue}">Copy this iframe. Replace kmnqw with your timer code.</text>
-    <rect x="64" y="220" width="912" height="150" rx="12" fill="#f8fafc" stroke="${blue}" stroke-width="3"/>
-    ${rows}`,
+    ${codePanel(64, 220, 912, code, 18)}`,
   )
 }
 
