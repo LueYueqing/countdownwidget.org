@@ -19,7 +19,6 @@ import { fixedMoment, formatWhen, listTimeZones, nextCycle } from "@/lib/time"
 import { UNIT_LANGUAGES } from "@/lib/unit-languages"
 import {
   BACKGROUNDS,
-  NEUTRAL,
   activityEmail,
   activityIframe,
   activityScript,
@@ -97,8 +96,14 @@ function SkinMark({ id }: { id: SkinId }) {
 
 function SceneMark({ patch }: { patch: Partial<WidgetConfig> }) {
   const skin = patch.skin ?? "classic"
+  const ink = patch.digitColor ?? "#171717"
+  const value = Number.parseInt(ink.slice(1), 16)
+  const red = (value >> 16) & 255
+  const green = (value >> 8) & 255
+  const blue = value & 255
+  const light = Number.isFinite(value) && (red * 299 + green * 587 + blue * 114) / 1000 > 160
   return (
-    <span className="flex h-8 w-full items-center justify-center overflow-hidden rounded-md px-1.5" style={{ background: patch.backgroundColor ?? "#ffffff", color: patch.digitColor ?? "#171717" }}>
+    <span className="flex h-8 w-full items-center justify-center overflow-hidden rounded-md px-1.5" style={{ background: light ? "#27272a" : "#f4f4f5", color: ink }}>
       <SkinMark id={skin} />
     </span>
   )
@@ -301,22 +306,7 @@ export function ToolBuilder({
   }, [made])
 
   function chooseBackground(id: string) {
-    const preset = BACKGROUNDS.find((item) => item.id === id)
-    setConfig((current) => {
-      const next = { ...current, background: id, photo: null, transparent: false }
-      const stillNeutral = current.digitColor === NEUTRAL.digitColor && current.nameColor === NEUTRAL.nameColor
-      const stillLight = current.digitColor === "#fafafa"
-      if (preset?.dark && stillNeutral) {
-        next.digitColor = "#fafafa"
-        next.nameColor = "#e4e4e7"
-        next.lastColor = "#fde68a"
-      } else if (!preset?.dark && stillLight) {
-        next.digitColor = NEUTRAL.digitColor
-        next.nameColor = NEUTRAL.nameColor
-        next.lastColor = NEUTRAL.lastColor
-      }
-      return next
-    })
+    setConfig((current) => ({ ...current, background: id, photo: null, transparent: false }))
   }
 
   async function uploadImage(file: File | undefined) {

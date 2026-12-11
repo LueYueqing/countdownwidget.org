@@ -44,19 +44,6 @@ function blockFill(backgroundColor: string) {
   return `#${[tone(red, toward, amount), tone(green, toward, amount), tone(blue, toward, amount)].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`
 }
 
-function blockInk(preferred: string, surface: string) {
-  const pref = Number.parseInt(preferred.slice(1), 16)
-  const surf = Number.parseInt(surface.slice(1), 16)
-  if (!Number.isFinite(pref) || !Number.isFinite(surf)) return buttonInk(surface)
-  const lum = (hex: number) => {
-    const red = (hex >> 16) & 255
-    const green = (hex >> 8) & 255
-    const blue = hex & 255
-    return (red * 299 + green * 587 + blue * 114) / 1000
-  }
-  return Math.abs(lum(pref) - lum(surf)) > 90 ? preferred : buttonInk(surface)
-}
-
 function widgetLabel(config: WidgetConfig) {
   const kind =
     config.kind === "countup" ? "Count up" : config.kind === "clock" ? "Clock" : config.kind === "ticker" ? "Ticker" : "Countdown"
@@ -246,9 +233,8 @@ export function WidgetView({
     const stacked = config.layout === "col"
     const boxRadius = round ? 9999 : Math.max(6, Math.round(config.radius * 0.55))
     const imaged = Boolean(photo || preset?.image)
-    const darkStage = Boolean(preset?.dark && !photo)
-    const fill = imaged ? (darkStage ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.78)") : blockFill(config.transparent ? "#f4f4f5" : config.backgroundColor)
-    const ink = darkStage ? "#ffffff" : blockInk(config.digitColor, fill.startsWith("#") ? fill : "#ffffff")
+    const fill = imaged ? "rgba(255,255,255,0.78)" : blockFill(config.transparent ? "#f4f4f5" : config.backgroundColor)
+    const ink = config.digitColor
     body = (
       <div className="w-full min-w-0">
         {config.showName ? (
