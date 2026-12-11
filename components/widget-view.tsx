@@ -199,25 +199,27 @@ export function WidgetView({
   } else if (config.kind === "clock") {
     const clock = formatClock(now, config.timezone, config.hour12)
     const widthSize = clockLineSize(clock.time)
-    const heightShare = config.showDate ? 58 : 78
+    const heightShare = config.showDate ? 66 : 88
     const timeSize =
       config.heightUnit === "px" ? `clamp(1rem, min(${widthSize}, ${heightShare}cqh), 40rem)` : `clamp(1rem, ${widthSize}, 40rem)`
     body = (
-      <div className="w-full min-w-0 text-center">
+      <div className="flex w-full min-h-0 flex-1 flex-col text-center">
         {config.showName ? (
           <div className={nameClass} style={{ color: config.nameColor, fontSize: nameSize }}>
             {config.name}
           </div>
         ) : null}
-        <div className="w-full min-w-0" style={{ fontSize: timeSize }}>
-          <div className={`${figure} w-full overflow-hidden whitespace-nowrap`} style={{ color: config.digitColor, fontSize: "1em" }}>
-            {clock.time}
-          </div>
-          {config.showDate ? (
-            <div className="mt-[0.18em] w-full truncate text-center" style={{ color: config.nameColor, fontSize: "0.28em" }}>
-              {clock.date}
+        <div className="flex w-full min-h-0 flex-1 flex-col justify-center" style={config.heightUnit === "px" ? { containerType: "size" } : undefined}>
+          <div className="w-full min-w-0" style={{ fontSize: timeSize }}>
+            <div className={`${figure} w-full overflow-hidden whitespace-nowrap`} style={{ color: config.digitColor, fontSize: "1em" }}>
+              {clock.time}
             </div>
-          ) : null}
+            {config.showDate ? (
+              <div className="mt-[0.18em] w-full truncate text-center" style={{ color: config.nameColor, fontSize: "0.28em" }}>
+                {clock.date}
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     )
@@ -393,7 +395,7 @@ export function WidgetView({
       {photo ? (
         <img alt="" src={photo.src} srcSet={photo.srcSet} sizes="100vw" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       ) : null}
-      <div className={config.buttonPlace === "beside" ? "relative flex w-full min-w-0 flex-wrap items-center justify-center gap-3" : "relative flex w-full min-w-0 flex-col items-center gap-3"}>
+      <div className={config.buttonPlace === "beside" ? "relative flex w-full min-w-0 flex-wrap items-center justify-center gap-3" : `relative flex w-full min-w-0 flex-col items-center gap-3${config.kind === "clock" ? " h-full min-h-0" : ""}`}>
       {config.buttonPlace === "below" ? null : buttonLink}
       {timerBody}
       {config.buttonPlace === "below" ? buttonLink : null}
