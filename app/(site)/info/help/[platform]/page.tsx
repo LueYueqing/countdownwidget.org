@@ -1,7 +1,11 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { helpGuide, helpGuides, platformIcon, type HelpGuide } from "@/lib/help-guides"
+import { helpGuide, helpGuides, platformIcon, type HelpExample, type HelpGuide } from "@/lib/help-guides"
+import { activityIframe, activityScript } from "@/lib/widget"
+
+const exampleOrigin = "https://countdownwidget.org"
+const exampleId = "kmnqw"
 
 export function generateStaticParams() {
   return helpGuides.map((guide) => ({ platform: guide.id }))
@@ -39,7 +43,7 @@ function GuideFallback() {
 
 function GuideArticle({ guide }: { guide: HelpGuide }) {
   return (
-    <article className="mx-auto w-full max-w-2xl px-6 py-8">
+    <article className="mx-auto w-full max-w-3xl px-6 py-8">
       <p className="text-sm">
         <Link href="/info/help" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Help
@@ -58,16 +62,58 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         </Link>{" "}
         if you do not have one yet. Count-up, clock, and ticker use the same paste.
       </p>
+      {guide.intro.map((paragraph) => (
+        <p key={paragraph} className="mt-3 text-sm leading-6 text-muted-foreground">
+          {paragraph}
+        </p>
+      ))}
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        The pictures mark the control named in that step. They are diagrams, not a capture of a live account. A theme or a newer editor can move the same control.
+      </p>
+      <ExampleCode example={guide.example} />
       {guide.sections.map((section) => (
-        <section key={section.title ?? section.steps[0]} className="mt-8">
+        <section key={section.title ?? section.steps[0].text} className="mt-8">
           {section.title ? <h2 className="text-lg font-semibold">{section.title}</h2> : null}
-          <ol className={section.title ? "mt-3 list-decimal space-y-3 pl-5 text-sm leading-6 text-muted-foreground" : "list-decimal space-y-3 pl-5 text-sm leading-6 text-muted-foreground"}>
+          <ol className={section.title ? "mt-3 list-decimal space-y-6 pl-5 text-sm leading-6 text-muted-foreground" : "list-decimal space-y-6 pl-5 text-sm leading-6 text-muted-foreground"}>
             {section.steps.map((step) => (
-              <li key={step}>{step}</li>
+              <li key={step.text}>
+                {step.text}
+                {step.figure ? (
+                  <figure className="mt-3">
+                    <img
+                      src={step.figure.src}
+                      alt={step.figure.alt}
+                      width={1040}
+                      height={640}
+                      className="h-auto w-full rounded-lg ring-1 ring-foreground/10"
+                    />
+                    <figcaption className="mt-2 text-xs leading-5 text-muted-foreground">{step.figure.caption}</figcaption>
+                  </figure>
+                ) : null}
+              </li>
             ))}
           </ol>
         </section>
       ))}
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold">If it does not show</h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+          {guide.checks.map((check) => (
+            <li key={check}>{check}</li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          More checks are on the{" "}
+          <Link href="/info/help/troubleshooting" className="text-foreground underline-offset-4 hover:underline">
+            troubleshooting page
+          </Link>
+          . The pinned time zone is on the{" "}
+          <Link href="/info/help/time-zones" className="text-foreground underline-offset-4 hover:underline">
+            time zone page
+          </Link>
+          .
+        </p>
+      </section>
       <p className="mt-8 text-sm leading-6 text-muted-foreground">
         The embed keeps a small countdownwidget.org link.{" "}
         <Link href="/pricing" className="text-foreground underline-offset-4 hover:underline">
@@ -83,5 +129,26 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         if the timer does not show after you publish.
       </p>
     </article>
+  )
+}
+
+function ExampleCode({ example }: { example: HelpExample }) {
+  const iframe = activityIframe(exampleOrigin, exampleId)
+  const script = activityScript(exampleOrigin, exampleId)
+  const url = `${exampleOrigin}/embed/${exampleId}`
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg font-semibold">Example</h2>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        Replace <code className="text-foreground">{exampleId}</code> with the code from your saved timer. The same snippet can be pasted on more than one page. Those pages show the one saved timer.
+      </p>
+      {example === "url" ? <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{url}</pre> : null}
+      {example === "iframe" || example === "both" ? (
+        <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{iframe}</pre>
+      ) : null}
+      {example === "script" || example === "both" ? (
+        <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5">{script}</pre>
+      ) : null}
+    </section>
   )
 }

@@ -18,7 +18,7 @@ export default function Page() {
     <article className="mx-auto w-full max-w-2xl px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Help</h1>
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
-        Make the timer first, then copy Script or iframe from Share and embed. Count-up, clock, and ticker use the same paste.
+        Make the timer first, then copy Script or iframe from Share and embed. Count-up, clock, and ticker use the same paste. Each platform page has the paste steps, a diagram of the control, and an example snippet.
       </p>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         Updated 10 December 2026. These are paste instructions. They are not a test of every plan, theme, or version, and no live WordPress, Wix, or Squarespace account was opened on this date. A page is listed here because it has written steps, not because it was certified.
