@@ -19,15 +19,15 @@ export const toolCopy: Record<
     ],
   },
   countup: {
-    title: "Count-up Timer for Your Website",
-    lede: "Show how long it has been since a date you choose.",
+    title: "Count Up Since a Date",
+    lede: "Show how many days, hours, and minutes have passed since a date you choose.",
     paragraphs: [
-      "A count-up timer for your website starts at a past date and keeps the days, hours, minutes, and seconds moving. Use it for an anniversary, a launch, or how long a shop has been open.",
-      "The embed works on WordPress, Wix, and Squarespace.",
+      "A days-since counter for your website starts at a past date and keeps the elapsed time moving. Use it for an anniversary, how long a shop has been open, or days since a launch. It is not a kitchen-style timer; that tool lives on the Timer page.",
+      "Embed it with a script or iframe on WordPress, Wix, or Squarespace. The start date and time zone stay fixed, so every visitor sees the same elapsed time.",
     ],
     steps: [
       "Set the start date and time zone.",
-      "Preview the elapsed time.",
+      "Preview the days since that date.",
       "Copy the embed code.",
       "Paste it on your page.",
     ],
@@ -72,7 +72,7 @@ export const toolCopy: Record<
     title: "Timer",
     lede: "Set hours, minutes, and seconds, then start. It chimes at zero.",
     paragraphs: [
-      "Use the timer on this page, or open a link such as /5minutes to share a preset. The address is the length, so someone else can start the same timer.",
+      "This is the on-page timer: pick a length, press start, and it counts down to zero on this site. Open a link such as /5minutes to share a preset. It is not an embed and not a days-since counter; those are the countdown and count-up builders.",
     ],
     steps: [
       "Set hours, minutes, and seconds.",

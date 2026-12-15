@@ -1,12 +1,12 @@
 import Link from "next/link"
 
 const types = [
-  ["Countdown", "/"],
-  ["Count up", "/countup"],
-  ["Clock", "/clock"],
-  ["Ticker", "/ticker"],
-  ["Stopwatch", "/stopwatch"],
-  ["Timer", "/timer"],
+  ["Countdown to a date on your site", "/"],
+  ["Count up since a date", "/countup"],
+  ["Show one time zone on a page", "/clock"],
+  ["Number that ticks up on a delay", "/ticker"],
+  ["Stopwatch with laps in the browser", "/stopwatch"],
+  ["Set hours, minutes, and seconds, then start", "/timer"],
 ]
 
 export function HomeGuide() {
@@ -14,7 +14,7 @@ export function HomeGuide() {
     <div className="mx-auto mt-12 w-full max-w-3xl space-y-8 px-6 pb-10 text-sm leading-6 text-muted-foreground">
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Choose a timer type</h2>
-        <p className="mt-2">The builder above makes a countdown. The other tools are separate pages.</p>
+        <p className="mt-2">The builder above makes a countdown widget for your website. The other tools are separate pages, each for a different job.</p>
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           {types.map(([label, href]) => (
             <li key={href}>

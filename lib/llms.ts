@@ -11,7 +11,7 @@ Countdown Widget is a countdown, count-up, clock, and ticker you embed on a page
 const tools = `## Tools
 
 - [Countdown](${origin}/): Build a countdown, then copy the share link or embed code.
-- [Count up](${origin}/countup): Count up from a start date.
+- [Count up since a date](${origin}/countup): Days, hours, and minutes since a start date you choose.
 - [Clock](${origin}/clock): Show one time zone, in 12-hour or 24-hour time.
 - [Ticker](${origin}/ticker): Step a number forward on a delay you set.
 - [Stopwatch](${origin}/stopwatch): Start, lap, and reset a stopwatch in the browser.
