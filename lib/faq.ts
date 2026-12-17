@@ -362,7 +362,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
         id: "visitor-data",
         question: "Does the countdown widget collect visitor data?",
         lead: "The timer keeps two running totals: views and button clicks. Those totals do not include the page address, an IP address, or a device id.",
-        body: "The site that embeds the timer stores the last view time in that browser, and a closed top, bottom, or corner bar for that tab. Those keys are not sent here except the timer code on a view or a click. There is no third-party analytics service. An account stores the email and a hash of the password, and the browser keeps a session cookie after login. A Lifetime purchase is taken by Stripe. This site stores the plan, the payment time, the amount, and the Stripe checkout id. It does not store the card number.",
+        body: "The site that embeds the timer stores the last view time in that browser, and a closed top, bottom, or corner bar for that tab. Those keys are not sent here except the timer code on a view or a click. Timer view and click totals stay on this site. Pages on countdownwidget.org also load Microsoft Clarity for heatmaps and session replay. An account stores the email and a hash of the password, and the browser keeps a session cookie after login. A Lifetime purchase is taken by Stripe. This site stores the plan, the payment time, the amount, and the Stripe checkout id. It does not store the card number.",
         limit: "This page does not claim compliance with a particular privacy law.",
         links: [{ href: "/privacy", label: "Privacy" }],
       },
@@ -477,7 +477,7 @@ export const capabilities: { feature: string; status: string; note: string }[] =
   { feature: "Repeat", status: "Supported", note: "Day, week, month, or year in the time zone you chose." },
   { feature: "When it reaches zero", status: "Supported", note: "Stay at zero, message, hide, count up, or repeat. No automatic redirect." },
   { feature: "Email", status: "Link only", note: "Fixed time and a link. Not a live timer and not an animated GIF." },
-  { feature: "Visitor totals", status: "Views and clicks", note: "No page address, IP, or device id. No third-party analytics." },
+  { feature: "Visitor totals", status: "Views and clicks", note: "No page address, IP, or device id. Site pages also use Microsoft Clarity." },
   { feature: "countdownwidget.org link", status: "On the free embed", note: "Lifetime, one payment of $19, removes it on timers saved to that account." },
   { feature: "Account to create or copy", status: "Not required", note: "Editing later requires the account that saved the timer." },
 ]
