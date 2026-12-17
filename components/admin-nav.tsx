@@ -8,6 +8,7 @@ const items = [
   { href: "/admin/users", label: "用户" },
   { href: "/admin/timers", label: "计时器" },
   { href: "/admin/orders", label: "订单" },
+  { href: "/admin/settings", label: "系统配置" },
 ]
 
 export function AdminNav({ email }: { email: string }) {
