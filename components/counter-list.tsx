@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowDown, ArrowUp, ArrowUpDown, Copy, ExternalLink, Pencil } from "lucide-react"
 import { DeleteCounter } from "@/components/delete-counter"
@@ -12,6 +12,7 @@ import { formatWhen, zonedToUtc } from "@/lib/time"
 import { activityScript, countdownEnded, toolPath, type WidgetConfig } from "@/lib/widget"
 
 const STATUSES = ["All", "Running", "Repeats", "Ended", "Counting up", "Count up", "Clock", "Ticker", "Message", "Hidden"]
+const PAGE_SIZE = 20
 
 type SortKey = "name" | "status" | "views" | "clicks" | "lastView" | "created" | "updated"
 
@@ -96,6 +97,7 @@ export function CounterList({ counters }: { counters: MadeTimer[] }) {
   const [copied, setCopied] = useState("")
   const [sortKey, setSortKey] = useState<SortKey>("updated")
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc")
+  const [page, setPage] = useState(1)
   const now = useMemo(() => Date.now(), [])
   const rows = useMemo(
     () => counters.map((counter) => ({ ...counter, status: timerStatus(counter.config, now) })),
@@ -121,6 +123,19 @@ export function CounterList({ counters }: { counters: MadeTimer[] }) {
     })
     return ranked
   }, [needle, rows, sortDir, sortKey, status])
+  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
+  const safePage = Math.min(page, pageCount)
+  const pageRows = visible.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const from = visible.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1
+  const to = Math.min(safePage * PAGE_SIZE, visible.length)
+
+  useEffect(() => {
+    setPage(1)
+  }, [needle, status, sortKey, sortDir])
+
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount)
+  }, [page, pageCount])
 
   function onSort(column: SortKey) {
     if (sortKey === column) {
@@ -149,76 +164,94 @@ export function CounterList({ counters }: { counters: MadeTimer[] }) {
         </select>
       </div>
       <p className="text-xs leading-5 text-muted-foreground">
-        A view is at most once an hour in that browser, not every request and not a count of people who saw it on screen. Clicks are button presses. These are running totals, not a date range. Click a column header to sort.
+        A view is at most once an hour in that browser, not every request and not a count of people who saw it on screen. Clicks are button presses. These are running totals, not a date range. Click a column header to sort. {PAGE_SIZE} timers per page.
       </p>
       {visible.length === 0 ? (
         <p className="text-sm text-muted-foreground">No timers match.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
-          <table className="w-full min-w-[1080px] text-left text-sm">
-            <thead className="bg-muted/60 text-xs text-muted-foreground">
-              <tr>
-                <SortHeader label="Name" column="name" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
-                <SortHeader label="Status" column="status" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
-                <th className="px-3 py-2 font-medium">Target</th>
-                <SortHeader label="Views" column="views" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
-                <SortHeader label="Clicks" column="clicks" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
-                <SortHeader label="Last view" column="lastView" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
-                <SortHeader label="Created" column="created" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
-                <SortHeader label="Updated" column="updated" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
-                <th className="px-3 py-2 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((counter) => (
-                <tr key={counter.slug} className="border-t align-top">
-                  <td className="px-3 py-2">
-                    <Link href={counter.path} className="font-medium break-words underline-offset-4 hover:underline">
-                      {counter.name}
-                    </Link>
-                    <p className="text-xs text-muted-foreground">{counter.slug}</p>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">{counter.status}</td>
-                  <td className="max-w-56 px-3 py-2 text-xs break-words text-muted-foreground">{targetLabel(counter.config)}</td>
-                  <td className="px-3 py-2 tabular-nums">{counter.shownCount ?? 0}</td>
-                  <td className="px-3 py-2 tabular-nums">{counter.clickCount ?? 0}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
-                    {counter.lastShownAt ? <time dateTime={counter.lastShownAt}>{formatStamp(counter.lastShownAt)}</time> : "—"}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
-                    {counter.createdAt ? <time dateTime={counter.createdAt}>{formatStamp(counter.createdAt)}</time> : "—"}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
-                    {counter.updatedAt ? <time dateTime={counter.updatedAt}>{formatStamp(counter.updatedAt)}</time> : "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex flex-wrap gap-1">
-                      <Button variant="ghost" size="sm" className="h-7" render={<Link href={`${toolPath(counter.kind)}?edit=${counter.slug}`} />}>
-                        <Pencil data-icon="inline-start" />
-                        Edit
-                      </Button>
-                      <Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => copyEmbed(counter)}>
-                        <Copy data-icon="inline-start" />
-                        {copied === counter.slug ? "Copied" : "Copy"}
-                      </Button>
-                      <form action={cloneCounter}>
-                        <input type="hidden" name="id" value={counter.slug} />
-                        <Button type="submit" variant="ghost" size="sm" className="h-7">
-                          Clone
-                        </Button>
-                      </form>
-                      <DeleteCounter id={counter.slug} name={counter.name} action={removeCounter} />
-                      <Button variant="ghost" size="sm" className="h-7" render={<Link href={counter.path} target="_blank" rel="noreferrer" />}>
-                        <ExternalLink data-icon="inline-start" />
-                        Open
-                      </Button>
-                    </div>
-                  </td>
+        <>
+          <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+            <table className="w-full min-w-[1080px] text-left text-sm">
+              <thead className="bg-muted/60 text-xs text-muted-foreground">
+                <tr>
+                  <SortHeader label="Name" column="name" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                  <SortHeader label="Status" column="status" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                  <th className="px-3 py-2 font-medium">Target</th>
+                  <SortHeader label="Views" column="views" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                  <SortHeader label="Clicks" column="clicks" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                  <SortHeader label="Last view" column="lastView" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                  <SortHeader label="Created" column="created" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                  <SortHeader label="Updated" column="updated" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                  <th className="px-3 py-2 font-medium">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {pageRows.map((counter) => (
+                  <tr key={counter.slug} className="border-t align-top">
+                    <td className="px-3 py-2">
+                      <Link href={counter.path} className="font-medium break-words underline-offset-4 hover:underline">
+                        {counter.name}
+                      </Link>
+                      <p className="text-xs text-muted-foreground">{counter.slug}</p>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">{counter.status}</td>
+                    <td className="max-w-56 px-3 py-2 text-xs break-words text-muted-foreground">{targetLabel(counter.config)}</td>
+                    <td className="px-3 py-2 tabular-nums">{counter.shownCount ?? 0}</td>
+                    <td className="px-3 py-2 tabular-nums">{counter.clickCount ?? 0}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                      {counter.lastShownAt ? <time dateTime={counter.lastShownAt}>{formatStamp(counter.lastShownAt)}</time> : "—"}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                      {counter.createdAt ? <time dateTime={counter.createdAt}>{formatStamp(counter.createdAt)}</time> : "—"}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                      {counter.updatedAt ? <time dateTime={counter.updatedAt}>{formatStamp(counter.updatedAt)}</time> : "—"}
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="flex flex-wrap gap-1">
+                        <Button variant="ghost" size="sm" className="h-7" render={<Link href={`${toolPath(counter.kind)}?edit=${counter.slug}`} />}>
+                          <Pencil data-icon="inline-start" />
+                          Edit
+                        </Button>
+                        <Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => copyEmbed(counter)}>
+                          <Copy data-icon="inline-start" />
+                          {copied === counter.slug ? "Copied" : "Copy"}
+                        </Button>
+                        <form action={cloneCounter}>
+                          <input type="hidden" name="id" value={counter.slug} />
+                          <Button type="submit" variant="ghost" size="sm" className="h-7">
+                            Clone
+                          </Button>
+                        </form>
+                        <DeleteCounter id={counter.slug} name={counter.name} action={removeCounter} />
+                        <Button variant="ghost" size="sm" className="h-7" render={<Link href={counter.path} target="_blank" rel="noreferrer" />}>
+                          <ExternalLink data-icon="inline-start" />
+                          Open
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <p className="text-muted-foreground">
+              Showing {from}–{to} of {visible.length}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="sm" disabled={safePage <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>
+                Previous
+              </Button>
+              <p className="tabular-nums text-muted-foreground">
+                Page {safePage} of {pageCount}
+              </p>
+              <Button type="button" variant="outline" size="sm" disabled={safePage >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>
+                Next
+              </Button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   )
