@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { Copy, ExternalLink, Pencil } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown, Copy, ExternalLink, Pencil } from "lucide-react"
 import { DeleteCounter } from "@/components/delete-counter"
-import { LastShown } from "@/components/last-shown"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cloneCounter, removeCounter } from "@/lib/counter-actions"
@@ -13,6 +12,8 @@ import { formatWhen, zonedToUtc } from "@/lib/time"
 import { activityScript, countdownEnded, toolPath, type WidgetConfig } from "@/lib/widget"
 
 const STATUSES = ["All", "Running", "Repeats", "Ended", "Counting up", "Count up", "Clock", "Ticker", "Message", "Hidden"]
+
+type SortKey = "name" | "status" | "views" | "clicks" | "lastView" | "created" | "updated"
 
 function timerStatus(config: WidgetConfig, now: number) {
   if (config.kind === "clock") return "Clock"
@@ -34,18 +35,101 @@ function targetLabel(config: WidgetConfig) {
   return `${formatWhen(zonedToUtc(config.date, config.time, config.timezone), config.timezone)} (${config.timezone})`
 }
 
+function stamp(value: string | null | undefined) {
+  if (!value) return 0
+  const time = Date.parse(value)
+  return Number.isNaN(time) ? 0 : time
+}
+
+function formatStamp(value: string | null | undefined) {
+  if (!value) return "—"
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "—"
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
+function SortIcon({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
+  if (!active) return <ArrowUpDown className="size-3.5 opacity-40" aria-hidden="true" />
+  return dir === "asc" ? <ArrowUp className="size-3.5" aria-hidden="true" /> : <ArrowDown className="size-3.5" aria-hidden="true" />
+}
+
+function SortHeader({
+  label,
+  column,
+  sortKey,
+  sortDir,
+  onSort,
+  className,
+}: {
+  label: string
+  column: SortKey
+  sortKey: SortKey
+  sortDir: "asc" | "desc"
+  onSort: (column: SortKey) => void
+  className?: string
+}) {
+  const active = sortKey === column
+  return (
+    <th className={className ?? "px-3 py-2 font-medium"}>
+      <button
+        type="button"
+        className="inline-flex items-center gap-1 hover:text-foreground"
+        onClick={() => onSort(column)}
+        aria-label={`Sort by ${label}`}
+      >
+        {label}
+        <SortIcon active={active} dir={sortDir} />
+      </button>
+    </th>
+  )
+}
+
 export function CounterList({ counters }: { counters: MadeTimer[] }) {
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("All")
   const [copied, setCopied] = useState("")
+  const [sortKey, setSortKey] = useState<SortKey>("updated")
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc")
   const now = useMemo(() => Date.now(), [])
-  const rows = counters.map((counter) => ({ ...counter, status: timerStatus(counter.config, now) }))
+  const rows = useMemo(
+    () => counters.map((counter) => ({ ...counter, status: timerStatus(counter.config, now) })),
+    [counters, now],
+  )
   const needle = query.trim().toLowerCase()
-  const visible = rows.filter((counter) => {
-    if (status !== "All" && counter.status !== status) return false
-    if (!needle) return true
-    return counter.name.toLowerCase().includes(needle) || counter.slug.includes(needle)
-  })
+  const visible = useMemo(() => {
+    const filtered = rows.filter((counter) => {
+      if (status !== "All" && counter.status !== status) return false
+      if (!needle) return true
+      return counter.name.toLowerCase().includes(needle) || counter.slug.includes(needle)
+    })
+    const ranked = [...filtered].sort((a, b) => {
+      let cmp = 0
+      if (sortKey === "name") cmp = a.name.localeCompare(b.name)
+      else if (sortKey === "status") cmp = a.status.localeCompare(b.status)
+      else if (sortKey === "views") cmp = (a.shownCount ?? 0) - (b.shownCount ?? 0)
+      else if (sortKey === "clicks") cmp = (a.clickCount ?? 0) - (b.clickCount ?? 0)
+      else if (sortKey === "lastView") cmp = stamp(a.lastShownAt) - stamp(b.lastShownAt)
+      else if (sortKey === "created") cmp = stamp(a.createdAt) - stamp(b.createdAt)
+      else cmp = stamp(a.updatedAt) - stamp(b.updatedAt)
+      return sortDir === "asc" ? cmp : -cmp
+    })
+    return ranked
+  }, [needle, rows, sortDir, sortKey, status])
+
+  function onSort(column: SortKey) {
+    if (sortKey === column) {
+      setSortDir((dir) => (dir === "asc" ? "desc" : "asc"))
+      return
+    }
+    setSortKey(column)
+    setSortDir(column === "name" || column === "status" ? "asc" : "desc")
+  }
 
   async function copyEmbed(counter: MadeTimer) {
     await navigator.clipboard.writeText(activityScript(window.location.origin, counter.slug))
@@ -53,7 +137,7 @@ export function CounterList({ counters }: { counters: MadeTimer[] }) {
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-2 grid gap-3">
       <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or code" className="sm:max-w-xs" />
         <select className="h-10 w-full rounded-lg bg-muted px-2.5 text-sm sm:h-8 sm:w-auto" value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Status">
@@ -64,50 +148,77 @@ export function CounterList({ counters }: { counters: MadeTimer[] }) {
           ))}
         </select>
       </div>
-      <p className="mt-3 text-xs leading-5 text-muted-foreground">A view is at most once an hour in that browser, not every request and not a count of people who saw it on screen. Clicks are button presses. These are running totals, not a date range.</p>
+      <p className="text-xs leading-5 text-muted-foreground">
+        A view is at most once an hour in that browser, not every request and not a count of people who saw it on screen. Clicks are button presses. These are running totals, not a date range. Click a column header to sort.
+      </p>
       {visible.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">No timers match.</p>
+        <p className="text-sm text-muted-foreground">No timers match.</p>
       ) : (
-        <ul className="mt-4 divide-y">
-          {visible.map((counter) => (
-            <li key={counter.slug} className="py-4 sm:py-3">
-              <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-x-6">
-              <div className="min-w-0 sm:max-w-xl">
-                <Link href={counter.path} className="block font-medium break-words hover:underline">
-                  {counter.name}
-                </Link>
-                <p className="mt-1 text-xs break-words text-muted-foreground">
-                {counter.status} · {targetLabel(counter.config)}
-                {counter.updatedAt ? ` · Saved ${counter.updatedAt.slice(0, 16).replace("T", " ")} UTC` : ""}
-              </p>
-              <LastShown at={counter.lastShownAt ?? null} count={counter.shownCount ?? 0} clicks={counter.clickCount ?? 0} />
-              </div>
-              <div className="grid grid-cols-2 gap-1 sm:flex sm:max-w-md sm:flex-wrap sm:items-center sm:justify-end">
-                <Button variant="ghost" size="sm" className="h-10 w-full justify-center sm:h-7 sm:w-auto sm:justify-start" render={<Link href={`${toolPath(counter.kind)}?edit=${counter.slug}`} />}>
-                  <Pencil data-icon="inline-start" />
-                  Edit
-                </Button>
-                <Button type="button" variant="ghost" size="sm" className="h-10 w-full justify-center sm:h-7 sm:w-auto sm:justify-start" onClick={() => copyEmbed(counter)}>
-                  <Copy data-icon="inline-start" />
-                  {copied === counter.slug ? "Copied" : "Copy embed"}
-                </Button>
-                <form action={cloneCounter}>
-                  <input type="hidden" name="id" value={counter.slug} />
-                  <Button type="submit" variant="ghost" size="sm" className="h-10 w-full justify-center sm:h-7 sm:w-auto sm:justify-start">
-                    <Copy data-icon="inline-start" />
-                    Clone
-                  </Button>
-                </form>
-                <DeleteCounter id={counter.slug} name={counter.name} action={removeCounter} />
-                <Button variant="ghost" size="sm" className="h-10 w-full justify-center sm:h-7 sm:w-auto sm:justify-start" render={<Link href={counter.path} target="_blank" rel="noreferrer" />}>
-                  <ExternalLink data-icon="inline-start" />
-                  Open link
-                </Button>
-              </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+          <table className="w-full min-w-[1080px] text-left text-sm">
+            <thead className="bg-muted/60 text-xs text-muted-foreground">
+              <tr>
+                <SortHeader label="Name" column="name" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                <SortHeader label="Status" column="status" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                <th className="px-3 py-2 font-medium">Target</th>
+                <SortHeader label="Views" column="views" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                <SortHeader label="Clicks" column="clicks" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                <SortHeader label="Last view" column="lastView" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                <SortHeader label="Created" column="created" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                <SortHeader label="Updated" column="updated" sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+                <th className="px-3 py-2 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((counter) => (
+                <tr key={counter.slug} className="border-t align-top">
+                  <td className="px-3 py-2">
+                    <Link href={counter.path} className="font-medium break-words underline-offset-4 hover:underline">
+                      {counter.name}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">{counter.slug}</p>
+                  </td>
+                  <td className="px-3 py-2 whitespace-nowrap">{counter.status}</td>
+                  <td className="max-w-56 px-3 py-2 text-xs break-words text-muted-foreground">{targetLabel(counter.config)}</td>
+                  <td className="px-3 py-2 tabular-nums">{counter.shownCount ?? 0}</td>
+                  <td className="px-3 py-2 tabular-nums">{counter.clickCount ?? 0}</td>
+                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                    {counter.lastShownAt ? <time dateTime={counter.lastShownAt}>{formatStamp(counter.lastShownAt)}</time> : "—"}
+                  </td>
+                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                    {counter.createdAt ? <time dateTime={counter.createdAt}>{formatStamp(counter.createdAt)}</time> : "—"}
+                  </td>
+                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                    {counter.updatedAt ? <time dateTime={counter.updatedAt}>{formatStamp(counter.updatedAt)}</time> : "—"}
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex flex-wrap gap-1">
+                      <Button variant="ghost" size="sm" className="h-7" render={<Link href={`${toolPath(counter.kind)}?edit=${counter.slug}`} />}>
+                        <Pencil data-icon="inline-start" />
+                        Edit
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => copyEmbed(counter)}>
+                        <Copy data-icon="inline-start" />
+                        {copied === counter.slug ? "Copied" : "Copy"}
+                      </Button>
+                      <form action={cloneCounter}>
+                        <input type="hidden" name="id" value={counter.slug} />
+                        <Button type="submit" variant="ghost" size="sm" className="h-7">
+                          Clone
+                        </Button>
+                      </form>
+                      <DeleteCounter id={counter.slug} name={counter.name} action={removeCounter} />
+                      <Button variant="ghost" size="sm" className="h-7" render={<Link href={counter.path} target="_blank" rel="noreferrer" />}>
+                        <ExternalLink data-icon="inline-start" />
+                        Open
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

@@ -26,6 +26,7 @@ type CounterRow = {
   last_shown_at?: Date | string | null
   shown_count?: string | number | null
   click_count?: string | number | null
+  created_at?: Date | string | null
   updated_at?: Date | string | null
   user_id?: string | null
   lifetime?: boolean
@@ -43,6 +44,7 @@ export type MadeTimer = StoredTimer & {
   lastShownAt?: string | null
   shownCount?: number
   clickCount?: number
+  createdAt?: string | null
   updatedAt?: string | null
 }
 
@@ -230,7 +232,7 @@ export async function findTimer(id: string, userId: string): Promise<StoredTimer
 export async function listTimers(userId: string): Promise<MadeTimer[]> {
   await ensureSlugs()
   const rows = await query<CounterRow>(
-    `select slug, kind, name, settings, last_shown_at, shown_count, click_count, updated_at
+    `select slug, kind, name, settings, last_shown_at, shown_count, click_count, created_at, updated_at
      from public.counters
      where user_id = $1
        and kind in ('countdown', 'countup', 'clock', 'ticker')
@@ -248,6 +250,7 @@ export async function listTimers(userId: string): Promise<MadeTimer[]> {
         lastShownAt: shownAt(row.last_shown_at),
         shownCount: shownCount(row.shown_count),
         clickCount: shownCount(row.click_count),
+        createdAt: shownAt(row.created_at),
         updatedAt: shownAt(row.updated_at),
       },
     ]
