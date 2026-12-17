@@ -19,6 +19,7 @@ const pages = new Set([
   "api",
   "billing-update",
   "admin",
+  "dashboard",
   "embed",
   "countdown",
 ])

@@ -185,7 +185,7 @@ const categories: (Omit<FaqCategory, "items"> & { items: Omit<FaqItem, "search">
           "Reload the page that embeds it.",
         ],
         limit: "This works only when the timer belongs to an account. A timer saved while logged out is stored, but you cannot edit it. Make a new one and replace the code. Deleting a timer stops those pages from showing it. This site cannot list the outside pages that embedded it.",
-        links: [{ href: "/my", label: "My counters" }],
+        links: [{ href: "/dashboard/timers", label: "My counters" }],
       },
       {
         id: "email-link",

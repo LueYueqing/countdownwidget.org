@@ -53,20 +53,20 @@ function AccountActions({
             {session.name}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-60">
-            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/pricing" />}>
-              Upgrade now
+            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/dashboard" />}>
+              Dashboard
             </DropdownMenuItem>
-            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/my" />}>
+            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/dashboard/timers" />}>
               My counters
             </DropdownMenuItem>
-            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/pricing" />}>
-              Switch plan
+            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/dashboard/plan" />}>
+              Plan
             </DropdownMenuItem>
-            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/billing-update" />}>
-              Update billing details
+            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/dashboard/billing" />}>
+              Billing
             </DropdownMenuItem>
-            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/accounts/password/change" />}>
-              Change password
+            <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/dashboard/password" />}>
+              Password
             </DropdownMenuItem>
             <DropdownMenuSeparator className="my-1.5" />
             <DropdownMenuItem className="whitespace-nowrap py-2" render={<Link href="/accounts/logout" />}>

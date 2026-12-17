@@ -9,7 +9,7 @@ export function MyCounters({ session, counters }: { session: { email: string } |
       <div className="mx-auto w-full max-w-xl px-4 py-6 sm:px-6 sm:py-8">
         <h1 className="text-2xl font-semibold tracking-tight">My counters</h1>
         <p className="mt-3 text-sm leading-6 break-words text-muted-foreground">Log in to manage timers saved on your account. Visitors can still open a public timer without an account. A timer saved while logged out is not listed here.</p>
-        <Button className="mt-4 w-full sm:w-auto" render={<Link href="/accounts/login?next=/my" />}>
+        <Button className="mt-4 w-full sm:w-auto" render={<Link href="/accounts/login?next=/dashboard/timers" />}>
           Log in
         </Button>
       </div>

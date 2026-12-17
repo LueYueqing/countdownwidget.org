@@ -41,16 +41,16 @@ export async function makeCounter(config: WidgetConfig, slug?: string): Promise<
 
 export async function removeCounter(formData: FormData) {
   const session = await currentSession()
-  if (!session) redirect("/accounts/login?next=/my")
+  if (!session) redirect("/accounts/login?next=/dashboard/timers")
   const id = String(formData.get("id") || "")
   const removed = await deleteTimer(session.id, id)
   if (removed) touchTimer(id, removed)
-  redirect("/my")
+  redirect("/dashboard/timers")
 }
 
 export async function cloneCounter(formData: FormData) {
   const session = await currentSession()
-  if (!session) redirect("/accounts/login?next=/my")
+  if (!session) redirect("/accounts/login?next=/dashboard/timers")
   await cloneTimer(session.id, String(formData.get("id") || ""))
-  redirect("/my")
+  redirect("/dashboard/timers")
 }

@@ -27,7 +27,7 @@ function cleanEmail(value: FormDataEntryValue | null) {
 function safeNext(value: FormDataEntryValue | null) {
   const next = String(value || "")
   if (next.startsWith("/") && !next.startsWith("//")) return next
-  return "/my"
+  return "/dashboard"
 }
 
 export async function signUp(_state: AuthState, formData: FormData): Promise<AuthState> {

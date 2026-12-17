@@ -18,7 +18,7 @@ export function OpenBillingPortalButton() {
     }
     setPending(false)
     if (result.error === "login") {
-      window.location.assign("/accounts/login?next=/billing-update")
+      window.location.assign("/accounts/login?next=/dashboard/billing")
       return
     }
     if (result.error === "unconfigured") {

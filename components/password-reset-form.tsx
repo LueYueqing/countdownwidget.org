@@ -16,12 +16,13 @@ import {
 import { Input } from "@/components/ui/input"
 import { requestPasswordReset, resetPassword, type AuthState } from "@/lib/auth-actions"
 
-export function ForgotPasswordForm({ email }: { email?: string }) {
+export function ForgotPasswordForm({ email, embedded }: { email?: string; embedded?: boolean }) {
   const [state, formAction, pending] = useActionState(requestPasswordReset, null as AuthState)
   const locked = Boolean(email)
+  const shell = embedded ? "w-full" : "mx-auto w-full max-w-md px-6 py-8"
   if (state?.sent) {
     return (
-      <div className="mx-auto w-full max-w-md px-6 py-8">
+      <div className={shell}>
         <Card>
           <CardContent>
             <FieldSet>
@@ -30,7 +31,7 @@ export function ForgotPasswordForm({ email }: { email?: string }) {
                 {locked ? (
                   <>
                     We sent a link to {email} so you can choose a new password. The link expires in 2 hours.{" "}
-                    <Link href="/my">Back to my timers</Link>
+                    <Link href="/dashboard/timers">Back to my counters</Link>
                   </>
                 ) : (
                   <>
@@ -46,7 +47,7 @@ export function ForgotPasswordForm({ email }: { email?: string }) {
     )
   }
   return (
-    <div className="mx-auto w-full max-w-md px-6 py-8">
+    <div className={shell}>
       <Card>
         <CardContent>
           <form action={formAction}>

@@ -76,8 +76,8 @@ export async function startCheckout(userId: string, email: string) {
         },
       },
     ],
-    success_url: `${ORIGIN}/pricing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${ORIGIN}/pricing?checkout=cancel`,
+    success_url: `${ORIGIN}/dashboard/plan?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${ORIGIN}/dashboard/plan?checkout=cancel`,
   })
   await query(
     `insert into public.orders (user_id, stripe_checkout_session_id, amount_cents, currency, status)
@@ -160,7 +160,7 @@ export async function billingPortalUrl(userId: string) {
   if (!customer) return null
   const portal = await stripeClient().billingPortal.sessions.create({
     customer,
-    return_url: `${ORIGIN}/billing-update`,
+    return_url: `${ORIGIN}/dashboard/billing`,
   })
   return portal.url
 }

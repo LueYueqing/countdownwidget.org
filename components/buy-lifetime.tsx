@@ -18,11 +18,11 @@ export function BuyLifetimeButton({ loggedIn }: { loggedIn: boolean }) {
     }
     setPending(false)
     if (result.error === "login") {
-      window.location.assign("/accounts/login?next=/pricing")
+      window.location.assign("/accounts/login?next=/dashboard/plan")
       return
     }
     if (result.error === "lifetime") {
-      window.location.assign("/pricing")
+      window.location.assign("/dashboard/plan")
       return
     }
     if (result.error === "unconfigured") {
