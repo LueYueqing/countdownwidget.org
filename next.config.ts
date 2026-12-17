@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
     BUILD_TIME: new Date().toISOString(),
   },
   cacheComponents: true,
+  async redirects() {
+    return [
+      { source: "/my", destination: "/dashboard/timers", permanent: true },
+      { source: "/billing-update", destination: "/dashboard/billing", permanent: false },
+      { source: "/accounts/password/change", destination: "/dashboard/password", permanent: true },
+    ]
+  },
   async headers() {
     return [
       {
