@@ -2,6 +2,6 @@ import { redirect } from "next/navigation"
 
 export const metadata = { title: "Change password" }
 
-export default function Page() {
+export default async function Page() {
   redirect("/dashboard/password")
 }
