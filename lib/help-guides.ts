@@ -87,8 +87,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "wordpress",
     title: "WordPress",
-    heading: "How to add a countdown widget to WordPress",
-    description: "Paste a countdown iframe into a WordPress Custom HTML block or widget.",
+    heading: "Countdown Widget for WordPress",
+    description: "Add a countdown widget to WordPress with a Custom HTML block or widget. Paste the iframe, then publish.",
     group: "builder",
     example: "both",
     intro: [
@@ -654,8 +654,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "notion",
     title: "Notion",
-    heading: "How to add a countdown widget to Notion",
-    description: "Embed a countdown URL in Notion with the /embed command.",
+    heading: "Countdown Widget for Notion",
+    description: "Add a countdown widget to Notion with /embed. Paste the timer address, not the full iframe tag.",
     group: "other",
     example: "url",
     intro: [

@@ -22,7 +22,7 @@ export const toolCopy: Record<
     title: "Count Up Since a Date",
     lede: "Show how many days, hours, and minutes have passed since a date you choose.",
     paragraphs: [
-      "A days-since counter for your website starts at a past date and keeps the elapsed time moving. Use it for an anniversary, how long a shop has been open, or days since a launch. It is not a kitchen-style timer; that tool lives on the Timer page.",
+      "A days-since counter for your website starts at a past date and keeps the elapsed time moving. Use it for an anniversary, how long a shop has been open, or days since a launch. It is not a kitchen-style timer, and it is not a countdown to a future date; that countdown widget lives on the home builder.",
       "Embed it with a script or iframe on WordPress, Wix, or Squarespace. The start date and time zone stay fixed, so every visitor sees the same elapsed time.",
     ],
     steps: [
@@ -36,7 +36,7 @@ export const toolCopy: Record<
     title: "Clock for Your Website",
     lede: "Show one time zone on your page, in 12-hour or 24-hour time.",
     paragraphs: [
-      "A clock for your website stays on the time zone you pick, so every visitor sees the same hours and minutes. Add the date when you want the day on the page too.",
+      "A clock for your website stays on the time zone you pick, so every visitor sees the same hours and minutes. Add the date when you want the day on the page too. For a sale or launch that reaches zero, use the countdown widget instead of a clock.",
       "Copy a script or iframe for WordPress, Wix, or Squarespace.",
     ],
     steps: [
@@ -72,7 +72,7 @@ export const toolCopy: Record<
     title: "Timer",
     lede: "Set hours, minutes, and seconds, then start. It chimes at zero.",
     paragraphs: [
-      "This is the on-page timer: pick a length, press start, and it counts down to zero on this site. Open a link such as /5minutes to share a preset. It is not an embed and not a days-since counter; those are the countdown and count-up builders.",
+      "This is the on-page timer: pick a length, press start, and it counts down to zero on this site. Open a link such as /5minutes to share a preset. It is not an embed for your website. When you need a countdown that reaches zero on a pinned date for every visitor, use the countdown widget builder instead.",
     ],
     steps: [
       "Set hours, minutes, and seconds.",

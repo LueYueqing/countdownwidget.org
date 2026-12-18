@@ -1,7 +1,9 @@
+import Link from "next/link"
 import { toolCopy, type ToolKey } from "@/lib/content"
 
 export function SeoBlurb({ tool }: { tool: ToolKey }) {
   const copy = toolCopy[tool]
+  const showHomeLink = tool === "timer" || tool === "clock" || tool === "countup" || tool === "ticker"
   return (
     <section className="mx-auto mt-12 w-full max-w-3xl px-6 pb-10 text-center">
       {copy.paragraphs.map((paragraph) => (
@@ -14,6 +16,15 @@ export function SeoBlurb({ tool }: { tool: ToolKey }) {
           <li key={step}>{step}</li>
         ))}
       </ol>
+      {showHomeLink ? (
+        <p className="mt-4 text-sm leading-6 text-muted-foreground">
+          Need a date that reaches zero together for every visitor?{" "}
+          <Link href="/" className="text-foreground underline underline-offset-4">
+            Embed a countdown widget on your site
+          </Link>
+          .
+        </p>
+      ) : null}
     </section>
   )
 }

@@ -14,7 +14,9 @@ export function HomeGuide() {
     <div className="mx-auto mt-12 w-full max-w-3xl space-y-8 px-6 pb-10 text-sm leading-6 text-muted-foreground">
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Choose a timer type</h2>
-        <p className="mt-2">The builder above makes a countdown widget for your website. The other tools are separate pages, each for a different job.</p>
+        <p className="mt-2">
+          The builder above is a free countdown widget for your website, and the same tool people look for as a countdown timer widget. Set one pinned date, then embed it. The other tools are separate pages, each for a different job.
+        </p>
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           {types.map(([label, href]) => (
             <li key={href}>
@@ -42,6 +44,9 @@ export function HomeGuide() {
       </section>
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">How to embed</h2>
+        <p className="mt-2">
+          Use this page when you need a countdown timer for a website. Copy the code once, then paste it where the page should show the numbers.
+        </p>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Set the date, time, and time zone, then save.</li>
           <li>Copy the script, the iframe, or the email link from Share and embed.</li>
@@ -71,6 +76,12 @@ export function HomeGuide() {
           <div>
             <dt className="font-medium text-foreground">Do I need an account to start?</dt>
             <dd>No. Save and copy the embed first. Log in when you want to edit that timer later or buy Lifetime.</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-foreground">Is this a free countdown widget?</dt>
+            <dd>
+              Yes. Making a countdown timer widget, previewing it, and copying the script or iframe are free. The free embed keeps a small countdownwidget.org link. Lifetime removes that link on timers saved to your account.
+            </dd>
           </div>
           <div>
             <dt className="font-medium text-foreground">Does a later edit change a site that already has the code?</dt>

@@ -57,9 +57,9 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         <h1 className="text-2xl font-semibold tracking-tight">{guide.heading}</h1>
       </div>
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
-        Make the timer on the{" "}
-        <Link href="/" className="text-foreground underline-offset-4 hover:underline">
-          countdown page
+        First{" "}
+        <Link href="/" className="text-foreground underline underline-offset-4 hover:text-foreground">
+          embed a countdown widget on your site
         </Link>{" "}
         if you do not have one yet. Count-up, clock, and ticker use the same paste.
       </p>
@@ -116,7 +116,11 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         </p>
       </section>
       <p className="mt-8 text-sm leading-6 text-muted-foreground">
-        The embed keeps a small countdownwidget.org link.{" "}
+        Back to the builder to{" "}
+        <Link href="/" className="text-foreground underline underline-offset-4 hover:text-foreground">
+          embed a countdown widget on your site
+        </Link>
+        . The embed keeps a small countdownwidget.org link.{" "}
         <Link href="/pricing" className="text-foreground underline-offset-4 hover:underline">
           Lifetime
         </Link>{" "}
