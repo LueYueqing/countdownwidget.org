@@ -5,7 +5,7 @@ export function SeoBlurb({ tool }: { tool: ToolKey }) {
   const copy = toolCopy[tool]
   const showHomeLink = tool === "timer" || tool === "clock" || tool === "countup" || tool === "ticker"
   return (
-    <section className="mx-auto mt-12 w-full max-w-3xl px-6 pb-10 text-center">
+    <section className="mx-auto mt-12 w-full max-w-3xl px-6 pb-10 text-center max-lg:pb-24">
       {copy.paragraphs.map((paragraph) => (
         <p key={paragraph} className="mt-3 text-sm leading-6 text-muted-foreground">
           {paragraph}

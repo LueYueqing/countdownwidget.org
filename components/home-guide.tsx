@@ -11,7 +11,7 @@ const types = [
 
 export function HomeGuide() {
   return (
-    <div className="mx-auto mt-12 w-full max-w-3xl space-y-8 px-6 pb-10 text-sm leading-6 text-muted-foreground">
+    <div className="mx-auto mt-12 w-full max-w-3xl space-y-8 px-6 pb-10 text-sm leading-6 text-muted-foreground max-lg:pb-24">
       <section>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Choose a timer type</h2>
         <p className="mt-2">
