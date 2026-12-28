@@ -52,6 +52,33 @@ const SAVE: Record<BuilderKind, string> = {
   ticker: "SAVE TICKER",
 }
 
+function MakeAction({
+  label,
+  disabled,
+  onClick,
+  wide = false,
+}: {
+  label: string
+  disabled: boolean
+  onClick: () => void
+  wide?: boolean
+}) {
+  return (
+    <Button
+      type="button"
+      className={
+        wide
+          ? "h-12 w-full px-6 text-base font-semibold tracking-wide"
+          : "h-12 w-full max-w-sm px-6 text-base font-semibold tracking-wide sm:h-14 sm:w-auto sm:min-w-72 sm:px-10 sm:text-lg"
+      }
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {label}
+    </Button>
+  )
+}
+
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="grid min-w-0 max-w-full gap-1.5">
@@ -376,10 +403,12 @@ export function ToolBuilder({
     patch({ photo: payload.photo, background: "none", transparent: false })
   }
 
+  const makeLabel = making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]
+
   return (
-    <div className="grid min-w-0 gap-6 overflow-x-clip">
+    <div className="grid min-w-0 gap-6 overflow-x-clip max-lg:pb-24">
       <div className="grid min-w-0 lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)_minmax(17rem,24rem)]">
-        <Card size="sm" className="order-2 min-w-0 max-w-full overflow-visible! rounded-none ring-0 lg:order-1 lg:min-h-[calc(100svh-7.5rem)] lg:border-r">
+        <Card size="sm" className="order-1 min-w-0 max-w-full overflow-visible! rounded-none ring-0 lg:min-h-[calc(100svh-7.5rem)] lg:border-r">
           <CardHeader>
             <CardTitle>Time and name</CardTitle>
           </CardHeader>
@@ -646,7 +675,7 @@ export function ToolBuilder({
           </CardContent>
         </Card>
 
-        <div className="order-1 min-w-0 lg:order-2">
+        <div className="order-3 min-w-0 lg:order-2">
           <div className="flex flex-col lg:sticky lg:top-[4.5rem]">
             <div className="hidden flex-wrap items-center justify-center gap-1 px-4 pt-4 md:flex sm:px-6">
               {PREVIEW_FRAMES.map((frame) => (
@@ -696,9 +725,9 @@ export function ToolBuilder({
               />
             </div>
             <div className="flex flex-col items-center gap-3 px-4 pt-2 pb-6 sm:px-6">
-            <Button type="button" className="h-12 w-full max-w-sm px-6 text-base font-semibold tracking-wide sm:h-14 sm:w-auto sm:min-w-72 sm:px-10 sm:text-lg" disabled={making} onClick={make}>
-              {making ? (editId ? "Saving..." : "Making...") : editId ? SAVE[kind] : MAKE[kind]}
-            </Button>
+            <div className="hidden w-full justify-center lg:flex">
+              <MakeAction label={makeLabel} disabled={making} onClick={make} />
+            </div>
             <p className="max-w-sm text-center text-sm text-muted-foreground">
               This preview matches the settings. The button saves the timer. Copy the script or iframe after it is saved. Nothing is stored before that.{" "}
               {kind === "countdown" || kind === "countup"
@@ -717,12 +746,11 @@ export function ToolBuilder({
             >
               Reset
             </button>
-            <PlatformMarks blank items={builderPlatforms.map((id) => ({ id, title: helpGuide(id)?.title ?? id }))} />
             </div>
           </div>
         </div>
 
-        <Card size="sm" className="order-3 min-w-0 max-w-full overflow-visible! rounded-none ring-0 lg:min-h-[calc(100svh-7.5rem)] lg:border-l">
+        <Card size="sm" className="order-2 min-w-0 max-w-full overflow-visible! rounded-none ring-0 lg:order-3 lg:min-h-[calc(100svh-7.5rem)] lg:border-l">
           <CardContent className="grid gap-3">
             {kind === "countdown" || kind === "countup" ? (
               <div className={panel}>
@@ -927,10 +955,20 @@ export function ToolBuilder({
                   Close
                 </Button>
               </div>
+              <div className="grid gap-2">
+                <p className="text-sm font-medium">Where to paste</p>
+                <PlatformMarks align="start" blank items={builderPlatforms.map((id) => ({ id, title: helpGuide(id)?.title ?? id }))} />
+              </div>
             </CardContent>
           </Card>
         </div>
       ) : null}
+
+      {made ? null : (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <MakeAction wide label={makeLabel} disabled={making} onClick={make} />
+        </div>
+      )}
     </div>
   )
 }
