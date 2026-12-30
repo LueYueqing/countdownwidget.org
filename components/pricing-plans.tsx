@@ -57,12 +57,18 @@ export function PricingPlans({
             ) : configured ? (
               <BuyLifetimeButton loggedIn={loggedIn} />
             ) : (
-              <Button type="button" className="w-full rounded-full" disabled>
-                Checkout is not configured
+              <Button className="w-full rounded-full" variant="secondary" render={<Link href="/contact" />}>
+                Ask about Lifetime
               </Button>
             )}
             {configured ? null : (
-              <p className="text-xs text-muted-foreground">The card form is not available until Stripe is connected.</p>
+              <p className="text-xs text-muted-foreground">
+                Card checkout is temporarily unavailable while Stripe is being connected. Free embeds work now. Email{" "}
+                <a className="text-foreground underline underline-offset-4" href="mailto:hello@countdownwidget.org">
+                  hello@countdownwidget.org
+                </a>{" "}
+                if you need help with a Lifetime order.
+              </p>
             )}
           </CardContent>
         </Card>

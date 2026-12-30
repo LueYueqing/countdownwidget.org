@@ -22,7 +22,9 @@ const paths = [
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date()
   return paths.map((path) => ({
     url: `https://countdownwidget.org${path}`,
+    lastModified,
   }))
 }

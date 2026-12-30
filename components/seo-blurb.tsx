@@ -20,11 +20,18 @@ export function SeoBlurb({ tool }: { tool: ToolKey }) {
         <p className="mt-4 text-sm leading-6 text-muted-foreground">
           Need a date that reaches zero together for every visitor?{" "}
           <Link href="/" className="text-foreground underline underline-offset-4">
-            Embed a countdown widget on your site
+            Embed a countdown timer for your website
           </Link>
           .
         </p>
       ) : null}
+      <p className="mt-4 text-sm leading-6 text-muted-foreground">
+        Step-by-step paste instructions for{" "}
+        <Link href="/help" className="text-foreground underline underline-offset-4">
+          WordPress, Shopify, Wix, Squarespace, and other builders
+        </Link>
+        .
+      </p>
     </section>
   )
 }

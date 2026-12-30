@@ -3,16 +3,48 @@ import { BuilderSlot } from "@/components/builder-slot"
 import { PageHeading } from "@/components/page-heading"
 import { HomeGuide } from "@/components/home-guide"
 import { ToolFallback } from "@/components/tool-fallback"
+import { homeFaq } from "@/lib/faq"
 
 const description =
-  "Countdown widget for website pages. Set the date and time zone, then paste it into a sale, launch, or holiday page so every visitor reaches zero together."
+  "Free countdown widget for website pages. Set the date, time, and time zone, then copy the countdown timer HTML script or iframe. No account needed to embed."
+
+const title = "Countdown Widget for Website"
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "Countdown Widget",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Web",
+      url: "https://countdownwidget.org/",
+      description,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: [
+        "Countdown timer for a website with a pinned time zone",
+        "Copy a script or iframe embed into HTML or a site builder",
+        "Custom colors, layouts, styles, units, button, and ending",
+        "Count up, clock, and ticker embeds",
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: homeFaq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+}
 
 export const metadata = {
-  title: { absolute: "Countdown Widget for Website" },
+  title: { absolute: title },
   description,
   alternates: { canonical: "https://countdownwidget.org/" },
   openGraph: {
-    title: "Countdown Widget for Website",
+    title,
     description,
     url: "https://countdownwidget.org/",
     images: [
@@ -20,7 +52,7 @@ export const metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Countdown widget for website",
+        alt: "Countdown timer for website",
       },
     ],
   },
@@ -33,7 +65,11 @@ export const metadata = {
 export default function Page({ searchParams }: { searchParams: Promise<{ edit?: string | string[] }> }) {
   return (
     <>
-      <PageHeading title="Countdown Widget for Website" lede="Set the date, time, and time zone in the builder, then copy a script or an iframe for your page." />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <PageHeading
+        title="Countdown Widget for Website"
+        lede="Set the date, time, and time zone in the builder, then copy a script or iframe to embed a countdown timer for your website."
+      />
       <Suspense fallback={<ToolFallback />}>
         <BuilderSlot kind="countdown" searchParams={searchParams} />
       </Suspense>

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 const description =
-  "Make a countdown timer for your website. You can save it and copy the embed without an account. An account is required to edit it later or to buy Lifetime."
+  "Make a countdown widget for website pages. Set the date, time, and time zone, then copy the countdown timer HTML script or iframe. No account needed to embed."
 
 const jsonLd = {
   "@context": "https://schema.org",

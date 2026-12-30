@@ -36,7 +36,7 @@ async function Plan({
           : params.checkout === "error"
             ? "Checkout could not start. Try again."
             : params.checkout === "unconfigured"
-              ? "Stripe is not configured on the server yet, so checkout cannot charge a card."
+              ? "Card checkout is temporarily unavailable while Stripe is being connected. Free embeds work now; email hello@countdownwidget.org for help with a Lifetime order."
               : ""
   return (
     <div className="grid gap-2">

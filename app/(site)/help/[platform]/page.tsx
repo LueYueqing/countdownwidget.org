@@ -57,11 +57,11 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         <h1 className="text-2xl font-semibold tracking-tight">{guide.heading}</h1>
       </div>
       <p className="mt-4 text-sm leading-6 text-muted-foreground">
-        First{" "}
+        This guide shows how to add a <strong className="font-medium text-foreground">{`countdown timer for ${guide.title}`}</strong> using the countdown widget embed. First{" "}
         <Link href="/" className="text-foreground underline underline-offset-4 hover:text-foreground">
-          embed a countdown widget on your site
+          make a countdown timer for your website
         </Link>{" "}
-        if you do not have one yet. Count-up, clock, and ticker use the same paste.
+        and copy the code if you do not have one yet. Count-up, clock, and ticker use the same paste.
       </p>
       {guide.intro.map((paragraph) => (
         <p key={paragraph} className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -72,6 +72,7 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
         The pictures mark the control named in that step. They are diagrams, not a capture of a live account. A theme or a newer editor can move the same control.
       </p>
       <ExampleCode example={guide.example} />
+      <h2 className="mt-8 text-lg font-semibold">Embed a countdown timer for {guide.title}</h2>
       {guide.sections.map((section) => (
         <section key={section.title ?? section.steps[0].text} className="mt-8">
           {section.title ? <h2 className="text-lg font-semibold">{section.title}</h2> : null}
@@ -96,6 +97,39 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
           </ol>
         </section>
       ))}
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold">Other countdown timer guides</h2>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          The same paste works for count up, clock, and ticker. Start from the{" "}
+          <Link href="/" className="text-foreground underline-offset-4 hover:underline">countdown timer for website builder</Link>, or open another platform guide:
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {[["/", "Countdown timer for your website"], ["/countup", "Count up since a date"], ["/clock", "Clock for your website"], ["/ticker", "Number ticker for your website"]].map(([href, label]) => (
+            <li key={href}>
+              <Link href={href} className="text-foreground underline underline-offset-4 hover:underline">{label}</Link>
+            </li>
+          ))}
+        </ul>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {helpGuides
+            .filter((item) => item.id !== guide.id)
+            .filter((item) => ["squarespace", "wordpress", "notion", "html", "shopify", "wix", "canva", "webflow", "elementor"].includes(item.id))
+            .map((item) => (
+              <li key={item.id}>
+                <Link href={`/help/${item.id}`} className="text-foreground underline underline-offset-4 hover:underline">
+                  {`Countdown timer for ${item.title}`}
+                </Link>
+              </li>
+            ))}
+        </ul>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          See the{" "}
+          <Link href="/help" className="text-foreground underline underline-offset-4 hover:underline">
+            full list of countdown timer embed guides
+          </Link>
+          .
+        </p>
+      </section>
       <section className="mt-8">
         <h2 className="text-lg font-semibold">If it does not show</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">

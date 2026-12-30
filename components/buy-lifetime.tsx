@@ -26,7 +26,7 @@ export function BuyLifetimeButton({ loggedIn }: { loggedIn: boolean }) {
       return
     }
     if (result.error === "unconfigured") {
-      setError("Stripe is not configured on the server yet, so checkout cannot charge a card.")
+      setError("Card checkout is temporarily unavailable while Stripe is being connected. Email hello@countdownwidget.org for help with a Lifetime order.")
       return
     }
     setError("Checkout could not start. Try again.")

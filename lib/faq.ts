@@ -463,6 +463,50 @@ export function faqPlain(item: FaqItem): string {
 
 export const faqItems = faqCategories.flatMap((category) => category.items)
 
+/** Questions shown on the homepage and mirrored in its FAQPage JSON-LD. */
+export const homeFaq: { question: string; answer: string }[] = [
+  {
+    question: "What is a countdown timer for a website?",
+    answer:
+      "A countdown timer for a website shows the days, hours, minutes, and seconds remaining until one fixed moment. Set the date, clock time, and time zone in the builder above, then paste a script or an iframe into your page. Every visitor reaches zero together, because the timer counts toward one instant rather than each device's local clock.",
+  },
+  {
+    question: "How do I embed a countdown timer in HTML?",
+    answer:
+      "Build the timer, choose Make countdown, and copy the script or iframe from Share and embed. Paste the script where the timer should appear in the body of your HTML page, or paste the iframe when the host removes script tags. The script loads /embed.js into a countdownwidget element; the iframe is 180 pixels tall and fills its column. Both load the saved timer, so a later edit updates the page without a new paste.",
+  },
+  {
+    question: "Is this countdown widget free to use?",
+    answer:
+      "Yes. Making a countdown widget, previewing it, and copying the script, iframe, or email link are free, with no account and no view cap. The free embed keeps a small countdownwidget.org link. Lifetime is a one-time $19 payment (not a subscription) that removes that link from timers on your account and allows a background image upload.",
+  },
+  {
+    question: "Do visitors in different countries reach zero at the same time?",
+    answer:
+      "Yes. The time zone you pick is pinned to one instant, so every visitor reaches zero together. A visitor in London, New York, or Tokyo may see a different clock time on their own device, but the remaining days, hours, minutes, and seconds match. This widget does not offer a local-time mode that gives each visitor a different deadline.",
+  },
+  {
+    question: "Do I need an account to create a countdown timer?",
+    answer:
+      "No. You can set a date, preview the timer, save it, and copy the embed code without signing up. An account is needed to edit that timer later, see it under My counters, upload a background image, or buy Lifetime. Copy the code before you close the page if you saved a timer while logged out.",
+  },
+  {
+    question: "Can I change a countdown after it is embedded on my site?",
+    answer:
+      "Yes, when the timer was saved to your account. Open it from My counters, change the date, time zone, colors, or ending, and save. Pages that already have the script or iframe load that saved timer, so no new snippet is needed. A timer saved while logged out cannot be edited afterward.",
+  },
+  {
+    question: "Which website builders can use this countdown timer widget?",
+    answer:
+      "Any builder with a block that accepts an iframe or HTML can show the widget. Step-by-step guides cover WordPress, Shopify, Wix, Squarespace, Webflow, Elementor, Divi, Canva, Notion, Framer, Carrd, and Google Sites. Use the iframe when the editor removes script tags, then check the published page.",
+  },
+  {
+    question: "Can an email show a live countdown?",
+    answer:
+      "No. Mail apps do not run the seconds, so the email copy is the fixed end time plus a link to the live timer on the web. This site does not provide an animated countdown GIF. Use the script or iframe on a web page when you need the numbers to move.",
+  },
+]
+
 export const capabilities: { feature: string; status: string; note: string }[] = [
   { feature: "Script embed", status: "Supported", note: "Fills the block you paste it into. The width follows that block." },
   { feature: "iframe embed", status: "Supported", note: "Stays in the page. Use it when the site removes script tags." },

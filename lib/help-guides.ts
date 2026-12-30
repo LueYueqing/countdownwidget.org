@@ -48,8 +48,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "canva",
     title: "Canva",
-    heading: "How to add a countdown widget to Canva",
-    description: "Paste a countdown embed URL into a Canva website with the Embed app.",
+    heading: "Countdown Timer for Canva",
+    description: "Countdown timer for Canva. Paste a countdown embed URL into a Canva website with the Embed app.",
     group: "builder",
     example: "url",
     intro: [
@@ -87,8 +87,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "wordpress",
     title: "WordPress",
-    heading: "Countdown Widget for WordPress",
-    description: "Add a countdown widget to WordPress with a Custom HTML block or widget. Paste the iframe, then publish.",
+    heading: "Countdown Timer for WordPress",
+    description: "Countdown timer for WordPress. Add a countdown widget to WordPress with a Custom HTML block or widget. Paste the iframe, then publish.",
     group: "builder",
     example: "both",
     intro: [
@@ -149,8 +149,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "shopify",
     title: "Shopify",
-    heading: "How to add a countdown widget to Shopify",
-    description: "Add a countdown iframe to a Shopify product, page, blog post, or theme section.",
+    heading: "Countdown Timer for Shopify",
+    description: "Countdown timer for Shopify. Add a countdown iframe to a Shopify product, page, blog post, or theme section.",
     group: "builder",
     example: "iframe",
     intro: [
@@ -202,19 +202,19 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "squarespace",
     title: "Squarespace",
-    heading: "How to add a countdown widget to Squarespace",
-    description: "Paste a countdown iframe into a Squarespace Code block.",
+    heading: "Countdown Timer for Squarespace",
+    description: "Add a countdown timer for Squarespace with a Code block. Paste the countdown widget iframe, apply the block, and publish the page.",
     group: "builder",
     example: "iframe",
     intro: [
-      "Squarespace shows the timer from a Code block. Code blocks usually drop script tags, so paste the iframe and do not rely on the script. The block belongs in the section where the timer should sit, then you apply it and save the page.",
+      "A countdown timer for Squarespace runs from a Code block. Code blocks usually drop script tags, so paste the countdown widget iframe and do not rely on the script. The block belongs in the section where the timer should sit, then you apply it and save the page. This is the embed steps for a sale, launch, or event on a Squarespace site.",
       "If the timer appears and then vanishes when you move between pages, the site may still have Enable Ajax Loading under Design. Turn that off and check the public page again. The iframe is 180 pixels tall. Raise the block height if the numbers are cut off.",
     ],
     sections: [
       {
         steps: [
           {
-            text: "Make the timer and copy the iframe from Share and embed. Keep the iframe, not the script. The sample code on this page is the shape Squarespace should store.",
+            text: "Make the countdown timer for Squarespace on the countdown page and copy the iframe from Share and embed. Keep the iframe, not the script. The sample code on this page is the shape Squarespace should store.",
             figure: share,
           },
           {
@@ -241,8 +241,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "wix",
     title: "Wix",
-    heading: "How to add a countdown widget to Wix",
-    description: "Paste a countdown iframe into a Wix HTML embed and publish the site.",
+    heading: "Countdown Timer for Wix",
+    description: "Countdown timer for Wix. Paste a countdown iframe into a Wix HTML embed and publish the site.",
     group: "builder",
     example: "iframe",
     intro: [
@@ -280,8 +280,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "weebly",
     title: "Weebly",
-    heading: "How to add a countdown widget to Weebly",
-    description: "Paste a countdown iframe into a Weebly Embed Code element.",
+    heading: "Countdown Timer for Weebly",
+    description: "Countdown timer for Weebly. Paste a countdown iframe into a Weebly Embed Code element.",
     group: "builder",
     example: "iframe",
     intro: [
@@ -319,8 +319,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "drupal",
     title: "Drupal",
-    heading: "How to add a countdown widget to Drupal",
-    description: "Paste a countdown iframe into Drupal with the Full HTML text format.",
+    heading: "Countdown Timer for Drupal",
+    description: "Countdown timer for Drupal. Paste a countdown iframe into Drupal with the Full HTML text format.",
     group: "builder",
     example: "iframe",
     intro: [
@@ -358,8 +358,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "webflow",
     title: "Webflow",
-    heading: "How to add a countdown widget to Webflow",
-    description: "Paste a countdown embed into a Webflow Embed element and publish.",
+    heading: "Countdown Timer for Webflow",
+    description: "Countdown timer for Webflow. Paste a countdown embed into a Webflow Embed element and publish.",
     group: "builder",
     example: "both",
     intro: [
@@ -397,8 +397,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "jimdo",
     title: "Jimdo",
-    heading: "How to add a countdown widget to Jimdo",
-    description: "Paste a countdown iframe into a Jimdo Widget/HTML element.",
+    heading: "Countdown Timer for Jimdo",
+    description: "Countdown timer for Jimdo. Paste a countdown iframe into a Jimdo Widget/HTML element.",
     group: "builder",
     example: "iframe",
     intro: [
@@ -436,8 +436,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "blogger",
     title: "Blogger",
-    heading: "How to add a countdown widget to Blogger",
-    description: "Paste a countdown iframe into a Blogger post or an HTML/JavaScript gadget.",
+    heading: "Countdown Timer for Blogger",
+    description: "Countdown timer for Blogger. Paste a countdown iframe into a Blogger post or an HTML/JavaScript gadget.",
     group: "builder",
     example: "iframe",
     intro: [
@@ -489,8 +489,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "tumblr",
     title: "Tumblr",
-    heading: "How to add a countdown widget to Tumblr",
-    description: "Paste a countdown iframe into a Tumblr post, or into the theme HTML.",
+    heading: "Countdown Timer for Tumblr",
+    description: "Countdown timer for Tumblr. Paste a countdown iframe into a Tumblr post, or into the theme HTML.",
     group: "builder",
     example: "iframe",
     intro: [
@@ -537,8 +537,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "html",
     title: "HTML",
-    heading: "How to add a countdown widget to an HTML page",
-    description: "Paste the countdown script or iframe into the HTML where the timer should appear.",
+    heading: "Countdown Timer for HTML",
+    description: "Countdown timer for HTML. Paste the countdown script or iframe into the HTML where the timer should appear.",
     group: "other",
     example: "both",
     intro: [
@@ -576,8 +576,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "elementor",
     title: "Elementor",
-    heading: "How to add a countdown widget to Elementor",
-    description: "Paste a countdown iframe into an Elementor HTML widget.",
+    heading: "Countdown Timer for Elementor",
+    description: "Countdown timer for Elementor. Paste a countdown iframe into an Elementor HTML widget.",
     group: "other",
     example: "iframe",
     intro: [
@@ -615,8 +615,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "divi",
     title: "Divi",
-    heading: "How to add a countdown widget to Divi",
-    description: "Paste a countdown iframe into a Divi Code module.",
+    heading: "Countdown Timer for Divi",
+    description: "Countdown timer for Divi. Paste a countdown iframe into a Divi Code module.",
     group: "other",
     example: "iframe",
     intro: [
@@ -654,12 +654,12 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "notion",
     title: "Notion",
-    heading: "Countdown Widget for Notion",
-    description: "Add a countdown widget to Notion with /embed. Paste the timer address, not the full iframe tag.",
+    heading: "Countdown Timer for Notion",
+    description: "Add a countdown timer for Notion with /embed. Paste the countdown widget timer address, not the full iframe tag.",
     group: "other",
     example: "url",
     intro: [
-      "Notion embeds the timer address. Type /embed on the page and paste the URL from the iframe src, such as https://countdownwidget.org/embed/kmnqw. Notion shows the frame on the page.",
+      "A countdown timer for Notion embeds the timer address. Type /embed on the page and paste the URL from the iframe src, such as https://countdownwidget.org/embed/kmnqw. Notion shows the frame on the page.",
       "The whole iframe tag is the wrong paste. Notion wants the address. A Notion page that is not shared will not show the timer to anyone else. Share or publish the page after the embed is in place.",
     ],
     sections: [
@@ -693,8 +693,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "framer",
     title: "Framer",
-    heading: "How to add a countdown widget to Framer",
-    description: "Paste a countdown iframe into a Framer Embed component.",
+    heading: "Countdown Timer for Framer",
+    description: "Countdown timer for Framer. Paste a countdown iframe into a Framer Embed component.",
     group: "other",
     example: "iframe",
     intro: [
@@ -732,8 +732,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "carrd",
     title: "Carrd",
-    heading: "How to add a countdown widget to Carrd",
-    description: "Paste a countdown iframe into a Carrd Embed element.",
+    heading: "Countdown Timer for Carrd",
+    description: "Countdown timer for Carrd. Paste a countdown iframe into a Carrd Embed element.",
     group: "other",
     example: "iframe",
     intro: [
@@ -771,8 +771,8 @@ export const helpGuides: HelpGuide[] = [
   {
     id: "google-sites",
     title: "Google Sites",
-    heading: "How to add a countdown widget to Google Sites",
-    description: "Paste a countdown iframe into a Google Sites embed.",
+    heading: "Countdown Timer for Google Sites",
+    description: "Countdown timer for Google Sites. Paste a countdown iframe into a Google Sites embed.",
     group: "other",
     example: "iframe",
     intro: [

@@ -37,6 +37,15 @@ Making and embedding timers is free. A free embed keeps a small countdownwidget.
 
 An account is optional. Sign up with email and a password, confirm the message, and timers you make while logged in are listed under My counters.
 
+## Stripe checkout setup
+
+The $19 Lifetime checkout is implemented in `lib/billing.ts` and `app/api/billing/webhook/route.ts`, but it stays disabled until Stripe is connected in the deployment environment:
+
+- `STRIPE_SECRET_KEY` — enables the checkout button and the billing portal.
+- `STRIPE_WEBHOOK_SECRET` — verifies webhook signatures for `POST /api/billing/webhook`.
+
+In Stripe, point the webhook at `https://countdownwidget.org/api/billing/webhook` and subscribe to `checkout.session.completed` (grants Lifetime) and `charge.refunded` (revokes Lifetime on a full refund). Without these variables the pricing page shows a contact link instead of a dead-end disabled checkout button; free embeds are unaffected.
+
 ## This repository
 
 This is the source for [countdownwidget.org](https://countdownwidget.org). Questions about a timer on your page: [hello@countdownwidget.org](mailto:hello@countdownwidget.org).

@@ -9,7 +9,7 @@ const exampleId = "kmnqw"
 
 export const metadata = {
   title: "Help",
-  description: "How to set a countdown, copy the script or iframe, and paste it into WordPress, Wix, Squarespace, and other site builders.",
+  description: "How to embed a countdown timer for your website: copy the script or iframe and paste it into WordPress, Shopify, Wix, Squarespace, Webflow, and other builders.",
 }
 
 export default function Page() {
@@ -50,7 +50,7 @@ export default function Page() {
         </CodeBlockActions>
         <CodeBlockContent wrap>{activityIframe(exampleOrigin, exampleId)}</CodeBlockContent>
       </CodeBlock>
-      <h2 className="mt-8 text-lg font-semibold">WordPress, Wix, and Squarespace</h2>
+      <h2 className="mt-8 text-lg font-semibold">Popular website builders</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         <li>
           <Link href="/help/wordpress" className="text-foreground underline underline-offset-4">WordPress</Link>: Custom HTML block for the iframe. Use the script only if the site keeps script tags. A sidebar uses Appearance, then Widgets, then Custom HTML.
@@ -60,6 +60,19 @@ export default function Page() {
         </li>
         <li>
           <Link href="/help/squarespace" className="text-foreground underline underline-offset-4">Squarespace</Link>: Code block, and paste the iframe. Code blocks usually drop script tags. If the timer disappears between pages, turn off Ajax loading under Design.
+        </li>
+        <li>
+          <Link href="/help/shopify" className="text-foreground underline underline-offset-4">Shopify</Link>: Switch the product description to HTML, or use a Custom Liquid block in the theme editor.
+        </li>
+        <li>
+          <Link href="/help/webflow" className="text-foreground underline underline-offset-4">Webflow</Link>: Paste the iframe or script into an Embed element, then publish. The Designer canvas does not run the timer.
+        </li>
+        <li>
+          <Link href="/help/elementor" className="text-foreground underline underline-offset-4">Elementor</Link> and{" "}
+          <Link href="/help/divi" className="text-foreground underline underline-offset-4">Divi</Link>: Paste the iframe into an HTML widget or a Code module and check the front end.
+        </li>
+        <li>
+          <Link href="/help/canva" className="text-foreground underline underline-offset-4">Canva</Link>: Use the Embed app on a published Canva website and paste the timer URL, not the whole iframe tag.
         </li>
       </ul>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -87,7 +100,7 @@ export default function Page() {
         {others.map((guide) => (
           <li key={guide.id}>
             <Link href={`/help/${guide.id}`} className="text-sm text-foreground underline-offset-4 hover:underline">
-              Adding a widget to {guide.title}
+              {`Countdown timer for ${guide.title}`}
             </Link>
           </li>
         ))}
