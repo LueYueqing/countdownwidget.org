@@ -16,6 +16,7 @@ export function isSeedAdmin(email: string) {
 async function migrateAdminFlag() {
   await query(`alter table public.users add column if not exists is_admin boolean not null default false`)
   await query(`update public.users set is_admin = true where lower(email) = $1 and is_admin = false`, [ADMIN_EMAIL])
+  await query(`create index if not exists counters_last_shown_at_idx on public.counters (last_shown_at desc nulls last)`)
 }
 
 export function ensureAdminSchema() {
@@ -151,10 +152,22 @@ export type AdminTimer = {
   email: string | null
 }
 
-export async function listAdminTimers(q: string, kind: string) {
+export type AdminTimerSort = "created" | "last_shown"
+
+export function parseAdminTimerSort(value: string | undefined): AdminTimerSort {
+  return value === "last_shown" ? "last_shown" : "created"
+}
+
+export function parseAdminTimerDir(value: string | undefined): "asc" | "desc" {
+  return value === "asc" ? "asc" : "desc"
+}
+
+export async function listAdminTimers(q: string, kind: string, sort: AdminTimerSort = "created", dir: "asc" | "desc" = "desc") {
   await ensureAdminSchema()
   const term = q.trim().slice(0, 80)
   const selected = KINDS.has(kind) ? kind : ""
+  const column = sort === "last_shown" ? "c.last_shown_at" : "c.created_at"
+  const direction = dir === "asc" ? "asc" : "desc"
   return query<AdminTimer>(
     `select c.slug, c.kind, c.name, c.created_at, c.updated_at, c.shown_count::bigint, c.click_count::bigint,
             c.last_shown_at, u.email
@@ -162,7 +175,7 @@ export async function listAdminTimers(q: string, kind: string) {
      left join public.users u on u.id = c.user_id
      where ($1 = '' or c.slug ilike $2 escape '\\' or c.name ilike $2 escape '\\' or coalesce(u.email, '') ilike $2 escape '\\')
        and ($3 = '' or c.kind = $3)
-     order by c.created_at desc
+     order by ${column} ${direction} nulls last, c.created_at desc
      limit 200`,
     [term, like(term), selected],
   )
